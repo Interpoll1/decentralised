@@ -608,19 +608,43 @@ export const useCommunityStore = defineStore('community', () => {
     }
     markJoined(communityId);
     adjustMemberCount(communityId, 1);
-    try {
-      const local = communities.value.find(c => c.id === communityId);
-      await CommunityService.joinCommunity(communityId, local ? { memberCount: local.memberCount } : undefined);
-      const refreshed = await CommunityService.getCommunity(communityId);
-      if (refreshed) {
-        await upsertCommunity(refreshed);
+    // Membership is local and already recorded; the member counter is a
+    // best-effort network write. Don't make joining (or posting into a space
+    // for the first time) wait on a relay round-trip.
+    const local = communities.value.find(c => c.id === communityId);
+    void (async () => {
+      try {
+        await CommunityService.joinCommunity(communityId, local ? { memberCount: local.memberCount } : undefined);
+        const refreshed = await CommunityService.getCommunity(communityId);
+        if (refreshed) await upsertCommunity(refreshed);
+      } catch (error) {
+        console.warn('Join GunDB write failed (non-critical):', error);
       }
-    } catch (error) {
-      console.warn('Join GunDB write failed (non-critical):', error);
-    }
+    })();
     if (!currentCommunity.value || currentCommunity.value.id !== communityId) {
       await selectCommunity(communityId);
     }
+  }
+
+  /**
+   * Leave a public space. Private spaces return 'private' untouched: access
+   * there is the stored key, and joined state is rebuilt from keys, so leaving
+   * would need deciding whether to delete the key (and lose access for good).
+   */
+  async function leaveCommunity(communityId: string): Promise<'left' | 'private'> {
+    const known = communities.value.find(c => c.id === communityId)
+      ?? (currentCommunity.value?.id === communityId ? currentCommunity.value : null);
+    if (known?.isEncrypted || await KeyVaultService.hasKey(communityId)) return 'private';
+    if (!joinedCommunities.value.has(communityId)) return 'left';
+    const next = new Set(joinedCommunities.value);
+    next.delete(communityId);
+    joinedCommunities.value = next;
+    persistJoinedCommunities();
+    adjustMemberCount(communityId, -1);
+    void CommunityService.leaveCommunity(communityId).catch(error => {
+      console.warn('Leave GunDB write failed (non-critical):', error);
+    });
+    return 'left';
   }
 
   function isJoined(communityId: string): boolean {
@@ -658,6 +682,7 @@ export const useCommunityStore = defineStore('community', () => {
     createPrivateCommunity,
     selectCommunity,
     joinCommunity,
+    leaveCommunity,
     markJoined,
     syncJoinedPrivateCommunitiesFromKeys,
     isJoined,

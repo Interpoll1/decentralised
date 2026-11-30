@@ -394,6 +394,16 @@ export class CommunityService {
     );
   }
 
+  /** Best-effort member counter decrement; membership itself is local. */
+  static async leaveCommunity(communityId: string): Promise<void> {
+    const community = await this.getCommunity(communityId);
+    if (!community) return;
+    await this.put(
+      this.getCommunityNode(communityId).get('memberCount'),
+      Math.max(0, (community.memberCount || 0) - 1),
+    );
+  }
+
   /** @deprecated use subscribeToCommunitiesLive */
   static async getAllCommunities(): Promise<Community[]> {
     return new Promise<Community[]>((resolve) => {

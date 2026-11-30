@@ -448,7 +448,7 @@ import { ui, formatUi } from "../i18n";
 import { ref, computed, watchEffect, watch, onUnmounted, defineAsyncComponent } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonButton, IonIcon, IonSpinner, toastController, onIonViewWillEnter, onIonViewDidLeave } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonButton, IonIcon, IonSpinner, toastController, alertController, onIonViewWillEnter, onIonViewDidLeave } from '@ionic/vue';
 import {
   homeOutline,
   peopleOutline,
@@ -888,9 +888,32 @@ function navigateToPoll(poll: Poll) {
   router.push(`/community/${poll.communityId}/poll/${poll.id}`);
 }
 
+async function confirmLeave() {
+  const name = community.value?.displayName || community.value?.name || communityId.value;
+  const alert = await alertController.create({
+    header: formatUi('Leave {p0}?', { p0: name }),
+    message: ui("You'll stop seeing its posts in Mine. You can join again any time."),
+    buttons: [
+      { text: ui('Cancel'), role: 'cancel' },
+      { text: ui('Leave'), role: 'destructive' },
+    ],
+  });
+  await alert.present();
+  const { role } = await alert.onDidDismiss();
+  if (role !== 'destructive') return;
+  const result = await communityStore.leaveCommunity(communityId.value);
+  const toast = await toastController.create({
+    message: result === 'private'
+      ? ui("Leaving a private space isn't supported yet: your access is the key on this device.")
+      : formatUi('You left {p0}.', { p0: name }),
+    duration: 2500,
+  });
+  await toast.present();
+}
+
 async function toggleJoin() {
   if (isJoined.value) {
-    // Leave is not yet implemented
+    await confirmLeave();
   } else if (community.value?.isEncrypted && !hasAccess.value) {
     router.push(`/join/community/${communityId.value}`);
   } else {

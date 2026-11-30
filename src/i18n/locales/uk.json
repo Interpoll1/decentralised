@@ -1924,5 +1924,10 @@
   "Checking how it turned out…": "Перевіряємо, чим усе скінчилося…",
   "Claiming…": "Реєструємо…",
   "Could not save your username. Try again.": "Не вдалося зберегти ім’я користувача. Спробуйте ще раз.",
-  "Username already taken by another user.": "Це ім’я вже зайняте іншим користувачем."
+  "Username already taken by another user.": "Це ім’я вже зайняте іншим користувачем.",
+  "Leave {p0}?": "Вийти зі спільноти «{p0}»?",
+  "You'll stop seeing its posts in Mine. You can join again any time.": "Ви більше не бачитимете її дописів у розділі «Мої». Приєднатися знову можна будь-коли.",
+  "Leave": "Вийти",
+  "Leaving a private space isn't supported yet: your access is the key on this device.": "Вийти з приватної спільноти поки не можна: доступ до неї — це ключ на цьому пристрої.",
+  "You left {p0}.": "Ви вийшли зі спільноти «{p0}»."
 }

@@ -614,6 +614,40 @@ test('a public community can be shared', async ({ context, page }) => {
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/community\/c-share-qa$/);
 });
 
+test('a public space can be joined and left again', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await page.evaluate(() => {
+    const communities = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('community');
+    communities.communities = [{ id: 'c-leave-qa', name: 'leaveqa', displayName: 'Leave QA', description: 'x', creatorId: 'qa',
+      createdAt: Date.now(), memberCount: 5, rules: [], dataVersion: 'v5' }];
+  });
+  await navigate(page, '/community/c-leave-qa');
+  const joined = () => page.evaluate(() => JSON.parse(localStorage.getItem('joined-communities') || '[]'));
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  // Joined at once: the member counter syncs in the background.
+  await expect(page.getByRole('button', { name: 'Joined', exact: true })).toBeVisible({ timeout: 3000 });
+  expect(await joined()).toContain('c-leave-qa');
+
+  await page.getByRole('button', { name: 'Joined', exact: true }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Leave Leave QA?');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect(await joined()).toContain('c-leave-qa');
+
+  await page.getByRole('button', { name: 'Joined', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
+  await expect(page.getByText('You left Leave QA.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
+  expect(await joined()).not.toContain('c-leave-qa');
+});
+
 test('the feed-filter prompt stays on Home and never covers a page the person moved to', async ({ context, page }) => {
   await mockRelay(context);
   await context.addInitScript(() => {
