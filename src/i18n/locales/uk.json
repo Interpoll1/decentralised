@@ -1863,5 +1863,6 @@
   "This block predates signatures, so there is no signature to check.": "Цей блок старший за підписи, тож підпису для перевірки немає.",
   "This device's chain doesn't hold that block. Check it on the device that voted.": "У ланцюжку цього пристрою немає такого блоку. Перевір на пристрої, з якого голосували.",
   "Contents altered": "Вміст змінено",
-  "Chain link broken": "Ланку ланцюжка розірвано"
+  "Chain link broken": "Ланку ланцюжка розірвано",
+  "Can't reach the network right now. Posts appear as soon as a relay or peer answers; anything saved on this device still works.": "Мережа зараз недоступна. Дописи з'являться, щойно відповість ретранслятор або вузол; усе збережене на цьому пристрої працює."
 }

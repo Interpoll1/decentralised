@@ -1863,5 +1863,6 @@
   "This block predates signatures, so there is no signature to check.": "This block predates signatures, so there is no signature to check.",
   "This device's chain doesn't hold that block. Check it on the device that voted.": "This device's chain doesn't hold that block. Check it on the device that voted.",
   "Contents altered": "Contents altered",
-  "Chain link broken": "Chain link broken"
+  "Chain link broken": "Chain link broken",
+  "Can't reach the network right now. Posts appear as soon as a relay or peer answers; anything saved on this device still works.": "Can't reach the network right now. Posts appear as soon as a relay or peer answers; anything saved on this device still works."
 }

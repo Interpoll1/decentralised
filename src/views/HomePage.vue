@@ -320,7 +320,8 @@
               <p>{{ $ui("No content yet") }}</p>
               <p class="subtitle">
                 <template v-if="feedScope === 'mine'"> {{ $ui("Join spaces below, or switch to") }} <button class="inline-link" @click="setScope('relay')">{{ $ui("This Relay") }}</button> {{ $ui("to browse everything.") }} </template>
-                <template v-else> {{ $ui("Content syncs from peers and can take 5–10 seconds on first visit.") }} </template>
+                <template v-else-if="networkReachable"> {{ $ui("Content syncs from peers and can take 5–10 seconds on first visit.") }} </template>
+                <template v-else> {{ $ui("Can't reach the network right now. Posts appear as soon as a relay or peer answers; anything saved on this device still works.") }} </template>
               </p>
               <div class="empty-state__actions">
                 <button class="empty-state-btn empty-state-btn--primary" @click="openSpaces()">
@@ -562,6 +563,17 @@ function setCommunityFilter(value: string) {
 // sees "Syncing…" instead of a misleading "No content yet".
 const isLoadingPosts     = ref(true);
 const INTRO_KEY = 'echo:home-intro-dismissed';
+// Whether any relay or peer is connected, so the empty feed doesn't promise
+// "5–10 seconds" to someone who is offline. Sampled, not pushed: cheap and honest.
+const networkReachable = ref(true);
+const sampleNetwork = () => {
+  try { networkReachable.value = GunService.getPeerStats().isConnected; }
+  catch { networkReachable.value = true; }
+};
+// Give the first connection a fair 8s before judging, then keep sampling.
+let networkTimer: ReturnType<typeof setInterval> | null = null;
+const networkGrace = setTimeout(() => { sampleNetwork(); networkTimer = setInterval(sampleNetwork, 5000); }, 8000);
+onUnmounted(() => { clearTimeout(networkGrace); if (networkTimer) clearInterval(networkTimer); });
 const greetingNow = new Date();
 const greeting = greetingFor(greetingNow);
 const greetingMood = (greetingNow.getHours() >= 23 || greetingNow.getHours() < 5) ? 'sleepy' : 'happy';
