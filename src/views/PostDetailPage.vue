@@ -275,6 +275,7 @@
 </template>
 
 <script setup lang="ts">
+import { postSharePath } from '../utils/shareUrls';
 import { relativeTime, ui } from "../i18n";
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { trackDetailView } from '../services/viewTrackingService';
@@ -710,7 +711,7 @@ function sharePost() {
   if (!post.value) return;
   // Canonical path, not window.location.href: in the native shell that is
   // https://localhost, and in the browser it may carry transient query state.
-  void shareLink(`/post/${encodeURIComponent(post.value.id)}`, post.value.title || 'Echo post', 'Read this post on Echo');
+  void shareLink(postSharePath(post.value), post.value.title || 'Echo post', 'Read this post on Echo');
 }
 
 async function loadPost() {

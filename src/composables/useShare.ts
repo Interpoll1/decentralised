@@ -12,11 +12,14 @@ import { awardSticker } from '@/services/stickerService';
  * poll/post cards so users can invite others — the primary organic growth loop
  * for a peer-replicated app with no ads budget.
  */
+/** Origin for links meant for other people: never the native shell's https://localhost. */
+export function shareOrigin(): string {
+  return Capacitor.isNativePlatform() ? config.web.origin : window.location.origin;
+}
+
 export async function shareLink(url: string, title: string, text?: string): Promise<void> {
   const isNative = Capacitor.isNativePlatform();
-  // In the native shell window.location.origin is `https://localhost`, which is
-  // not an openable link — use the canonical public web origin instead.
-  const origin = isNative ? config.web.origin : window.location.origin;
+  const origin = shareOrigin();
   const absoluteUrl = url.startsWith('http') ? url : `${origin}${url}`;
 
   // Native share sheet via Capacitor.

@@ -365,6 +365,8 @@ import ReceiptViewer from '../components/ReceiptViewer.vue';
 import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';
+import { pollSharePath } from '../utils/shareUrls';
+import { shareOrigin } from '../composables/useShare';
 import { renderPollCard, shareOrDownloadImage } from '../utils/pollShareCard';
 import { appTheme } from '../services/themeService';
 import { generatePseudonym } from '../utils/pseudonym';
@@ -473,13 +475,9 @@ const openPct = (o: PollOption) => Math.round(results.open.percent(o));
 
 function formatTime(timestamp: number): string { return relativeTime(timestamp); }
 
-function pollSharePath(): string {
-  const p = poll.value!;
-  return p.communityId ? `/poll/${p.id}?communityId=${encodeURIComponent(p.communityId)}` : `/poll/${p.id}`;
-}
 async function sharePollLink() {
   if (!poll.value) return;
-  await shareLink(pollSharePath(), poll.value.question, ui("Vote on this Echo poll:"));
+  await shareLink(pollSharePath(poll.value), poll.value.question, ui("Vote on this Echo poll:"));
 }
 const renderingCard = ref(false);
 async function sharePollImage() {
@@ -490,7 +488,7 @@ async function sharePollImage() {
     const accent = /^#[0-9a-f]{6}$/i.test(raw) ? raw : '#3dff7a';
     const rawOn = getComputedStyle(document.documentElement).getPropertyValue('--app-on-accent').trim();
     const onAccent = rawOn || (appTheme.value === 'dark' ? '#000000' : '#ffffff');
-    const url = `${window.location.origin}${pollSharePath()}`;
+    const url = `${shareOrigin()}${pollSharePath(poll.value)}`;
     const showResults = hasVoted.value || !!poll.value.showResultsBeforeVoting || pollEnded.value;
     const blob = await renderPollCard(poll.value, {
       showResults, accent, onAccent, dark: appTheme.value === 'dark', url,

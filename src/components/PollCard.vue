@@ -173,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import { pollSharePath } from '../utils/shareUrls';
 import { relativeTime, remainingTime } from "../i18n";
 import { ref, computed, watch } from 'vue';
 import { IonIcon, IonButton } from '@ionic/vue';
@@ -271,10 +272,7 @@ function openNostr() {
 function formatTime(timestamp: number): string { return relativeTime(timestamp); }
 
 function handleShare() {
-  const url = props.poll.communityId
-    ? `/community/${props.poll.communityId}/poll/${props.poll.id}`
-    : `/vote/${props.poll.id}`;
-  void shareLink(url, props.poll.question || 'Echo poll', 'Vote on this poll on Echo');
+  void shareLink(pollSharePath(props.poll), props.poll.question || 'Echo poll', 'Vote on this poll on Echo');
 }
 
 function getOptionPercent(option: { votes: number }): number {
