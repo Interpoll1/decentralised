@@ -436,3 +436,17 @@ test('a public community can be shared', async ({ context, page }) => {
   await page.locator('.community-share-btn').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/community\/c-share-qa$/);
 });
+
+test('the feed-filter prompt stays on Home and never covers a page the person moved to', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_bit_navswap_v1', '1');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await navigate(page, '/search');
+  await page.waitForTimeout(3000);
+  await expect(page.getByText('Want Home to feel a little calmer?')).toHaveCount(0);
+});

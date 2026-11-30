@@ -83,8 +83,11 @@ export function useModeration() {
     if (!done) {
       // Defer so it doesn't block first paint
       setTimeout(() => {
-        moderationOnboardingOpen.value = true;
+        // The prompt is about Home: if the person already moved on (e.g. tapped into a
+        // space), don't cover that page with it. It asks again on a later Home visit.
+        const onHome = typeof location === 'undefined' || /^\/(home)?\/?$/.test(location.pathname);
         moderationOnboardingReady.value = true;
+        if (onHome) moderationOnboardingOpen.value = true;
       }, 2000);
     } else {
       moderationOnboardingReady.value = true;
