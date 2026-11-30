@@ -1,5 +1,11 @@
 <template>
   <ion-page>
+    <ion-content v-if="embed" class="embed-content">
+      <div v-if="isLoading" class="flex flex-col items-center justify-center py-12"><ion-spinner></ion-spinner></div>
+      <EmbedPoll v-else-if="displayPoll && !displayPoll.isPrivate" :poll="displayPoll" />
+      <p v-else class="embed-missing">{{ $ui("Poll not found") }}</p>
+    </ion-content>
+    <template v-else>
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
@@ -43,6 +49,7 @@
         />
       </div>
     </ion-content>
+    </template>
   </ion-page>
 </template>
 
@@ -67,6 +74,8 @@ import {
 import { alertCircle } from 'ionicons/icons';
 import { usePollStore } from '../stores/pollStore';
 import VoteForm from '../components/VoteForm.vue';
+import EmbedPoll from '../components/EmbedPoll.vue';
+import { isEmbedMode } from '../utils/embed';
 import { useChainStore } from '../stores/chainStore';
 import { receiptPath } from '../utils/privateRoute';
 
@@ -75,6 +84,7 @@ const router = useRouter();
 const pollStore = usePollStore();
 const chainStore = useChainStore();
 const isLoading = ref(true);
+const embed = isEmbedMode();
 const inviteCode = ref<string>('');
 const displayPoll = computed(() => {
   const pollId = route.params.pollId as string | undefined;
@@ -116,3 +126,8 @@ const handleVoteSubmitted = (verificationCode: string) => {
   });
 };
 </script>
+
+<style scoped>
+.embed-content { --background: var(--app-bg-base); }
+.embed-missing { padding: 24px; text-align: center; color: var(--app-text-muted); }
+</style>

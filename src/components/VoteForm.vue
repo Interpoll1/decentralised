@@ -83,6 +83,8 @@ interface Props {
   poll: ChainPollSnapshot | Poll;
   inviteCode?: string | null;
   requiresInviteCode?: boolean;
+  /** Skip the success toast (the embed shows results in place instead). */
+  quiet?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -224,7 +226,9 @@ const submitVote = async () => {
     }
 
     celebrateVote();
-    emit('vote-submitted', receipt.verificationCode);
+    // Second argument: the option ids just chosen, so hosts can show the vote
+    // immediately instead of racing the local store.
+    emit('vote-submitted', receipt.verificationCode, [...(vote.optionIds ?? [])]);
     const pollIdForSync = props.poll.id;
     const reservationTokenForSync = authorization.reservationToken;
     const inviteCodeForSync = inviteCode;
@@ -279,12 +283,14 @@ const submitVote = async () => {
       }
     })();
 
-    const toast = await toastController.create({
-      message: ui("Vote recorded. Network sync will continue in the background."),
-      duration: 3000,
-      color: 'success'
-    });
-    await toast.present();
+    if (!props.quiet) {
+      const toast = await toastController.create({
+        message: ui("Vote recorded. Network sync will continue in the background."),
+        duration: 3000,
+        color: 'success'
+      });
+      await toast.present();
+    }
   } catch (error) {
     let releaseFailed = false;
     if (props.requiresInviteCode && inviteCode && inviteReservationId && !voteStoredOnChain) {

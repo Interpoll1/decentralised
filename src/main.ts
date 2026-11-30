@@ -15,7 +15,8 @@ import '@ionic/vue/css/display.css';
 import './style.css';
 import './theme-raycast.css';
 import './theme-flavors.css';
-import { initializeTheme, initializeFlavor } from './services/themeService';
+import { initializeTheme, initializeFlavor, setTheme } from './services/themeService';
+import { isEmbedMode, embedTheme, mustRefuseFraming } from './utils/embed';
 import { initializeLanguage, languagePlugin } from './i18n';
 import App from './App.vue';
 import router from './router';
@@ -109,6 +110,8 @@ installToastDefaults();
 
 initializeTheme();
 initializeFlavor();
+// An embedding site may ask for a theme; apply it for this frame only, never persist.
+{ const hostTheme = isEmbedMode() ? embedTheme() : null; if (hostTheme) setTheme(hostTheme, false); }
 initializeLanguage();
 const app = createApp(App)
   .use(languagePlugin)
@@ -134,7 +137,9 @@ window.addEventListener('unhandledrejection', (e) => {
   recordError('unhandledrejection', e.reason);
 });
 
-router.isReady().then(() => {
+if (mustRefuseFraming()) {
+  renderFramedNotice();
+} else router.isReady().then(() => {
   try {
     app.mount('#app');
   } catch (err) {
@@ -236,6 +241,21 @@ router.isReady().then(() => {
     })();
   }, 0);
 })
+
+// Shown instead of the app when another site loads it in a frame (clickjacking guard).
+function renderFramedNotice(): void {
+  const root = document.getElementById('app');
+  if (!root) return;
+  root.innerHTML = `
+    <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#040506;color:#edf0f2;font-family:system-ui,sans-serif;text-align:center">
+      <div style="max-width:360px">
+        <p style="font-size:15px;line-height:1.5;margin:0 0 16px">For your safety, Echo does not run inside other websites.</p>
+        <a id="framed-open" href="" target="_top" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#3dff7a;color:#000;font-weight:700;text-decoration:none">Open Echo</a>
+      </div>
+    </div>`;
+  const link = root.querySelector<HTMLAnchorElement>('#framed-open');
+  if (link) link.href = location.href;
+}
 
 // Last-resort recovery screen shown only if Vue itself fails to mount (so the
 // AppErrorBoundary component can't render). Kept dependency-free on purpose.

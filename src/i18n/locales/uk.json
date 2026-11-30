@@ -1840,5 +1840,10 @@
   "Comment upvoted": "Коментар підтримано",
   "Upvote removed": "Голос «за» скасовано",
   "Comment downvoted": "Коментар не підтримано",
-  "Downvote removed": "Голос «проти» скасовано"
+  "Downvote removed": "Голос «проти» скасовано",
+  "Embed": "Вбудувати",
+  "Embed code copied. Paste it into any web page.": "Код для вбудовування скопійовано. Встав його на будь-яку вебсторінку.",
+  "your vote": "твій голос",
+  "Discuss on Echo": "Обговорити в Echo",
+  "Make your own poll": "Створи власне опитування"
 }

@@ -324,3 +324,18 @@ test('public polls have a discussion thread people can post in', async ({ contex
     return (await StorageService.getCommentsByPost('poll-first-use-local')).length;
   })).toBe(1);
 });
+
+test('an embedded poll votes in place, without app chrome, and counts the vote once', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1&theme=light`);
+  const embed = page.locator('.embed-poll');
+  await expect(embed.getByRole('heading', { name: 'Which day should we meet?' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem('interpoll_theme_preference_v2'))).toBeNull();
+  await embed.getByText('Friday evening', { exact: true }).click();
+  await embed.getByRole('button', { name: 'Cast Vote' }).click();
+  await expect(embed.locator('.ep-row.mine')).toContainText('Friday evening', { timeout: 20000 });
+  await expect(embed.locator('.ep-total')).toHaveText('1 vote');
+  await expect(page.locator('.dap, .bc-card, .dl-hop')).toHaveCount(0);
+  await expect(embed.getByRole('link', { name: /Discuss on Echo/ })).toHaveAttribute('href', /\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
+});

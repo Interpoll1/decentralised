@@ -312,6 +312,9 @@
               <button class="share-ask__btn" :disabled="renderingCard" @click="sharePollImage">
                 <ion-icon :icon="imageOutline"></ion-icon> {{ renderingCard ? $ui("Drawing…") : $ui("Share as image") }}
               </button>
+              <button class="share-ask__btn" @click="copyEmbedCode">
+                <ion-icon :icon="codeSlashOutline"></ion-icon> {{ $ui("Embed") }}
+              </button>
             </div>
           </div>
 
@@ -346,6 +349,7 @@ import {
   lockClosedOutline,
   shareOutline,
   imageOutline,
+  codeSlashOutline,
   copyOutline,
   warningOutline,
   shieldCheckmarkOutline
@@ -369,6 +373,8 @@ import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';
 import { pollSharePath } from '../utils/shareUrls';
+import { embedSnippet } from '../utils/embed';
+import { awardSticker } from '../services/stickerService';
 import { shareOrigin } from '../composables/useShare';
 import { renderPollCard, shareOrDownloadImage } from '../utils/pollShareCard';
 import { appTheme } from '../services/themeService';
@@ -481,6 +487,16 @@ function formatTime(timestamp: number): string { return relativeTime(timestamp);
 async function sharePollLink() {
   if (!poll.value) return;
   await shareLink(pollSharePath(poll.value), poll.value.question, ui("Vote on this Echo poll:"));
+}
+async function copyEmbedCode() {
+  if (!poll.value) return;
+  try {
+    await navigator.clipboard.writeText(embedSnippet(shareOrigin(), poll.value));
+    awardSticker('town-crier');
+    await presentToast(ui("Embed code copied. Paste it into any web page."));
+  } catch {
+    await presentToast(ui("Could not copy link"));
+  }
 }
 const renderingCard = ref(false);
 async function sharePollImage() {

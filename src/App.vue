@@ -5,11 +5,13 @@
       <AppLoader v-if="!appReady" />
       <ion-router-outlet v-else :animated="true" :animation="pageTransition" />
     </AppErrorBoundary>
-    <GlobalCommandPalette :is-open="globalPaletteOpen" @close="closeGlobalPalette" />
-    <CallOverlay />
-    <BitCoach v-if="appReady" />
-    <DelightLayer v-if="appReady" />
-    <DownloadAppPrompt />
+    <template v-if="!embed">
+      <GlobalCommandPalette :is-open="globalPaletteOpen" @close="closeGlobalPalette" />
+      <CallOverlay />
+      <BitCoach v-if="appReady" />
+      <DelightLayer v-if="appReady" />
+      <DownloadAppPrompt />
+    </template>
   </ion-app>
 </template>
 
@@ -32,6 +34,9 @@ import GlobalCommandPalette from './components/GlobalCommandPalette.vue';
 import CallOverlay from './components/CallOverlay.vue';
 import BitCoach from './components/BitCoach.vue';
 import DelightLayer from './components/DelightLayer.vue';
+import { isEmbedMode } from './utils/embed';
+// Embedded polls (iframes on other sites) render without any app chrome.
+const embed = isEmbedMode();
 import DownloadAppPrompt from './components/DownloadAppPrompt.vue';
 import AuroraBackground from './components/AuroraBackground.vue';
 import { syncNativeTheme } from './native/themeChrome';
