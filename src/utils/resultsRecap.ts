@@ -38,7 +38,16 @@ export function rememberVote(
 ): void {
   // Only polls with a deadline still ahead can "end" later; private ones stay out of Home.
   if (!poll?.id || poll.isPrivate || !(Number(poll.expiresAt) > now)) return;
-  const list = read().filter(e => e.id !== poll.id);
+  const all = read();
+  const existing = all.find(e => e.id === poll.id);
+  if (existing) {
+    // The same vote is recorded twice (on the device, then after network
+    // sync); keep the entry as it is apart from the picks.
+    existing.picked = [...optionIds];
+    write(all);
+    return;
+  }
+  const list = all;
   list.push({
     id: poll.id,
     communityId: poll.communityId || undefined,

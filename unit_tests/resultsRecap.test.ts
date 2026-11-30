@@ -38,6 +38,14 @@ describe('results recap watchlist', () => {
     expect(dueRecaps(NOW + 1000 + RECAP_WINDOW_MS).map(e => e.id)).toEqual(['running']);
   });
 
+  it('recording the same vote again keeps the entry, including whether it was seen', () => {
+    rememberVote(poll('p', NOW + 1000), ['a'], NOW);
+    markRecapSeen(['p']);
+    rememberVote(poll('p', NOW + 9999), ['a'], NOW);
+    expect(dueRecaps(NOW + 2000)).toEqual([]);
+    expect(dueRecaps(NOW + 20000)).toEqual([]);
+  });
+
   it('a second vote on the same poll replaces the first', () => {
     rememberVote(poll('p', NOW + 1000), ['a'], NOW);
     rememberVote(poll('p', NOW + 1000), ['b'], NOW);
