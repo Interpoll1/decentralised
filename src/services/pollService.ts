@@ -1987,15 +1987,26 @@ export class PollService {
     await this.removeLocalPollBackup(pollId);
   }
 
+  /**
+   * Invite codes are bearer secrets, so they come from the CSPRNG, not
+   * Math.random(). Rejection sampling keeps all 36 characters equally likely
+   * (256 isn't a multiple of 36).
+   */
   private static generateInviteCodes(count: number): string[] {
-    const codes: string[] = [];
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    for (let i = 0; i < count; i++) {
+    const limit = 256 - (256 % chars.length); // 252
+    const codes = new Set<string>();
+    while (codes.size < count) {
       let code = '';
-      for (let j = 0; j < 8; j++) code += chars[Math.floor(Math.random() * chars.length)];
-      codes.push(code);
+      while (code.length < 8) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        for (const b of bytes) {
+          if (b < limit && code.length < 8) code += chars[b % chars.length];
+        }
+      }
+      codes.add(code);
     }
-    return codes;
+    return [...codes];
   }
 
   private static putPromise(
