@@ -460,7 +460,8 @@
             </button>
             <div v-if="expandedGuide === guide.id" class="guide-content">
               <ol class="guide-steps">
-                <li v-for="(step, i) in guide.steps" :key="i" v-html="step"></li>
+                <!-- Static, app-authored HTML (never user content), translated as a whole. -->
+                <li v-for="(step, i) in guide.steps" :key="i" v-html="$ui(step)"></li>
               </ol>
             </div>
           </div>
@@ -595,10 +596,10 @@ const guides = [
   {
     id: 'relay', icon: serverOutline, title: 'Self-Hosting a Relay',
     steps: [
-      'Navigate to <code>gun-relay-server/</code> in the project root.',
-      'Run <code>npm install</code> to install dependencies.',
-      'Start with <code>npm start</code> — runs GunDB relay on port 8765 and WebSocket relay on port 8080.',
-      'Configure a reverse proxy (nginx/Caddy) with TLS for production.',
+      'Quickest: open <strong>Settings → Network</strong> and copy the one-line install command for your system.',
+      'On Linux, macOS or a Raspberry Pi that is <code>curl -sSL https://interpoll.endless.social/install.sh | bash</code>, which installs the community relay as a service.',
+      'From a copy of the code instead: run <code>npm install</code> in <code>community-relay/kit</code>, then <code>node community-relay/kit/relay.js</code>. It serves Gun on port 8765.',
+      'Put it behind a reverse proxy (nginx or Caddy) with TLS so browsers can reach it over <code>wss://</code>.',
       'Add your relay URL in <strong>Relay Management</strong> above.',
     ],
   },
