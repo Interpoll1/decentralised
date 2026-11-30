@@ -13,8 +13,11 @@
          as a preload and flipped to rel=stylesheet once it arrives; display=swap
          shows the fallback font until the real one is ready. (An @import inside
          the bundled CSS used to sit in the render-blocking path.) -->
-    <!-- Plain stylesheet (no onload swap): the CSP forbids inline event handlers. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap" />
+    <!-- Decorative fonts load without blocking first paint: the boot script below
+         inserts this stylesheet (the CSP forbids the old onload swap). -->
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap" />
+    </noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
@@ -58,6 +61,14 @@
       {"@context":"https://schema.org","@type":"WebApplication","name":"Echo","url":"https://endless.social/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","description":"Decentralized social and polling app for communities, posts, chat, and verifiable voting.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script>
+      // Decorative fonts (wordmark): a script-inserted stylesheet never blocks rendering.
+      // Guarded: a font is optional and must never stop the theme from applying below.
+      try {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap';
+        document.head.appendChild(l);
+      } catch (_) {}
       // Match the app preference before first paint. Legacy forced-dark values are migrated by the app.
       (function() {
         var theme = 'dark';
