@@ -249,3 +249,19 @@ test('a poll past its deadline shows as ended and offers no vote, even if never 
   await expect(page.getByText('Ended').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Submit Vote', exact: true })).toHaveCount(0);
 });
+
+test('after voting, a public poll invites sharing and renders a share image', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath);
+  await expect(page.getByRole('button', { name: 'Share poll' })).toBeVisible();
+  await page.getByText('Friday evening', { exact: true }).click();
+  await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
+  const ask = page.locator('.share-ask');
+  await expect(ask).toBeVisible({ timeout: 20000 });
+  await page.evaluate(() => { delete navigator.share; delete navigator.canShare; });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    ask.getByRole('button', { name: 'Share as image' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^echo-poll-.*\.png$/);
+});

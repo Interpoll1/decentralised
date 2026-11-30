@@ -12,6 +12,11 @@
             <ion-icon :icon="shareOutline"></ion-icon>
           </ion-button>
         </ion-buttons>
+        <ion-buttons slot="end" v-else-if="poll && !poll.isPrivate">
+          <ion-button :aria-label="$ui('Share poll')" class="poll-share-btn" @click="sharePollLink">
+            <ion-icon :icon="shareOutline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
@@ -296,6 +301,20 @@
             </div>
           </div>
 
+          <!-- The growth loop: right after voting is when people want to ask others. -->
+          <div v-if="hasVoted && !poll.isPrivate" class="share-ask">
+            <p class="share-ask__title">{{ $ui("Curious what your friends think?") }}</p>
+            <p class="share-ask__sub">{{ $ui("Send them the poll. Their votes are signed too, so nobody can fake the result.") }}</p>
+            <div class="share-ask__actions">
+              <button class="share-ask__btn share-ask__btn--primary" @click="sharePollLink">
+                <ion-icon :icon="shareOutline"></ion-icon> {{ $ui("Share link") }}
+              </button>
+              <button class="share-ask__btn" :disabled="renderingCard" @click="sharePollImage">
+                <ion-icon :icon="imageOutline"></ion-icon> {{ renderingCard ? $ui("Drawing…") : $ui("Share as image") }}
+              </button>
+            </div>
+          </div>
+
           <!-- Receipt, tucked under the tally so first-time voters see results first -->
           <details v-if="lastReceipt" class="vote-receipt-details">
             <summary>{{ $ui("Your vote receipt (for verifying later)") }}</summary>
@@ -309,7 +328,7 @@
   </ion-page>
 </template>
 <script setup lang="ts">
-import { relativeTime, ui, formatUi, remainingTime } from "../i18n";
+import { relativeTime, ui, formatUi, remainingTime, countUi } from "../i18n";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -324,6 +343,7 @@ import {
   eyeOutline,
   lockClosedOutline,
   shareOutline,
+  imageOutline,
   copyOutline,
   warningOutline,
   shieldCheckmarkOutline
@@ -344,6 +364,9 @@ import type { Vote, Receipt } from '../types/chain';
 import ReceiptViewer from '../components/ReceiptViewer.vue';
 import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
+import { shareLink } from '../composables/useShare';
+import { renderPollCard, shareOrDownloadImage } from '../utils/pollShareCard';
+import { appTheme } from '../services/themeService';
 import { generatePseudonym } from '../utils/pseudonym';
 import { formatTrustedIdentityLabel } from '../utils/identityTrust';
 import config from '../config';
@@ -450,6 +473,38 @@ const openPct = (o: PollOption) => Math.round(results.open.percent(o));
 
 function formatTime(timestamp: number): string { return relativeTime(timestamp); }
 
+function pollSharePath(): string {
+  const p = poll.value!;
+  return p.communityId ? `/poll/${p.id}?communityId=${encodeURIComponent(p.communityId)}` : `/poll/${p.id}`;
+}
+async function sharePollLink() {
+  if (!poll.value) return;
+  await shareLink(pollSharePath(), poll.value.question, ui("Vote on this Echo poll:"));
+}
+const renderingCard = ref(false);
+async function sharePollImage() {
+  if (!poll.value || renderingCard.value) return;
+  renderingCard.value = true;
+  try {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim();
+    const accent = /^#[0-9a-f]{6}$/i.test(raw) ? raw : '#3dff7a';
+    const rawOn = getComputedStyle(document.documentElement).getPropertyValue('--app-on-accent').trim();
+    const onAccent = rawOn || (appTheme.value === 'dark' ? '#000000' : '#ffffff');
+    const url = `${window.location.origin}${pollSharePath()}`;
+    const showResults = hasVoted.value || !!poll.value.showResultsBeforeVoting || pollEnded.value;
+    const blob = await renderPollCard(poll.value, {
+      showResults, accent, onAccent, dark: appTheme.value === 'dark', url,
+      labels: { votes: n => countUi(n, 'vote'), cta: ui("What would you pick?"), tagline: ui("verifiable polls") },
+    });
+    const result = await shareOrDownloadImage(blob, `echo-poll-${poll.value.id.slice(0, 24)}.png`, poll.value.question, url);
+    if (result === 'downloaded') await presentToast(ui("Image saved. Post it anywhere!"));
+  } catch (error) {
+    console.error('share card failed', error);
+    await presentToast(ui("Could not draw the image. The link still works!"));
+  } finally {
+    renderingCard.value = false;
+  }
+}
 function getTimeRemaining(): string { return poll.value ? remainingTime(poll.value.expiresAt, pollEnded.value) : ui('Ended'); }
 // Re-evaluated on a slow tick so a poll closes on screen when its deadline passes.
 const expiryTick = ref(Date.now());
@@ -1226,4 +1281,14 @@ ion-content {
 .vote-receipt-details summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 .vote-receipt-details[open] summary { margin-bottom: 10px; }
 .receipt-link { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--ion-color-primary); cursor: pointer; font-size: 13px; }
+.share-ask { margin-top: 18px; padding: 16px; border-radius: 14px; border: 1px solid rgba(var(--app-accent-rgb), 0.35); background: rgba(var(--app-accent-rgb), 0.06); }
+.share-ask__title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--app-text); }
+.share-ask__sub { margin: 0 0 12px; font-size: 13.5px; color: var(--app-text-muted); line-height: 1.4; }
+.share-ask__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.share-ask__btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--app-border-strong); background: transparent; color: var(--app-text); font: inherit; font-size: 14px; font-weight: 700;
+}
+.share-ask__btn--primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); }
+.share-ask__btn:disabled { opacity: .6; cursor: progress; }
 </style>

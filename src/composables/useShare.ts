@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import { Clipboard } from '@capacitor/clipboard';
 import config from '@/config';
+import { ui } from '@/i18n';
 
 /**
  * Shares a URL via the native share sheet (Capacitor Share on device, Web Share
@@ -47,7 +48,7 @@ export async function shareLink(url: string, title: string, text?: string): Prom
       await navigator.clipboard.writeText(absoluteUrl);
     }
     const toast = await toastController.create({
-      message: 'Link copied to clipboard',
+      message: ui('Link copied to clipboard'),
       duration: 1800,
       position: 'bottom',
       color: 'success',
@@ -55,7 +56,7 @@ export async function shareLink(url: string, title: string, text?: string): Prom
     await toast.present();
   } catch {
     const toast = await toastController.create({
-      message: 'Could not copy link',
+      message: ui('Could not copy link'),
       duration: 1800,
       position: 'bottom',
       color: 'danger',

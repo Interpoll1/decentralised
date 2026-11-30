@@ -1726,5 +1726,18 @@
   "Ultraviolet": "Ультрафіолет",
   "Mono": "Моно",
   "Pocket": "Pocket",
-  "This poll has ended.": "Це опитування завершено."
+  "This poll has ended.": "Це опитування завершено.",
+  "Share poll": "Поділитися опитуванням",
+  "Curious what your friends think?": "Цікаво, що думають друзі?",
+  "Send them the poll. Their votes are signed too, so nobody can fake the result.": "Надішли їм опитування. Їхні голоси теж підписані, тож результат ніхто не підробить.",
+  "Share link": "Поділитися посиланням",
+  "Share as image": "Поділитися як зображенням",
+  "Drawing…": "Малюю…",
+  "Vote on this Echo poll:": "Проголосуй у цьому опитуванні Echo:",
+  "What would you pick?": "А що обереш ти?",
+  "verifiable polls": "опитування, які можна перевірити",
+  "Image saved. Post it anywhere!": "Зображення збережено. Публікуй будь-де!",
+  "Could not draw the image. The link still works!": "Не вдалося намалювати зображення. Посилання все одно працює!",
+  "Link copied to clipboard": "Посилання скопійовано",
+  "Could not copy link": "Не вдалося скопіювати посилання"
 }

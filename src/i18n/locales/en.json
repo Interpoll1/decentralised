@@ -1726,5 +1726,18 @@
   "Ultraviolet": "Ultraviolet",
   "Mono": "Mono",
   "Pocket": "Pocket",
-  "This poll has ended.": "This poll has ended."
+  "This poll has ended.": "This poll has ended.",
+  "Share poll": "Share poll",
+  "Curious what your friends think?": "Curious what your friends think?",
+  "Send them the poll. Their votes are signed too, so nobody can fake the result.": "Send them the poll. Their votes are signed too, so nobody can fake the result.",
+  "Share link": "Share link",
+  "Share as image": "Share as image",
+  "Drawing…": "Drawing…",
+  "Vote on this Echo poll:": "Vote on this Echo poll:",
+  "What would you pick?": "What would you pick?",
+  "verifiable polls": "verifiable polls",
+  "Image saved. Post it anywhere!": "Image saved. Post it anywhere!",
+  "Could not draw the image. The link still works!": "Could not draw the image. The link still works!",
+  "Link copied to clipboard": "Link copied to clipboard",
+  "Could not copy link": "Could not copy link"
 }
