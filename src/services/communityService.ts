@@ -109,15 +109,15 @@ export class CommunityService {
       console.warn('Failed to sign community creation:', err);
     }
 
-    const confirmed = await this.confirmCommunityWrite(id, gunData);
-    if (!confirmed) {
-      console.warn(`[CommunityService] ${id} created locally but not confirmed on the relay`);
-    }
-
-    if (community.rules.length > 0) {
-      const rulesObj = Object.fromEntries(community.rules.map((rule, i) => [i, rule]));
-      await this.put(this.getCommunityNode(id).get('rules'), rulesObj, `communities/${id}/rules`);
-    }
+    // The first write is dispatched synchronously inside confirmCommunityWrite;
+    // confirming the relay holds it (with re-puts) can take ~40s on a flaky relay,
+    // and a failed confirmation only ever logged. Don't hold the creator hostage.
+    const rulesObj = community.rules.length > 0
+      ? Object.fromEntries(community.rules.map((rule, i) => [i, rule]))
+      : null;
+    this.confirmInBackground(id, gunData, async () => {
+      if (rulesObj) await this.put(this.getCommunityNode(id).get('rules'), rulesObj, `communities/${id}/rules`);
+    });
 
     return community;
   }
@@ -191,11 +191,8 @@ export class CommunityService {
       console.warn('Failed to sign community creation:', err);
     }
 
-    const confirmed = await this.confirmCommunityWrite(id, gunData);
-    if (!confirmed) {
-      console.warn(`[CommunityService] ${id} created locally but not confirmed on the relay`);
-    }
-
+    // Save the key BEFORE any network wait: it is the only way to ever read this
+    // community, and it used to be stored only after a ~40s relay confirmation.
     const keyBase64 = await EncryptionService.exportKey(aesKey);
     await KeyVaultService.storeKey({
       id,
@@ -205,6 +202,7 @@ export class CommunityService {
       label: data.displayName,
       joinedAt: Date.now(),
     });
+    this.confirmInBackground(id, gunData);
 
     let inviteLink = '';
     if (method === 'invite') {
@@ -488,6 +486,16 @@ export class CommunityService {
    * community created during a reconnect/eviction window is not left as a
    * nameless husk that every other peer sees as an empty node.
    */
+  /** Confirm (and re-put) a new community without blocking the caller. */
+  private static confirmInBackground(id: string, gunData: Record<string, any>, then?: () => Promise<void>): void {
+    void this.confirmCommunityWrite(id, gunData)
+      .then(confirmed => {
+        if (!confirmed) console.warn(`[CommunityService] ${id} created locally but not confirmed on the relay`);
+        return then?.();
+      })
+      .catch(err => console.warn(`[CommunityService] background confirmation for ${id} failed:`, err));
+  }
+
   private static async confirmCommunityWrite(id: string, gunData: Record<string, any>): Promise<boolean> {
     for (let attempt = 1; attempt <= WRITE_CONFIRM_ATTEMPTS; attempt++) {
       // Last attempt writes the soul directly off the raw root instead of through

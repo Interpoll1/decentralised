@@ -18,8 +18,9 @@ function makeSilentGun() {
 vi.mock('../src/services/keyService', () => ({
   KeyService: { getKeyPair: async () => { throw new Error('no key in test'); } },
 }));
+const vault = vi.hoisted(() => ({ stored: [] as string[] }));
 vi.mock('../src/services/keyVaultService', () => ({
-  KeyVaultService: { storeKey: async () => {}, getKey: async () => undefined },
+  KeyVaultService: { storeKey: async (k: { id: string }) => { vault.stored.push(k.id); }, getKey: async () => undefined },
 }));
 
 const { puts, gun } = makeSilentGun();
@@ -97,5 +98,26 @@ describe('CommunityService.createCommunity durability', () => {
     await promise;
 
     expect(puts.filter(p => p.soul === 'communities/c-gtaclips').length).toBe(1);
+  });
+
+  it('hands the community back before the relay confirms it (no 40s spinner)', async () => {
+    // A relay that never answers: confirmation would take the whole retry budget.
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    let resolved = false;
+    const promise = CommunityService.createCommunity({ ...data, name: 'fastspace' }).then(c => { resolved = true; return c; });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(resolved).toBe(true);
+    expect((await promise).id).toBe('c-fastspace');
+    // The first write went out immediately; confirmation continues in the background.
+    expect(puts.some(p => p.soul === 'communities/c-fastspace')).toBe(true);
+  });
+
+  it('stores a private community key before any relay wait', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    vault.stored.length = 0;
+    const promise = CommunityService.createPrivateCommunity({ ...data, name: 'secretspace' });
+    await vi.advanceTimersByTimeAsync(10);
+    const result = await promise;
+    expect(vault.stored).toContain(result.community.id);
   });
 });
