@@ -859,6 +859,20 @@ export class PollService {
     return null;
   }
 
+  /**
+   * After unacknowledged create writes, put both copies (root and community)
+   * again once the relay reconnects, and once after a short pause. The
+   * republish loop only notices a missing root copy, so this covers the
+   * community copy that the feed reads. Puts are idempotent.
+   */
+  private static scheduleCreateRepair(record: any, optionsMap: any): void {
+    const unsubscribe = GunService.onReconnect(() => {
+      unsubscribe();
+      this.warmPollCache(record, optionsMap);
+    });
+    setTimeout(() => this.warmPollCache(record, optionsMap), 15_000);
+  }
+
   private static warmPollCache(pollData: any, optionsData?: any) {
     if (!pollData?.id) return;
     const pollNode = this.getPollPath(pollData.id);
@@ -1226,106 +1240,36 @@ export class PollService {
       dataVersion: GUN_NAMESPACE,
     };
 
-    await this.registerPollPolicyBestEffort(poll.id, poll.requireLogin);
+    // Best effort and independent of the Gun writes, so it runs alongside them.
+    const policyRegistration = this.registerPollPolicyBestEffort(poll.id, poll.requireLogin).catch(() => undefined);
 
-    const createWriteOptions = { timeoutMs: 15000 } as const;
+    // Durable first: the republish loop works from this backup, so a poll whose
+    // writes never get acknowledged is retried later instead of being lost.
+    await this.saveLocalPollBackup(poll);
+
+    // Gun applies a put to the local graph synchronously; an ACK only says a
+    // relay answered. The four writes are independent, so they run together.
+    // A healthy relay ACKs well under a second; a hung one used to cost 46s of
+    // sequential waits plus a repair loop that ended by throwing the poll away.
+    const createWriteOptions = { timeoutMs: 10000 } as const;
     const optionWriteOptions = { timeoutMs: 8000, resolveOnTimeout: true } as const;
-    let pollRootWriteTimedOut = false;
-    await this.putPromise(this.getPollPath(pollId), gunPoll, {
-      ...createWriteOptions,
-      resolveOnTimeout: true,
-      label: 'poll root write',
-      onTimeout: () => { pollRootWriteTimedOut = true; },
-    });
-    await this.putPromise(this.getPollPath(pollId).get('options'), optionsMap, { ...optionWriteOptions, label: 'poll options write' });
-
+    let writesTimedOut = false;
+    const markTimeout = () => { writesTimedOut = true; };
     const communityPolls = this.gun.get('communities').get(data.communityId).get('polls');
-    let communityRootWriteTimedOut = false;
-    await this.putPromise(communityPolls.get(pollId), gunPoll, {
-      ...createWriteOptions,
-      resolveOnTimeout: true,
-      label: 'community poll write',
-      onTimeout: () => { communityRootWriteTimedOut = true; },
-    });
-    await this.putPromise(communityPolls.get(pollId).get('options'), optionsMap, { ...optionWriteOptions, label: 'community poll options write' });
-    if (pollRootWriteTimedOut || communityRootWriteTimedOut) {
-      logPollDebug('create', 'Root/community write timeout detected, verifying persisted poll', { pollId });
-
-      // Fast path: read Gun's local in-memory graph (works fully offline).
-      // resolveOnTimeout means the data IS in Gun's local outbox even without relay ack.
-      const [rootLocal, communityLocal] = await Promise.all([
-        this.onceNode<any>(this.getPollPath(pollId), 1000),
-        this.onceNode<any>(communityPolls.get(pollId), 1000),
-      ]);
-      if (rootLocal?.id && communityLocal?.id) {
-        logPollDebug('create', 'Local graph confirmed poll write (offline OK вЂ” will sync on reconnect)', { pollId });
-        // Skip repair loop вЂ” fall through to return the poll
-      } else {
-
-      const createRepairDeadline = Date.now() + 45000;
-      let [rootConfirmed, communityConfirmed] = await Promise.all([
-        this.waitForNode<any>(this.getPollPath(pollId), (value) => Boolean(value?.id), 12000),
-        this.waitForNode<any>(communityPolls.get(pollId), (value) => Boolean(value?.id), 12000),
-      ]);
-
-      if (!rootConfirmed?.id && communityConfirmed?.id) {
-        logPollDebug('create', 'Community-only confirmation detected; retrying root write repair', { pollId });
-      }
-      for (let attempt = 1; !rootConfirmed?.id && attempt <= 3 && Date.now() < createRepairDeadline; attempt += 1) {
-        const currentRoot = await this.onceNode<any>(this.getPollPath(pollId), 500);
-        const rootRepairPayload = {
-          ...gunPoll,
-          totalVotes: typeof currentRoot?.totalVotes === 'number' ? currentRoot.totalVotes : gunPoll.totalVotes,
-          isExpired: typeof currentRoot?.isExpired === 'boolean' ? currentRoot.isExpired : gunPoll.isExpired,
-          options: currentRoot?.options && typeof currentRoot.options === 'object'
-            ? currentRoot.options
-            : gunPoll.options,
-        };
-        await this.putPromise(this.getPollPath(pollId), rootRepairPayload, {
-          timeoutMs: 12000,
-          resolveOnTimeout: true,
-          label: `poll root repair write (attempt ${attempt})`,
-        });
-        rootConfirmed = await this.waitForNode<any>(this.getPollPath(pollId), (value) => Boolean(value?.id), 12000);
-        if (!rootConfirmed?.id) {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-        }
-      }
-      if (!rootConfirmed?.id) {
-        throw new Error('Timed out waiting for poll root write ACK and root path could not be confirmed');
-      }
-      if (!communityConfirmed?.id) {
-        logPollDebug('create', 'Root-only confirmation detected; retrying community write repair', { pollId });
-      }
-      for (let attempt = 1; !communityConfirmed?.id && attempt <= 3 && Date.now() < createRepairDeadline; attempt += 1) {
-        const currentCommunity = await this.onceNode<any>(communityPolls.get(pollId), 500);
-        const communityRepairPayload = {
-          ...gunPoll,
-          totalVotes: typeof currentCommunity?.totalVotes === 'number' ? currentCommunity.totalVotes : gunPoll.totalVotes,
-          isExpired: typeof currentCommunity?.isExpired === 'boolean' ? currentCommunity.isExpired : gunPoll.isExpired,
-          options: currentCommunity?.options && typeof currentCommunity.options === 'object'
-            ? currentCommunity.options
-            : gunPoll.options,
-        };
-        await this.putPromise(communityPolls.get(pollId), communityRepairPayload, {
-          timeoutMs: 12000,
-          resolveOnTimeout: true,
-          label: `community poll repair write (attempt ${attempt})`,
-        });
-        communityConfirmed = await this.waitForNode<any>(communityPolls.get(pollId), (value) => Boolean(value?.id), 12000);
-        if (!communityConfirmed?.id) {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-        }
-      }
-      if (!communityConfirmed?.id) {
-        logPollDebug('create', 'Community path write timed out вЂ” poll exists at root, community will sync on reconnect', { pollId });
-      }
-      logPollDebug('create', 'Root write confirmed after timeout fallback', {
-        pollId,
-        rootConfirmed: Boolean(rootConfirmed?.id),
-        communityConfirmed: Boolean(communityConfirmed?.id),
-      });
-      } // end else (relay confirmation path)
+    await Promise.all([
+      this.putPromise(this.getPollPath(pollId), gunPoll, {
+        ...createWriteOptions, resolveOnTimeout: true, label: 'poll root write', onTimeout: markTimeout,
+      }),
+      this.putPromise(this.getPollPath(pollId).get('options'), optionsMap, { ...optionWriteOptions, label: 'poll options write' }),
+      this.putPromise(communityPolls.get(pollId), gunPoll, {
+        ...createWriteOptions, resolveOnTimeout: true, label: 'community poll write', onTimeout: markTimeout,
+      }),
+      this.putPromise(communityPolls.get(pollId).get('options'), optionsMap, { ...optionWriteOptions, label: 'community poll options write' }),
+      policyRegistration,
+    ]);
+    if (writesTimedOut) {
+      logPollDebug('create', 'Relay did not acknowledge in time; poll is saved locally and will be republished', { pollId });
+      this.scheduleCreateRepair(gunPoll, optionsMap);
     }
 
     if (poll.isPrivate) {
@@ -1405,8 +1349,9 @@ export class PollService {
 
 
     const relayConfirmed = await this.verifyRelayPersistence(pollId);
+    // Without the relay's own answer, a connected socket that never ACKed is not a confirmation.
     poll.relayConfirmed = relayConfirmed === null
-      ? GunService.getPeerStats().isConnected
+      ? GunService.getPeerStats().isConnected && !writesTimedOut
       : relayConfirmed;
     if (!poll.relayConfirmed) {
       this.startRepublishLoop();
