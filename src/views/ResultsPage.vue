@@ -30,7 +30,8 @@
 
         <ion-card-content>
           <p v-if="justVotedReceipt" class="just-voted">{{ $ui("Your vote was recorded.") }}</p>
-          <div class="poll-results">
+          <p v-if="!canSee" class="results-blind">{{ $ui("Results show after you vote") }}</p>
+          <div v-else class="poll-results">
             <div v-for="option in sortedOptions" :key="option.id" class="result-item">
               <div class="result-header">
                 <span class="option-text">{{ option.text }}</span>
@@ -107,6 +108,7 @@ import { useVerifiedPollResults } from '../composables/useVerifiedPollResults';
 import { StorageService } from '../services/storageService';
 import { floorMyVote } from '../utils/myVoteFloor';
 import { VoteTrackerService } from '../services/voteTrackerService';
+import { resultsVisible } from '../utils/resultsVisibility';
 const route = useRoute();
 const router = useRouter();
 const pollStore = usePollStore();
@@ -115,6 +117,8 @@ const isLoading = ref(true);
 // Options this device just voted for (only after arriving from a vote).
 const myChoices = ref<string[]>([]);
 const hasVoted = ref(!!justVotedReceipt);
+// Same rule as the poll page and feed cards for "hide results until people vote".
+const canSee = computed(() => !!poll.value && resultsVisible(poll.value, hasVoted.value));
 // The in-app poll page (comments, sharing); /poll/:id resolves when there's no community.
 const pollPagePath = computed(() => {
   const id = encodeURIComponent(route.params.pollId as string);
@@ -157,6 +161,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.results-blind { margin: 4px 0 8px; font-size: 14px; color: var(--app-text-muted); }
 .loading-container {
   display: flex;
   flex-direction: column;

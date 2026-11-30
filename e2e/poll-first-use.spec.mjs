@@ -374,6 +374,15 @@ test('the results page counts your vote from its first paint and points you to t
   await expect(page).toHaveURL(/\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
 });
 
+test('opening the results link without voting keeps blind results hidden', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath.replace('/poll/', '/results/'));
+  await expect(page.getByText('Results show after you vote')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.result-item')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Vote in This Poll' }).click();
+  await expect(page.getByRole('radio', { name: 'Friday evening' })).toBeVisible();
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },
