@@ -190,6 +190,18 @@ export default defineConfig({
             { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
             { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
+          // Installed Echo appears in the phone's share sheet: sharing a headline or
+          // link from any app opens "Create a poll" with it prefilled.
+          share_target: {
+            action: '/create-poll',
+            method: 'GET',
+            params: { title: 'title', text: 'text', url: 'url' },
+          },
+          // Long-press the app icon.
+          shortcuts: [
+            { name: 'New poll', short_name: 'Poll', url: '/create-poll', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+            { name: 'Search', short_name: 'Search', url: '/search', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+          ],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,woff2,ttf,png}'],

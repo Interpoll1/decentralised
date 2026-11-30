@@ -408,3 +408,10 @@ test('the chain explorer makes rewritten history visible', async ({ context, pag
   });
   await expect(page.locator('.chain-break')).toHaveText('Contents altered');
 });
+
+test('sharing a link into Echo starts a poll from it', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto('/create-poll?title=' + encodeURIComponent('Council votes on bike lanes') + '&text=' + encodeURIComponent('Coverage https://news.example/lanes'));
+  await expect(page.getByPlaceholder('What would you like to ask?')).toHaveValue('Council votes on bike lanes');
+  await expect(page.getByPlaceholder('Add more context to your poll…')).toHaveValue('Coverage\n\nhttps://news.example/lanes');
+});

@@ -346,6 +346,7 @@ ion-content { --background: transparent; }
 <script setup lang="ts">
 import { ui, formatUi, currentLanguage } from "../i18n";
 import { POLL_TEMPLATES, weekdayNames, pickSurprise } from "../utils/pollTemplates";
+import { sharedPollDraft } from "../utils/sharedDraft";
 import { awardSticker } from '../services/stickerService';
 import { ref, computed, watch, onMounted } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -763,6 +764,12 @@ watch(
 // Ensure communities load when navigating directly to this page —
 // the watcher above re-fires automatically when .length changes.
 onMounted(async () => {
+  // Arrived from another app's share sheet (manifest share_target): start the poll from it.
+  const shared = sharedPollDraft(route.query as Record<string, unknown>);
+  if (shared && !question.value.trim()) {
+    question.value = shared.question;
+    if (!description.value.trim()) description.value = shared.description;
+  }
   if (communityStore.communities.length === 0) {
     await communityStore.loadCommunities();
   }
