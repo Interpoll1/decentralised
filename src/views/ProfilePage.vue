@@ -105,7 +105,7 @@
               <div class="toggle-sub">
                 {{ showRealName
                   ? $ui("Your custom username will appear on new posts and comments.")
-                  : $ui("You will appear as a random pseudonym on each post (default).") }}
+                  : $ui("Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.") }}
               </div>
             </div>
             <label class="toggle-switch">

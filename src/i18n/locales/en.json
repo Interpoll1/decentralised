@@ -532,7 +532,6 @@
   "Tell us about yourself…": "Tell us about yourself…",
   "Show username on posts": "Show username on posts",
   "Your custom username will appear on new posts and comments.": "Your custom username will appear on new posts and comments.",
-  "You will appear as a random pseudonym on each post (default).": "You will appear as a random pseudonym on each post (default).",
   "Save Profile": "Save Profile",
   "Chat Link": "Chat Link",
   "Share this link so others can start a direct message with you — no username search needed.": "Share this link so others can start a direct message with you — no username search needed.",
@@ -1930,5 +1929,6 @@
   "Leave": "Leave",
   "Leaving a private space isn't supported yet: your access is the key on this device.": "Leaving a private space isn't supported yet: your access is the key on this device.",
   "You left {p0}.": "You left {p0}.",
-  "Couldn't find this profile. It may not have reached your device yet.": "Couldn't find this profile. It may not have reached your device yet."
+  "Couldn't find this profile. It may not have reached your device yet.": "Couldn't find this profile. It may not have reached your device yet.",
+  "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.": "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person."
 }

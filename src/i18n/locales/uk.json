@@ -532,7 +532,6 @@
   "Tell us about yourself…": "Розкажи про себе…",
   "Show username on posts": "Показувати ім’я в дописах",
   "Your custom username will appear on new posts and comments.": "Твоє власне ім’я з’являтиметься в нових дописах і коментарях.",
-  "You will appear as a random pseudonym on each post (default).": "У кожному дописі буде випадковий псевдонім (типово).",
   "Save Profile": "Зберегти профіль",
   "Chat Link": "Посилання на чат",
   "Share this link so others can start a direct message with you — no username search needed.": "Поділися посиланням, щоб інші могли написати тобі напряму — без пошуку імені.",
@@ -1930,5 +1929,6 @@
   "Leave": "Вийти",
   "Leaving a private space isn't supported yet: your access is the key on this device.": "Вийти з приватної спільноти поки не можна: доступ до неї — це ключ на цьому пристрої.",
   "You left {p0}.": "Ви вийшли зі спільноти «{p0}».",
-  "Couldn't find this profile. It may not have reached your device yet.": "Не вдалося знайти цей профіль. Можливо, він ще не синхронізувався з вашим пристроєм."
+  "Couldn't find this profile. It may not have reached your device yet.": "Не вдалося знайти цей профіль. Можливо, він ще не синхронізувався з вашим пристроєм.",
+  "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.": "Інші бачать новий псевдонім під кожним дописом (типово). Але дописи підписано вашим ключем, тож будь-хто, хто читає мережу, може зрозуміти, що їх написала одна людина."
 }
