@@ -452,7 +452,6 @@
   "Resilience Center →": "Центр стійкості →",
   "Chain Explorer →": "Оглядач ланцюга →",
   "Choose a relay to browse content from. You can add more later.": "Обери ретранслятор для перегляду вмісту. Інші можна додати пізніше.",
-  "Echo public relay": "Публічний ретранслятор Echo",
   "interpoll2.endless.social — open, censorship-resistant": "interpoll2.endless.social — відкритий і стійкий до цензури",
   "Community relay": "Ретранслятор спільноти",
   "Paste a relay URL or scan a QR code": "Встав адресу ретранслятора або відскануй QR-код",
@@ -1685,5 +1684,16 @@
   "Polls and posts live across peers — no single company owns them.": "Опитування й дописи зберігаються на вузлах — жодна компанія ними не володіє.",
   "Your identity is a key you hold. Back it up in Settings.": "Твоя ідентичність — це ключ, який є в тебе. Збережи його копію в Налаштуваннях.",
   "Anyone can run a relay. Add yours under Network.": "Кожен може запустити ретранслятор. Додай свій у розділі «Мережа».",
-  "Verify any vote yourself with its receipt code in the Chain Explorer.": "Самостійно перевіряй голоси за кодом квитанції в Оглядачі ланцюга."
+  "Verify any vote yourself with its receipt code in the Chain Explorer.": "Самостійно перевіряй голоси за кодом квитанції в Оглядачі ланцюга.",
+  "Two options are the same. Make each option different before posting.": "Два варіанти однакові. Зроби кожен варіант іншим перед публікацією.",
+  "Dismiss": "Закрити",
+  "Polls you can verify": "Опитування, які можна перевірити",
+  "Echo runs on a peer-to-peer network with no central server. Every vote is signed, so you can check your vote was counted without trusting anyone.": "Echo працює в однорановій мережі без центрального сервера. Кожен голос підписано, тож ти можеш перевірити, що твій голос враховано, нікому не довіряючи.",
+  "Syncing with peers…": "Синхронізація з учасниками мережі…",
+  "Vote recorded. Your receipt is below the results.": "Голос записано. Твоя квитанція під результатами.",
+  "Your vote receipt (for verifying later)": "Квитанція твого голосу (для подальшої перевірки)",
+  "Open full receipt page": "Відкрити повну сторінку квитанції",
+  "Your vote was recorded.": "Твій голос записано.",
+  "Save this receipt to check later that your vote was counted.": "Збережи цю квитанцію, щоб пізніше перевірити, що твій голос враховано.",
+  "View receipt": "Переглянути квитанцію"
 }

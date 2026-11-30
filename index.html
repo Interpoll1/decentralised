@@ -72,7 +72,7 @@
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#040506' : '#eef6f0');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#040506' : '#f6f6f6');
       })();
     </script>
   </head>
@@ -84,7 +84,7 @@
       <noscript><h1>Echo</h1><p>Decentralized polls and discussions with cryptographically signed, verifiable votes. Enable JavaScript to use the app.</p></noscript>
       <div id="boot-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#040506;color:#edf0f2;font:15px system-ui,-apple-system,sans-serif;text-align:center;padding:16px">
         <style>
-          html:not(.dark) #boot-splash{background:#eef6f0!important;color:#232a31!important}
+          html:not(.dark) #boot-splash{background:#f6f6f6!important;color:#111827!important}
           #boot-splash .bs-logo{font:400 56px/1 "Grand Hotel",cursive,system-ui;color:#edf0f2}
           html:not(.dark) #boot-splash .bs-logo{color:#232a31}
           #boot-splash .bs-net line{stroke:#17664b;stroke-opacity:.25;stroke-width:1}

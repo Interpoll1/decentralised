@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   font-family: "Inter", "Geist Sans", system-ui, sans-serif;
-  --system-chrome-color: #eef6f0;
+  --system-chrome-color: #f6f6f6;
 
   --app-bg-deep: #dde4f5;
   --app-bg-base: #f6f6f6;
@@ -11,13 +11,14 @@
   --app-surface-hover: rgba(255, 255, 255, 0.82);
   --app-border: rgba(15, 23, 42, 0.07);
   --app-border-strong: rgba(15, 23, 42, 0.13);
-  --app-border-accent: rgba(230, 230, 230, 0.32);
+  --app-border-accent: rgba(21, 128, 61, 0.32);
   --app-text: #111827;
   --app-text-muted: #5b6472;
   --app-text-subtle: rgba(17, 24, 39, 0.52);
-  --app-accent: #e6e6e6;
-  --app-accent-bright: #e6e6e6;
-  --app-accent-rgb: 255, 63, 49;
+  --app-accent: #15803d;
+  --app-on-accent: #ffffff;
+  --app-accent-bright: #166534;
+  --app-accent-rgb: 21, 128, 61;
   --app-success: #34d399;
   --app-success-rgb: 52, 211, 153;
   --app-warning: #fbbf24;
@@ -28,17 +29,17 @@
   --app-radius-md: 12px;
   --app-radius-sm: 10px;
   --app-shadow-sm: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 12px 36px rgba(15, 23, 42, 0.07);
-  --app-shadow-md: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 18px 42px rgba(15, 23, 42, 0.10), 0 0 72px rgba(230, 230, 230, 0.07);
-  --app-shadow-lg: 0 0 0 1px rgba(15, 23, 42, 0.07), 0 24px 60px rgba(15, 23, 42, 0.13), 0 0 90px rgba(230, 230, 230, 0.10);
+  --app-shadow-md: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 18px 42px rgba(15, 23, 42, 0.10), 0 0 72px rgba(21, 128, 61, 0.05);
+  --app-shadow-lg: 0 0 0 1px rgba(15, 23, 42, 0.07), 0 24px 60px rgba(15, 23, 42, 0.13), 0 0 90px rgba(21, 128, 61, 0.07);
   --app-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.80);
-  --app-focus-ring: 0 0 0 2px rgba(230, 230, 230, 0.55);
+  --app-focus-ring: 0 0 0 2px rgba(21, 128, 61, 0.65);
   --app-transition: 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  --app-grid-color: rgba(230, 230, 230, 0.035);
+  --app-grid-color: rgba(15, 23, 42, 0.035);
   --app-noise-opacity: 0.018;
-  --app-ambient-spot-1: rgba(230, 230, 230, 0.26);
-  --app-ambient-spot-2: rgba(230, 230, 230, 0.12);
-  --app-ambient-spot-3: rgba(230, 230, 230, 0.14);
-  --app-ambient-spot-4: rgba(230, 230, 230, 0.12);
+  --app-ambient-spot-1: rgba(21, 128, 61, 0.08);
+  --app-ambient-spot-2: rgba(21, 128, 61, 0.04);
+  --app-ambient-spot-3: rgba(21, 128, 61, 0.05);
+  --app-ambient-spot-4: rgba(21, 128, 61, 0.04);
   --app-surface-tint-top: rgba(255, 255, 255, 0.70);
   --app-surface-tint-bottom: rgba(255, 255, 255, 0.30);
   --app-surface-tint-top-hover: rgba(255, 255, 255, 0.82);
@@ -83,22 +84,22 @@
   --ion-color-primary-rgb: var(--app-accent-rgb);
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #e6e6e6;
+  --ion-color-primary-shade: #136f35;
   --ion-color-primary-tint: var(--app-accent-bright);
 
-  --ion-color-secondary: #e6e6e6;
-  --ion-color-secondary-rgb: 255, 94, 83;
+  --ion-color-secondary: #334155;
+  --ion-color-secondary-rgb: 51, 65, 85;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #e6e6e6;
-  --ion-color-secondary-tint: #e6e6e6;
+  --ion-color-secondary-shade: #2d3a4b;
+  --ion-color-secondary-tint: #475569;
 
-  --ion-color-tertiary: #e6e6e6;
-  --ion-color-tertiary-rgb: 255, 122, 112;
+  --ion-color-tertiary: #0f766e;
+  --ion-color-tertiary-rgb: 15, 118, 110;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #e6e6e6;
-  --ion-color-tertiary-tint: #e6e6e6;
+  --ion-color-tertiary-shade: #0d6861;
+  --ion-color-tertiary-tint: #14857c;
 
   --ion-color-success: var(--app-success);
   --ion-color-success-rgb: var(--app-success-rgb);
@@ -166,7 +167,7 @@
 html.dark,
 body.dark {
   color-scheme: dark;
-  --system-chrome-color: #07110b;
+  --system-chrome-color: #040506;
   --app-bg-deep: #060807;
   --app-bg-base: #090b0a;
   --app-bg-elevated: #111513;
@@ -176,6 +177,7 @@ body.dark {
   --app-border: rgba(255, 255, 255, 0.07);
   --app-border-accent: rgba(46, 230, 122, 0.38);
   --app-accent: #2ee67a;
+  --app-on-accent: #04120a;
   --app-accent-bright: #4cf08f;
   --app-accent-rgb: 46, 230, 122;
   --app-accent-subtle: rgba(46, 230, 122, 0.12);

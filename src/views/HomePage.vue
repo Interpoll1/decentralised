@@ -1725,6 +1725,13 @@ if (typeof window !== 'undefined') {
 }
 .tag-chip.active:hover,
 .tag-chip--history:hover { background: rgba(251,191,36,0.14); }
+/* Amber text is unreadable on the light canvas; use a deep amber there. */
+:global(html:not(.dark) .tag-chip.active),
+:global(html:not(.dark) .tag-chip--history) {
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.35);
+  background: rgba(251, 191, 36, 0.16);
+}
 /* ── Desktop redesign: top bar + relay pulse + "Your network" feed ──── */
 @media (min-width: 768px) {
   /* The top nav replaces the Ionic header on desktop */

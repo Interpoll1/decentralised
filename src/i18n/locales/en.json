@@ -452,7 +452,6 @@
   "Resilience Center →": "Resilience Center →",
   "Chain Explorer →": "Chain Explorer →",
   "Choose a relay to browse content from. You can add more later.": "Choose a relay to browse content from. You can add more later.",
-  "Echo public relay": "Echo public relay",
   "interpoll2.endless.social — open, censorship-resistant": "interpoll2.endless.social — open, censorship-resistant",
   "Community relay": "Community relay",
   "Paste a relay URL or scan a QR code": "Paste a relay URL or scan a QR code",
@@ -1685,5 +1684,16 @@
   "Polls and posts live across peers — no single company owns them.": "Polls and posts live across peers — no single company owns them.",
   "Your identity is a key you hold. Back it up in Settings.": "Your identity is a key you hold. Back it up in Settings.",
   "Anyone can run a relay. Add yours under Network.": "Anyone can run a relay. Add yours under Network.",
-  "Verify any vote yourself with its receipt code in the Chain Explorer.": "Verify any vote yourself with its receipt code in the Chain Explorer."
+  "Verify any vote yourself with its receipt code in the Chain Explorer.": "Verify any vote yourself with its receipt code in the Chain Explorer.",
+  "Two options are the same. Make each option different before posting.": "Two options are the same. Make each option different before posting.",
+  "Dismiss": "Dismiss",
+  "Polls you can verify": "Polls you can verify",
+  "Echo runs on a peer-to-peer network with no central server. Every vote is signed, so you can check your vote was counted without trusting anyone.": "Echo runs on a peer-to-peer network with no central server. Every vote is signed, so you can check your vote was counted without trusting anyone.",
+  "Syncing with peers…": "Syncing with peers…",
+  "Vote recorded. Your receipt is below the results.": "Vote recorded. Your receipt is below the results.",
+  "Your vote receipt (for verifying later)": "Your vote receipt (for verifying later)",
+  "Open full receipt page": "Open full receipt page",
+  "Your vote was recorded.": "Your vote was recorded.",
+  "Save this receipt to check later that your vote was counted.": "Save this receipt to check later that your vote was counted.",
+  "View receipt": "View receipt"
 }

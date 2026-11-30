@@ -25,6 +25,6 @@ test('the emitted production chunks boot, switch languages and open a poll',asyn
   await page.screenshot({animations:'disabled',path:testInfo.outputPath('built-poll-uk.png')});
   const manifestUrl=await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest=await(await page.request.get(manifestUrl)).json();
-  expect(manifest.theme_color).toBe('#e7e9ec');expect(manifest.background_color).toBe('#e7e9ec');
+  expect(manifest.theme_color).toBe('#040506');expect(manifest.background_color).toBe('#040506');
   expect(errors).toEqual([]);
 });

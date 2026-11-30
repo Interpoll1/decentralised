@@ -174,18 +174,25 @@ test('leaving Home during the welcome delay does not start the tour over a poll'
   await expect(page.getByRole('dialog', { name: 'Echo tour' })).toHaveCount(0);
 });
 
-test('selecting an answer records a local vote and opens its receipt', async ({ context, page }) => {
+test('selecting an answer records a local vote and shows results with the receipt tucked below', async ({ context, page }) => {
   await mockRelay(context);
   await page.goto(pollPath);
   await page.getByText('Friday evening', { exact: true }).click();
   await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
-  await expect(page).toHaveURL(/\/receipt/, { timeout: 20000 });
+  // Voters stay on the poll and see the tally first; the receipt is one tap away.
+  const receipt = page.locator('.vote-receipt-details');
+  await expect(receipt).toBeVisible({ timeout: 20000 });
+  await expect(page).toHaveURL(new RegExp(`${pollPath}$`));
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('voted-polls') || '[]')))
     .toContain('poll-first-use-local');
+  await expect(page.getByText("You've already voted in this poll!", { exact: true })).toBeVisible();
+  await expect(page.getByText('Results are hidden until you vote', { exact: true })).toHaveCount(0);
+  await receipt.locator('summary').click();
+  await receipt.getByRole('button', { name: 'Open full receipt page' }).click();
+  await expect(page).toHaveURL(/\/receipt/);
   await expect(page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)')).toHaveCount(1);
   await page.goBack();
   await expect(page.getByText("You've already voted in this poll!", { exact: true })).toBeVisible();
-  await expect(page.getByText('Results are hidden until you vote', { exact: true })).toHaveCount(0);
 });
 
 test('multiple-choice submission records both option IDs in the local vote', async ({ context, page }) => {
@@ -194,7 +201,7 @@ test('multiple-choice submission records both option IDs in the local vote', asy
   await page.getByText('Friday evening', { exact: true }).click();
   await page.getByText('Saturday morning', { exact: true }).click();
   await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
-  await expect(page).toHaveURL(/\/receipt/, { timeout: 20000 });
+  await expect(page.locator('.vote-receipt-details')).toBeVisible({ timeout: 20000 });
   const choices = await page.evaluate(async () => {
     const { StorageService } = await import('/src/services/storageService.ts');
     const votes = await StorageService.getVotesByPoll('poll-first-use-local');

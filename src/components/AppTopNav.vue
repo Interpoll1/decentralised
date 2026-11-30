@@ -232,6 +232,15 @@ const menuItems = computed(() => {
 .atn-menu__item:hover { background: rgba(var(--app-accent-rgb), 0.09); }
 .atn-menu__item:hover svg { color: var(--app-accent); }
 
+/* Light theme: the bar above was authored for dark only. */
+:global(html:not(.dark) .atn) { background: rgba(246, 246, 246, 0.88); }
+:global(html:not(.dark) .atn-tab:hover),
+:global(html:not(.dark) .atn-icon:hover) { background: rgba(15, 23, 42, 0.05); }
+:global(html:not(.dark) .atn-search) { background: rgba(255, 255, 255, 0.9); }
+:global(html:not(.dark) .atn-search:focus-within) { background: #ffffff; }
+:global(html:not(.dark) .atn-icon--dot::after) { box-shadow: 0 0 0 2px #f6f6f6; }
+:global(html:not(.dark) .atn-avatar) { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+
 @media (max-width: 1023px) {
   .atn-tab span:not(.atn-badge) { display: none; }
   .atn-tab { padding: 0 10px; }

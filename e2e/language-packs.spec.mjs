@@ -31,7 +31,8 @@ for (const viewport of [{ width:375, height:812 }, { width:844, height:390 }, { 
     const restored=page.getByRole('combobox',{name:'Мова',exact:true});
     await expect(restored).toHaveValue('uk');
     expect(await page.evaluate(()=>localStorage.getItem('language-preservation-marker'))).toBe('keep-local-data');
-    expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe('rgb(231, 233, 236)');
+    // Switching language must not disturb the theme (dark unless chosen otherwise).
+    expect(await page.evaluate(()=>document.documentElement.classList.contains('dark'))).toBe(true);
     await restored.selectOption('en');
     await expect(page.getByRole('heading',{name:'Account',exact:true})).toBeVisible();
     await page.reload(); await expect(page.getByRole('combobox',{name:'Language',exact:true})).toHaveValue('en');
@@ -60,8 +61,9 @@ test('Ukrainian poll controls keep the original question and answers and save a 
   await expect(page.getByRole('button',{name:'Проголосувати',exact:true})).toBeEnabled();
   await page.screenshot({animations:'disabled',path:testInfo.outputPath('poll-uk.png')});
   await page.getByRole('button',{name:'Проголосувати',exact:true}).click();
-  await expect(page).toHaveURL(/\/receipt\//, {timeout:20000});
-  await expect(page.getByText('Квитанція голосу',{exact:true})).toBeVisible();
+  // Results stay on screen; the receipt is tucked beneath them in Ukrainian.
+  await expect(page.getByText('Квитанція твого голосу (для подальшої перевірки)',{exact:true})).toBeVisible({timeout:20000});
+  await expect(page.getByRole('heading',{name:'Which day should we meet?',exact:true})).toBeVisible();
 });
 
 test('Ukrainian create-poll fields and Home navigation are translated while content stays original',async({context,page},testInfo)=>{
