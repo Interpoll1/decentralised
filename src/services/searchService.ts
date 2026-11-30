@@ -64,6 +64,28 @@ interface IndexedDoc {
 const INDEX_STORE_KEY = 'search-index-docs';
 const INDEX_VERSION = 'v2'; // bumped: added category + tags fields to IndexedDoc
 
+// ── Query stemming ────────────────────────────────────────────────────────────
+// The index matches prefixes, so "game" finds "games" but "games" never finds
+// "Game". Searching a light stem as well ("games" → "game", "gaming" → "gam")
+// covers the plural and -ing/-ed forms people actually type.
+export function stemWord(word: string): string {
+  const w = word.toLowerCase();
+  const keeps = (n: number) => w.length - n >= 3;
+  if (w.endsWith('ss')) return w;
+  if (w.endsWith('ies') && keeps(3)) return `${w.slice(0, -3)}y`;            // cities → city
+  if (w.endsWith('ing') && keeps(3)) return w.slice(0, -3);                    // gaming → gam
+  if (w.endsWith('ed') && keeps(2)) return w.slice(0, -2);                     // voted → vot
+  if (/(s|x|z|ch|sh)es$/.test(w) && keeps(2)) return w.slice(0, -2);          // boxes → box
+  if (w.endsWith('s') && keeps(1)) return w.slice(0, -1);                      // games → game
+  return w;
+}
+/** The stemmed form of a query, or null when stemming changes nothing. */
+export function stemQuery(query: string): string | null {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  const stemmed = words.map(stemWord).join(' ');
+  return stemmed && stemmed !== words.join(' ').toLowerCase() ? stemmed : null;
+}
+
 // ── Flexsearch index factory ──────────────────────────────────────────────────
 // tokenize: 'forward' = prefix matching. Change to 'full' for substring at ~3× memory cost.
 function buildFlexIndex(): any {
@@ -250,7 +272,7 @@ export class SearchService {
       if (result.total === 0 && trimmed.length >= 2) {
         // Local index may be incomplete (only content this client has seen) — ask the relay before saying "nothing".
         try {
-          const remote = await this._searchRemote(query, { ...options, category: undefined });
+          const remote = await this._searchRemoteLoosening(trimmed, { ...options, category: undefined });
           if (remote.results.length > 0) return remote;
         } catch { /* offline — keep the empty local result */ }
       }
@@ -260,12 +282,30 @@ export class SearchService {
 
     // Fresh install fallback: hit the server
     try {
-      const result = await this._searchRemote(query, options);
+      const result = await this._searchRemoteLoosening(trimmed, options);
       if (result.results.length > 0) this.cache.set(cacheKey, result);
       return result;
     } catch {
       return { results: [], total: 0, source: 'remote' };
     }
+  }
+
+  /**
+   * Ask the relay, loosening the query until something matches: as given, then
+   * without the category (the view infers one from words like "games", and the
+   * relay treats it as a hard filter), then the stemmed query ("games" → "game").
+   */
+  private static async _searchRemoteLoosening(query: string, options: SearchOptions): Promise<SearchResponse> {
+    const attempts: Array<[string, SearchOptions]> = [[query, options]];
+    if (options.category) attempts.push([query, { ...options, category: undefined }]);
+    const stem = stemQuery(query);
+    if (stem) attempts.push([stem, { ...options, category: undefined }]);
+    let last: SearchResponse = { results: [], total: 0, source: 'remote' };
+    for (const [q, opts] of attempts) {
+      last = await this._searchRemote(q, opts);
+      if (last.results.length > 0) return last;
+    }
+    return last;
   }
 
   /** Scan the full _docStore and apply filters — used when query is empty but filters are set. */
@@ -308,13 +348,8 @@ export class SearchService {
 
     // Query all indexed fields — tags is the critical missing one.
     // We query each field separately so we can apply different weights.
-    const search = (field: string) =>
-      ((this.index!.search(query, { index: field, limit: limit + offset + 200 }) as any[])[0]?.result as string[]) || [];
-
-    const titleHits   = search('title');
-    const excerptHits = search('excerpt');
-    const tagHits     = search('tags');
-    const authorHits  = search('author');
+    const search = (q: string, field: string) =>
+      ((this.index!.search(q, { index: field, limit: limit + offset + 200 }) as any[])[0]?.result as string[]) || [];
 
     const scoreMap = new Map<string, number>();
 
@@ -322,10 +357,17 @@ export class SearchService {
       for (const id of ids) scoreMap.set(id, (scoreMap.get(id) ?? 0) + points);
     };
 
-    award(titleHits,   10);  // title match — highest signal
-    award(excerptHits,  5);  // body match
-    award(tagHits,      8);  // tag match — almost as strong as title
-    award(authorHits,   2);  // author match — weak signal
+    // The exact query scores fully; its stem ("games" → "game") a little less,
+    // so exact matches still rank first.
+    const variants: Array<[string, number]> = [[query, 1]];
+    const stem = stemQuery(query);
+    if (stem) variants.push([stem, 0.8]);
+    for (const [q, weight] of variants) {
+      award(search(q, 'title'),   10 * weight);  // title match — highest signal
+      award(search(q, 'excerpt'),  5 * weight);  // body match
+      award(search(q, 'tags'),     8 * weight);  // tag match — almost as strong as title
+      award(search(q, 'author'),   2 * weight);  // author match — weak signal
+    }
 
     // Category bonus: if the caller inferred a category from the query
     // (e.g. "games" → "gaming"), boost items in that category rather than
@@ -381,7 +423,10 @@ export class SearchService {
     if (options.offset) params.append('offset', String(options.offset));
 
     const response = await fetch(`${config.relay.api}/api/search?${params}`, {
-      credentials: 'include',
+      // Public data, no credentials. The relay answers with a wildcard CORS origin,
+      // and browsers block wildcard + credentials, so 'include' made every relay
+      // search fail and new users saw "No results" for anything not on screen.
+      credentials: 'omit',
     });
     if (!response.ok) throw new Error(`Remote search failed: ${response.statusText}`);
     const data = await response.json();

@@ -500,7 +500,9 @@ const config = {
     }
     try {
       const q = auth ? `?${new URLSearchParams({ pk: auth.pk, ts: String(auth.ts), sig: auth.sig })}` : '';
-      const res = await fetch(`${base}/api/turn-credentials${q}`, { credentials: 'include' });
+      // The signed query authenticates on its own; sending cookies alongside it is
+      // refused by browsers against the relay's wildcard CORS origin.
+      const res = await fetch(`${base}/api/turn-credentials${q}`, { credentials: auth ? 'omit' : 'include' });
       if (!res.ok) return [];
       const d = await res.json();
       const urls = Array.isArray(d?.urls) ? d.urls.filter((u: unknown) => typeof u === 'string' && /^turns?:/.test(u)) : [];
