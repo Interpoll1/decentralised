@@ -3,6 +3,7 @@ import uk from '../src/i18n/locales/uk.json';
 import { POLL_TEMPLATES, SURPRISE_POLLS, weekdayNames, pickSurprise } from '../src/utils/pollTemplates';
 import { VOTE_QUIPS, greetingFor } from '../src/composables/useDelight';
 import { FLAVORS, SECRET_FLAVORS } from '../src/services/themeService';
+import { STICKERS } from '../src/services/stickerService';
 
 // tools/check-locales.mjs only sees string literals passed to ui(); these keys are
 // chosen at runtime, so this test is what keeps them translated.
@@ -23,6 +24,9 @@ describe('runtime-selected copy has Ukrainian translations', () => {
   it("Bit's quips and greetings", () => {
     const dates = [[2026, 11, 31, 9], [2026, 9, 31, 9], [2027, 3, 1, 9], [2026, 5, 3, 8], [2026, 5, 3, 14], [2026, 5, 3, 20], [2026, 5, 3, 2]];
     expectTranslated([...VOTE_QUIPS, ...dates.map(([y, m, d, h]) => greetingFor(new Date(y, m, d, h)))]);
+  });
+  it('stickers', () => {
+    expectTranslated([...STICKERS.flatMap(st => [st.name, st.hint]), 'New sticker: {p0}']);
   });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));

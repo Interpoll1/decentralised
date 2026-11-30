@@ -346,6 +346,7 @@ ion-content { --background: transparent; }
 <script setup lang="ts">
 import { ui, formatUi, currentLanguage } from "../i18n";
 import { POLL_TEMPLATES, weekdayNames, pickSurprise } from "../utils/pollTemplates";
+import { awardSticker } from '../services/stickerService';
 import { ref, computed, watch, onMounted } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -634,6 +635,7 @@ async function createPoll() {
       pollId: poll.id,
       durationMs: Math.round(performance.now() - submitStartedAt),
     });
+    awardSticker('asker');
 
     // If private, copy a ready-to-share invite link and show codes
     if (isPrivate.value && (poll as any).inviteCodes?.length) {

@@ -138,7 +138,7 @@
                   v-for="f in availableFlavors" :key="f.id" type="button" role="radio"
                   class="flavor-swatch" :class="{ on: appFlavor === f.id, secret: f.secret }"
                   :aria-checked="appFlavor === f.id" :data-flavor-id="f.id"
-                  @click="setFlavor(f.id)"
+                  @click="pickFlavor(f.id)"
                 >
                   <span class="flavor-dot" :style="{ background: isDarkMode ? f.dark : f.light }" aria-hidden="true"></span>
                   <span class="flavor-name">{{ $ui(f.label) }}</span>
@@ -1687,6 +1687,7 @@ import UserIdentityBadge from '../components/UserIdentityBadge.vue';
 import { GUN_RELAY_PRESETS, isValidGunUrl, labelForGunUrl, DEFAULT_GUN_PEERS } from '../services/gunRelayPresets';
 import { appTheme, setTheme, appFlavor, setFlavor, FLAVORS, SECRET_FLAVORS, unlockedSecretFlavors } from '../services/themeService';
 import { seasonalEnabled, setSeasonalEnabled } from '../composables/useDelight';
+import { awardSticker } from '../services/stickerService';
 
 const chainStore = useChainStore();
 const communityStore = useCommunityStore();
@@ -1808,6 +1809,10 @@ const availableFlavors = computed(() => [
   ...SECRET_FLAVORS.filter(f => unlockedSecretFlavors.value.includes(f.id)).map(f => ({ ...f, secret: true })),
 ]);
 const seasonalOn = computed(() => seasonalEnabled.value);
+function pickFlavor(id: typeof availableFlavors.value[number]['id']) {
+  setFlavor(id);
+  if (id !== 'mint') awardSticker('taste-maker');
+}
 function onSeasonalChange(event: Event) { setSeasonalEnabled((event.target as HTMLInputElement).checked); }
 function onThemeChange(event: Event) {
   setTheme((event.target as HTMLInputElement).checked ? 'dark' : 'light');

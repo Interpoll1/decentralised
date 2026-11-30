@@ -4,6 +4,7 @@
  * it never blocks input, honours prefers-reduced-motion, and fails silent.
  */
 import { ref } from 'vue';
+import { awardSticker, recordVoteForStickers } from '../services/stickerService';
 
 export const SEASONAL_KEY = 'interpoll_seasonal_fx_v1';
 
@@ -71,6 +72,7 @@ export function pickQuip(random = Math.random): string {
 /** Celebrate a vote: confetti burst plus one of Bit's quips. */
 export function celebrateVote(): string {
   const at = Date.now();
+  recordVoteForStickers(new Date(at));
   if (!prefersReducedMotion()) delightEvent.value = { kind: 'confetti', at };
   return pickQuip();
 }
@@ -108,7 +110,10 @@ export function installDelight(handlers: DelightHandlers): () => void {
   const onKey = (event: KeyboardEvent) => {
     if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
     if (konami(event.key)) handlers.onKonami();
-    if (ribbit(event.key)) delightEvent.value = { kind: 'hop', line: 'Ribbit! You found me.', at: Date.now() };
+    if (ribbit(event.key)) {
+      delightEvent.value = { kind: 'hop', line: 'Ribbit! You found me.', at: Date.now() };
+      awardSticker('frog-whisperer');
+    }
   };
   const onClick = (event: MouseEvent) => {
     const el = (event.target as HTMLElement | null)?.closest?.(WORDMARKS) as HTMLElement | null;
@@ -118,6 +123,7 @@ export function installDelight(handlers: DelightHandlers): () => void {
     if (taps.length >= 5) {
       taps = [];
       delightEvent.value = { kind: 'echo', target: el, at: now };
+      awardSticker('echo-chamber');
     }
   };
   window.addEventListener('keydown', onKey);

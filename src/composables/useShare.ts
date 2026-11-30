@@ -4,6 +4,7 @@ import { Share } from '@capacitor/share';
 import { Clipboard } from '@capacitor/clipboard';
 import config from '@/config';
 import { ui } from '@/i18n';
+import { awardSticker } from '@/services/stickerService';
 
 /**
  * Shares a URL via the native share sheet (Capacitor Share on device, Web Share
@@ -24,6 +25,7 @@ export async function shareLink(url: string, title: string, text?: string): Prom
       const canShare = await Share.canShare();
       if (canShare.value) {
         await Share.share({ title, text, url: absoluteUrl, dialogTitle: title });
+        awardSticker('town-crier');
         return;
       }
     } catch (err) {
@@ -34,6 +36,7 @@ export async function shareLink(url: string, title: string, text?: string): Prom
     // Browser Web Share API.
     try {
       await navigator.share({ title, text, url: absoluteUrl });
+      awardSticker('town-crier');
       return;
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return;
@@ -47,6 +50,7 @@ export async function shareLink(url: string, title: string, text?: string): Prom
     } else {
       await navigator.clipboard.writeText(absoluteUrl);
     }
+    awardSticker('town-crier');
     const toast = await toastController.create({
       message: ui('Link copied to clipboard'),
       duration: 1800,

@@ -1,3 +1,4 @@
+import { awardSticker } from '../services/stickerService';
 /**
  * Renders a poll as a portrait share image (1080×1350, the size Instagram,
  * WhatsApp status and most feeds show uncropped). Pure canvas, no network:
@@ -182,6 +183,7 @@ export async function shareOrDownloadImage(blob: Blob, filename: string, title: 
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
       await nav.share({ files: [file], title, url });
+      awardSticker('town-crier');
       return 'shared';
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return 'cancelled';
@@ -195,5 +197,6 @@ export async function shareOrDownloadImage(blob: Blob, filename: string, title: 
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1500);
+  awardSticker('town-crier');
   return 'downloaded';
 }

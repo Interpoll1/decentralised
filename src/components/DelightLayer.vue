@@ -16,7 +16,7 @@
   <!-- Bit hops across the bottom of the screen with something to say. -->
   <div v-if="hop" :key="hop.at" class="dl-hop" role="status">
     <div class="dl-hop__bit"><BitMascot :size="56" mood="happy" /></div>
-    <p class="dl-hop__line">{{ $ui(hop.line) }}</p>
+    <p class="dl-hop__line">{{ hop.raw ? hop.line : $ui(hop.line) }}</p>
   </div>
 </template>
 
@@ -26,6 +26,8 @@ import { useRoute } from 'vue-router';
 import BitMascot from './BitMascot.vue';
 import { delightEvent, installDelight, prefersReducedMotion, seasonFor, seasonalEnabled } from '../composables/useDelight';
 import { setFlavor, unlockSecretFlavor } from '../services/themeService';
+import { awardSticker, checkEarlyAdopter, lastEarned } from '../services/stickerService';
+import { ui, formatUi } from '../i18n';
 
 const route = useRoute();
 const reduced = prefersReducedMotion();
@@ -53,13 +55,22 @@ function fireConfetti() {
   setTimeout(() => { if (Date.now() - confettiKey.value >= 1100) confettiKey.value = 0; }, 1200);
 }
 
-const hop = ref<{ line: string; at: number } | null>(null);
+// Bit says one thing at a time; anything else waits its turn.
+const hop = ref<{ line: string; at: number; raw?: boolean } | null>(null);
+const hopQueue: { line: string; raw?: boolean }[] = [];
 let hopTimer: ReturnType<typeof setTimeout> | null = null;
-function showHop(line: string) {
-  if (hopTimer) clearTimeout(hopTimer);
-  hop.value = { line, at: Date.now() };
-  hopTimer = setTimeout(() => { hop.value = null; }, reduced ? 3200 : 4200);
+function showHop(line: string, raw = false) {
+  if (hop.value) { if (hopQueue.length < 4) hopQueue.push({ line, raw }); return; }
+  hop.value = { line, at: Date.now(), raw };
+  hopTimer = setTimeout(() => {
+    hop.value = null;
+    const next = hopQueue.shift();
+    if (next) setTimeout(() => showHop(next.line, next.raw), 250);
+  }, reduced ? 3200 : 4200);
 }
+watch(lastEarned, earned => {
+  if (earned) showHop(`${earned.sticker.emoji} ${formatUi('New sticker: {p0}', { p0: ui(earned.sticker.name) })}`, true);
+});
 
 function echoWordmark(el: HTMLElement) {
   if (reduced || el.classList.contains('dl-echoing')) return;
@@ -76,10 +87,13 @@ watch(delightEvent, event => {
 });
 
 let cleanup: (() => void) | null = null;
+watch(showSnow, on => { if (on) awardSticker('snow-day'); }, { immediate: true });
 onMounted(() => {
+  checkEarlyAdopter();
   cleanup = installDelight({
     onKonami: () => {
       const firstTime = unlockSecretFlavor('pocket');
+      awardSticker('cheat-code');
       setFlavor('pocket');
       showHop(firstTime ? 'Secret flavor unlocked: Pocket. It lives in Settings → Appearance now.' : 'Pocket mode, engaged. ↑↑↓↓←→←→BA');
     },
@@ -116,7 +130,7 @@ onBeforeUnmount(() => { cleanup?.(); if (hopTimer) clearTimeout(hopTimer); });
 }
 
 .dl-hop {
-  position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 10001;
+  position: fixed; left: 0; right: 0; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 10001;
   display: flex; align-items: flex-end; gap: 10px; padding: 0 16px; pointer-events: none;
   animation: dl-hop-in 4.2s ease-in-out forwards;
 }

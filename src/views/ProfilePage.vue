@@ -144,6 +144,22 @@
           <p class="card-hint">{{ $ui("Anyone with this link can open a chat with you directly.") }}</p>
         </div>
 
+        <!-- ── Bit's sticker book ─────────────────── -->
+        <div class="profile-card sticker-card">
+          <div class="card-label sticker-head">
+            <span>🐸 {{ $ui("Bit's sticker book") }}</span>
+            <span class="sticker-count">{{ earnedCount }}/{{ STICKERS.length }}</span>
+          </div>
+          <p class="card-sub">{{ $ui("Little things you've done around Echo. They live only on this device.") }}</p>
+          <ul class="sticker-grid">
+            <li v-for="st in STICKERS" :key="st.id" class="sticker" :class="{ earned: !!earnedStickers[st.id], secret: st.secret && !earnedStickers[st.id] }" :data-sticker="st.id">
+              <span class="sticker-emoji" aria-hidden="true">{{ earnedStickers[st.id] ? st.emoji : (st.secret ? '❔' : st.emoji) }}</span>
+              <span class="sticker-name">{{ st.secret && !earnedStickers[st.id] ? '???' : $ui(st.name) }}</span>
+              <span class="sticker-hint">{{ earnedStickers[st.id] ? localeDate(earnedStickers[st.id], { day: 'numeric', month: 'short' }) : $ui(st.hint) }}</span>
+            </li>
+          </ul>
+        </div>
+
         <!-- ── Account Info ───────────────────────── -->
         <div class="profile-card">
           <div class="card-label">
@@ -430,10 +446,25 @@ ion-content {
   .stats-strip { flex-wrap: wrap; }
   .activity-grid { grid-template-columns: 1fr 1fr; }
 }
+.sticker-head { display: flex; justify-content: space-between; align-items: center; }
+.sticker-count { font-variant-numeric: tabular-nums; color: var(--app-accent); font-weight: 800; }
+.sticker-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.sticker {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  padding: 10px; border-radius: 12px; border: 1px dashed var(--app-border-strong); opacity: 0.6;
+}
+.sticker.earned { opacity: 1; border-style: solid; border-color: rgba(var(--app-accent-rgb), 0.45); background: rgba(var(--app-accent-rgb), 0.06); }
+.sticker-emoji { grid-row: span 2; font-size: 26px; line-height: 1; filter: grayscale(1); }
+.sticker.earned .sticker-emoji { filter: none; }
+.sticker-name { font-size: 13px; font-weight: 700; color: var(--app-text); }
+.sticker-hint { font-size: 11.5px; color: var(--app-text-muted); line-height: 1.3; }
 </style>
 
 <script setup lang="ts">
 import { localeDate } from '../i18n';
+import { STICKERS, earnedStickers } from '../services/stickerService';
+import { computed as stickerComputed } from 'vue';
+const earnedCount = stickerComputed(() => STICKERS.filter(st => earnedStickers.value[st.id]).length);
 import { ui } from "../i18n";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
