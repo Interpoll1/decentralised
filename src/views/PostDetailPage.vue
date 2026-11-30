@@ -275,6 +275,7 @@
 </template>
 
 <script setup lang="ts">
+import { linkifyText } from '../utils/linkify';
 import { postSharePath } from '../utils/shareUrls';
 import { relativeTime, ui } from "../i18n";
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -282,11 +283,8 @@ import { trackDetailView } from '../services/viewTrackingService';
 import BurstOverlay     from '../components/BurstOverlay.vue';
 import { useBurst }     from '../composables/useBurst';
 
-function autoLink(text: string): string {
-  if (!text) return '';
-  // Simple URL regex
-  return text.replace(/(https?:\/\/[\w\-\.\/?#&=;%+~:@,]+[\w\/])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-}
+// Escapes before linking: post content is untrusted network data rendered via v-html.
+const autoLink = linkifyText;
 
 import { ref, computed, type Ref, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue';
 const VideoPlayer = defineAsyncComponent({

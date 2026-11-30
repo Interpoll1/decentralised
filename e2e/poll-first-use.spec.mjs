@@ -281,3 +281,29 @@ test('poll templates fill options and ask before replacing typed ones', async ({
   await expect(page.getByPlaceholder('What would you like to ask?')).not.toHaveValue('');
   expect(await inputs.count()).toBeGreaterThanOrEqual(2);
 });
+
+test('post content from the network renders as text, never as HTML', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await page.evaluate(async () => {
+    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('post');
+    const now = Date.now();
+    const post = { id: 'post-xss-probe', communityId: 'c-x', authorId: 'a', authorName: 'mallory', title: 'harmless',
+      content: 'see https://example.com <img src=x onerror="window.__xssFired=1">',
+      createdAt: now, updatedAt: now, upvotes: 0, downvotes: 0, commentCount: 0, dataVersion: 'v5' };
+    store.injectPost(post);
+    store.currentPost = post;
+  });
+  await navigate(page, '/post/post-xss-probe');
+  const body = page.locator('.post-content').first();
+  await expect(body).toContainText('<img src=x');
+  await expect(body.locator('a[href="https://example.com"]')).toHaveCount(1);
+  await expect(body.locator('img')).toHaveCount(0);
+  expect(await page.evaluate(() => !!window.__xssFired)).toBe(false);
+});
