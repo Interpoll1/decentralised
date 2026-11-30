@@ -1900,5 +1900,8 @@
   "The peer keeps data available for new clients even when no browsers are open.": "Вузол зберігає дані доступними для нових клієнтів, навіть коли жоден браузер не відкритий.",
   "For Tor routing: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>": "Для маршрутизації через Tor: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>",
   "Run as a systemd service for 24/7 uptime.": "Запусти як службу systemd, щоб він працював цілодобово.",
-  "Join {p0} on Echo": "Приєднуйся до {p0} в Echo"
+  "Join {p0} on Echo": "Приєднуйся до {p0} в Echo",
+  "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.": "Це видалить усе на цьому пристрої, зокрема твій приватний ключ. Фразу відновлення не збережено, тож цю особу, її ім'я користувача та історію голосів буде втрачено назавжди.",
+  "Back up first": "Спершу зберегти копію",
+  "Delete anyway": "Однаково видалити"
 }

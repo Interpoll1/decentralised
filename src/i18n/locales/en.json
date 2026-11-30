@@ -1900,5 +1900,8 @@
   "The peer keeps data available for new clients even when no browsers are open.": "The peer keeps data available for new clients even when no browsers are open.",
   "For Tor routing: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>": "For Tor routing: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>",
   "Run as a systemd service for 24/7 uptime.": "Run as a systemd service for 24/7 uptime.",
-  "Join {p0} on Echo": "Join {p0} on Echo"
+  "Join {p0} on Echo": "Join {p0} on Echo",
+  "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.": "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.",
+  "Back up first": "Back up first",
+  "Delete anyway": "Delete anyway"
 }

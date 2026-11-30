@@ -450,3 +450,27 @@ test('the feed-filter prompt stays on Home and never covers a page the person mo
   await page.waitForTimeout(3000);
   await expect(page.getByText('Want Home to feel a little calmer?')).toHaveCount(0);
 });
+
+test('clearing all data warns about losing the identity when no recovery phrase was saved', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+    localStorage.setItem('identity-marker', 'still-here');
+  });
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Data', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear All Data' }).click();
+  const alert = page.locator('ion-alert');
+  await expect(alert).toContainText("You haven't saved your recovery phrase");
+  await alert.getByRole('button', { name: 'Back up first' }).click();
+  await expect(alert).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('identity-marker'))).toBe('still-here');
+
+  await page.evaluate(() => localStorage.setItem('interpoll_phrase_saved', 'true'));
+  await page.getByRole('button', { name: 'Data', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear All Data' }).click();
+  await expect(page.locator('ion-alert')).toContainText('This cannot be undone!');
+  await expect(page.locator('ion-alert').getByRole('button', { name: 'Back up first' })).toHaveCount(0);
+});

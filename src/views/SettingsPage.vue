@@ -106,7 +106,7 @@
                   <button class="icon-btn" @click="copyPrivateKey" :title="$ui('Copy')"><ion-icon :icon="copyOutline"></ion-icon></button>
                 </div>
               </div>
-              <RecoveryPhrasePanel />
+              <div ref="recoveryPanelEl"><RecoveryPhrasePanel /></div>
               <div v-if="showPrivateKey" class="alert-box warning">
                 <ion-icon :icon="warningOutline"></ion-icon> {{ $ui("Never share your private key. Anyone with it can sign events as you.") }} </div>
             </div>
@@ -1644,7 +1644,7 @@ code { font-family: monospace; font-size: 11.5px; background: rgba(255,255,255,0
 import { formatUi, ui } from "../i18n";
 import LanguagePicker from '../components/LanguagePicker.vue';
 import { uncache } from '../utils/uncache';
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useNavStore } from '../stores/navStore';
 import { useBitStore } from '../stores/bitStore';
@@ -2869,14 +2869,31 @@ const pruneOldContent = async () => {
   await alert.present();
 };
 
+// Clearing deletes the private key too. Without a saved recovery phrase that is
+// the end of this identity (username, votes, spaces), so say so and offer a backup.
+const recoveryPanelEl = ref<HTMLElement | null>(null);
+function phraseSaved(): boolean {
+  try { return localStorage.getItem('interpoll_phrase_saved') === 'true'; } catch { return false; }
+}
 const confirmClearAll = async () => {
+  const saved = phraseSaved();
   const alert = await alertController.create({
     header: ui("Clear All Data"),
-    message: ui("This will delete EVERYTHING from local storage. This cannot be undone!"),
+    message: saved
+      ? ui("This will delete EVERYTHING from local storage. This cannot be undone!")
+      : ui("This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good."),
     buttons: [
       { text: ui("Cancel"), role: 'cancel' },
+      ...(saved ? [] : [{
+        text: ui("Back up first"),
+        role: 'cancel',
+        handler: () => {
+          activeTab.value = 'general';
+          void nextTick(() => recoveryPanelEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        },
+      }]),
       {
-        text: ui("Clear All"),
+        text: saved ? ui("Clear All") : ui("Delete anyway"),
         role: 'destructive',
         handler: async () => {
           await StorageManager.clearAll();
