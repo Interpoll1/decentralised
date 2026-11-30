@@ -63,6 +63,7 @@
 <script setup lang="ts">
 import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
+import { rememberVote } from '../utils/resultsRecap';
 import { ui } from "../i18n";
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -241,6 +242,10 @@ const submitVote = async () => {
     // Add vote to blockchain
     const receipt = await chainStore.addVote(vote);
     voteStoredOnChain = true;
+    // On the device now: remember it for "Results are in" before any network step.
+    rememberVote(props.poll as Parameters<typeof rememberVote>[0], (props.poll.options as any[])
+      .filter(o => typeof o !== 'string' && (picks.includes(o.text) || picks.includes(o.id)))
+      .map(o => o.id as string));
     hasAlreadyVoted.value = true;
     try {
       await VoteTrackerService.recordVote(props.poll.id, receipt.blockIndex);

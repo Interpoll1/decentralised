@@ -350,6 +350,7 @@
 </template>
 <script setup lang="ts">
 import { resultsVisible } from '../utils/resultsVisibility';
+import { rememberVote } from '../utils/resultsRecap';
 import { relativeTime, ui, formatUi, remainingTime, countUi } from "../i18n";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -671,6 +672,8 @@ async function submitVote() {
       deviceId
     }
     const receipt = await chainStore.addVote(vote)
+    // On the device now: remember it for "Results are in" before any network step.
+    rememberVote(poll.value, optionIds)
 
     hasVoted.value = true
     myOptionIds.value = [...optionIds]
