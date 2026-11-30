@@ -2,6 +2,7 @@
  * Descriptors belong exclusively inside the encrypted DM envelope.
  */
 import config from '../config';
+import { safeBlobMime } from '../utils/mediaSafety';
 
 const RELAY_BASE = (() => {
   const ws = config.relay.websocket;
@@ -112,7 +113,7 @@ export async function fetchAndDecrypt(meta: MediaMeta, authToken: string): Promi
   const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData }, cryptoKey, ciphertext);
   if (plaintext.byteLength !== meta.mediaSize) throw new Error('Media size mismatch');
 
-  return URL.createObjectURL(new Blob([plaintext], { type: meta.mediaType }));
+  return URL.createObjectURL(new Blob([plaintext], { type: safeBlobMime(meta.mediaType) }));
 }
 
 /** Embed MediaMeta as JSON inside a chat message text payload. */

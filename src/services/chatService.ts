@@ -63,6 +63,7 @@ function chatRelayBase(): string {
 import { SignalSession, SignalPublicBundle, SignalEnvelope, SIGNAL_WIRE_VERSION, getOrCreateIdentityBundle, getOrCreateAuthenticatedIdentityBundle, generateOPKBatch, getOPKPoolSize, OPK_POOL_SIZE, OPK_POOL_LOW_WATER } from './signalProtocol';
 import { compareMessages } from '../utils/messageOrder';
 import type { StoredChatMessage, SyncStatus } from '../types/social';
+import { safeRemoteMediaUrl, safeBlobMime } from '../utils/mediaSafety';
 
 /**
  * First open Gun wire. With ownOnly=true only OUR relay's wire qualifies: presence/chat control
@@ -173,6 +174,7 @@ function seenIds(userId: string): BoundedSet<string> {
 }
 
 const mediaPreviews = new ChatMediaPreviews();
+
 async function toChatMessage(row: StoredChatMessage): Promise<ChatMessage> {
   let mediaUrl: string|undefined, mediaType: 'image'|'video'|'file'|undefined;
   let fileName: string|undefined, fileSize: number|undefined;
@@ -192,7 +194,7 @@ async function toChatMessage(row: StoredChatMessage): Promise<ChatMessage> {
         mediaUrl = mediaPreviews.retain(row.outgoing ? row.senderId : row.recipientId || '', row.id, row.text, mediaUrl);
       } else if (f._url && f.url) {
         // Large file: relay-hosted persistent URL
-        mediaUrl  = f.url;
+        mediaUrl  = safeRemoteMediaUrl(f.url);
         mediaType = f.mime?.startsWith('video') ? 'video' : f.mime?.startsWith('image') ? 'image' : 'file';
         fileName  = f.name; fileSize = f.size; displayText = f.name;
       } else if (f.data) {
@@ -202,7 +204,7 @@ async function toChatMessage(row: StoredChatMessage): Promise<ChatMessage> {
         const binary = atob(raw64);
         const buf    = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) buf[i] = binary.charCodeAt(i);
-        mediaUrl  = URL.createObjectURL(new Blob([buf], { type: f.mime || 'application/octet-stream' }));
+        mediaUrl  = URL.createObjectURL(new Blob([buf], { type: safeBlobMime(f.mime) }));
         mediaUrl = mediaPreviews.retain(row.outgoing ? row.senderId : row.recipientId || '', row.id, row.text, mediaUrl);
         mediaType = f.mime?.startsWith('video') ? 'video' : f.mime?.startsWith('image') ? 'image' : 'file';
         fileName  = f.name; fileSize = f.size; displayText = f.name;
