@@ -276,7 +276,7 @@ const submitVote = async () => {
           return o.text === selectedOptionValue || o.id === selectedOptionValue;
         });
         if (matchedOption?.id) {
-          await pollStore.voteOnPoll(pollIdForSync, [matchedOption.id]);
+          await pollStore.voteOnPoll(pollIdForSync, [matchedOption.id], props.poll);
         }
       } catch (gunErr) {
         console.warn('Gun poll count update failed:', gunErr);

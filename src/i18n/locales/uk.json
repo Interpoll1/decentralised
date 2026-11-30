@@ -1911,5 +1911,12 @@
   "Your name is still a random one. Pick your own, it takes ten seconds.": "Твоє ім'я досі випадкове. Обери своє — це десять секунд.",
   "Ribbit! A username makes your posts easier to recognise.": "Ква! З іменем користувача твої дописи легше впізнати.",
   "Discuss and share": "Обговорити й поділитися",
-  "Results show after you vote": "Результати з’являться після голосування"
+  "Results show after you vote": "Результати з’являться після голосування",
+  "Results are in": "Результати вже є",
+  "Called it. {p0} won with {p1}%.": "Вгадано. Переміг варіант «{p0}» з {p1}%.",
+  "{p0} won with {p1}%. You were outvoted, but you showed up.": "Переміг варіант «{p0}» з {p1}%. Ваш вибір не переміг, але ваш голос врахований.",
+  "A tie, and your pick is in it: {p0}.": "Нічия, і ваш вибір серед лідерів: {p0}.",
+  "A tie: {p0}.": "Нічия: {p0}.",
+  "It has ended. See how it turned out.": "Опитування завершилося. Подивіться, чим усе скінчилося.",
+  "You called it!": "Ви вгадали!"
 }

@@ -76,6 +76,9 @@
               </div>
             </section>
 
+            <!-- How the polls you voted in turned out, once they end -->
+            <ResultsRecap />
+
             <!-- Desktop heading + composer -->
             <div class="net-head">
               <div class="net-head__text">
@@ -468,6 +471,7 @@
 </template>
 
 <script setup lang="ts">
+import ResultsRecap from '../components/ResultsRecap.vue';
 import { ui } from "../i18n";
 import BitMascot from '../components/BitMascot.vue';
 import { useBitStore } from '../stores/bitStore';

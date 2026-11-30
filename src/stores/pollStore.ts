@@ -1,4 +1,5 @@
 // src/stores/pollStore.ts
+import { rememberVote } from '../utils/resultsRecap';
 import { defineStore } from 'pinia';
 import { ref, computed, onScopeDispose, shallowRef, triggerRef, watchEffect } from 'vue';
 import type { Poll } from '../services/pollService';
@@ -479,7 +480,12 @@ export const usePollStore = defineStore('poll', () => {
 
   // ─── Vote ──────────────────────────────────────────────────────────────────
 
-  async function voteOnPoll(pollId: string, optionIds: string[]) {
+  /** `knownPoll`: the caller's copy, for pages that hold the poll outside the store. */
+  async function voteOnPoll(pollId: string, optionIds: string[], knownPoll?: Parameters<typeof rememberVote>[0]) {
+    // First, before any await: Home tells you how it turned out once the poll ends.
+    const pick = <T extends { id: string }>(p: T | null | undefined) => (p?.id === pollId ? p : null);
+    rememberVote(pollsMap.value.get(pollId) ?? pick(knownPoll) ?? pick(currentPoll.value), optionIds);
+
     const user     = await UserService.getCurrentUser();
     const original = pollsMap.value.get(pollId);
     const communityId = original?.communityId || currentPoll.value?.communityId;

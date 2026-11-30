@@ -385,6 +385,74 @@ test('opening the results link without voting keeps blind results hidden', async
   await expect(page.getByRole('radio', { name: 'Friday evening' })).toBeVisible();
 });
 
+test('once a poll you voted in ends, Home tells you how it turned out', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto(pollPath);
+  await page.getByRole('radio', { name: 'Friday evening' }).click();
+  await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
+  await expect(page.locator('.share-ask')).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('echo_vote_watch_v1'))).not.toBeNull();
+  // Let a day pass: the poll's deadline is now behind us.
+  const watched = await page.evaluate(() => {
+    const list = JSON.parse(localStorage.getItem('echo_vote_watch_v1') || '[]');
+    for (const e of list) e.expiresAt = Date.now() - 60_000;
+    localStorage.setItem('echo_vote_watch_v1', JSON.stringify(list));
+    return list.map(e => [e.id, e.picked]);
+  });
+  expect(watched).toEqual([['poll-first-use-local', ['friday']]]);
+  // Stand in for the relay: the network's final count for this poll.
+  await page.evaluate(async () => {
+    const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia;
+    const { usePollStore } = await import('/src/stores/pollStore.ts');
+    const store = usePollStore(pinia);
+    const poll = store.pollsMap.get('poll-first-use-local') || store.currentPoll;
+    store.pollsMap.set('poll-first-use-local', { ...poll, id: 'poll-first-use-local', question: 'Which day should we meet?', options: [
+      { id: 'friday', text: 'Friday evening', votes: 3, voters: [] },
+      { id: 'saturday', text: 'Saturday morning', votes: 1, voters: [] },
+    ], totalVotes: 4 });
+  });
+  await navigate(page, '/home');
+  const recap = page.getByRole('region', { name: 'Results are in' });
+  await expect(recap).toContainText('Which day should we meet?', { timeout: 15000 });
+  await expect(recap).toContainText('Called it. Friday evening won with 75%.');
+  await recap.getByRole('button', { name: /Which day should we meet/ }).click();
+  await expect(page).toHaveURL(/\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
+  await navigate(page, '/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Results are in' })).toHaveCount(0);
+});
+
+test('the results recap can be dismissed and stays dismissed', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('echo_vote_watch_v1', JSON.stringify([{
+        id: 'poll-first-use-local', communityId: 'community-first-use-local',
+        question: 'Which day should we meet?', expiresAt: Date.now() - 60_000, picked: ['friday'],
+      }]));
+    }
+  });
+  await page.goto('/home');
+  const recap = page.getByRole('region', { name: 'Results are in' });
+  // No trusted counts without a relay: it says so instead of guessing.
+  await expect(recap).toContainText('It has ended. See how it turned out.', { timeout: 15000 });
+  await recap.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(recap).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await page.waitForTimeout(2000);
+  await expect(page.getByRole('region', { name: 'Results are in' })).toHaveCount(0);
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

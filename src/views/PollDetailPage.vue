@@ -698,7 +698,7 @@ async function submitVote() {
       }
 
       try {
-        await pollStore.voteOnPoll(pollIdForSync, optionIds)
+        await pollStore.voteOnPoll(pollIdForSync, optionIds, poll.value)
         if (poll.value?.id === pollIdForSync) {
           poll.value = pollStore.pollsMap.get(pollIdForSync) || poll.value
         }

@@ -1911,5 +1911,12 @@
   "Your name is still a random one. Pick your own, it takes ten seconds.": "Your name is still a random one. Pick your own, it takes ten seconds.",
   "Ribbit! A username makes your posts easier to recognise.": "Ribbit! A username makes your posts easier to recognise.",
   "Discuss and share": "Discuss and share",
-  "Results show after you vote": "Results show after you vote"
+  "Results show after you vote": "Results show after you vote",
+  "Results are in": "Results are in",
+  "Called it. {p0} won with {p1}%.": "Called it. {p0} won with {p1}%.",
+  "{p0} won with {p1}%. You were outvoted, but you showed up.": "{p0} won with {p1}%. You were outvoted, but you showed up.",
+  "A tie, and your pick is in it: {p0}.": "A tie, and your pick is in it: {p0}.",
+  "A tie: {p0}.": "A tie: {p0}.",
+  "It has ended. See how it turned out.": "It has ended. See how it turned out.",
+  "You called it!": "You called it!"
 }
