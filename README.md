@@ -37,13 +37,35 @@ That's also why the app is a plain website first. You don't install anything to 
 
 ## What it does
 
-- **Votes you can check.** Each vote is signed on your device and chained to the one before it, so rewriting history visibly breaks the chain. After voting you get a short receipt code, and you can look it up yourself in the Chain Explorer.
-- **Polls, posts and threaded comments.** Whole communities, not just one-off polls.
+- **Votes you can check.** Each vote is signed on your device and chained to the one before it, so rewriting history visibly breaks the chain. After voting you get a receipt that checks itself against your chain (block hash, link and Schnorr signature), and the Chain Explorer flags any block whose contents or links were altered.
+- **Polls, posts and threaded comments.** Whole communities, not just one-off polls, and every public poll has its own discussion.
+- **Share anywhere.** Send a poll as a link or as a ready-made image card, embed it on any website, or share a headline from another app straight into a new poll.
 - **Private communities.** Content is encrypted in your browser with AES-256-GCM before it leaves, so relays only ever carry scrambled bytes. If you lose the key, the data is gone for good. That's deliberate.
 - **Works offline.** Vote on the train, it syncs when you're back.
 - **Direct messages, group chats and 1:1 calls.** Calls go peer to peer. When a firewall gets in the way, a relay can forward the *encrypted* stream, but it can't see inside it.
 - **A feed you tune yourself.** Ranking runs on your device, using weights and keywords you choose. There's no server-side algorithm deciding what you see.
 - **Run your own relay.** A relay is a small Node program. The app has a guided flow for it under Settings → Network.
+- **Make it yours.** Light or dark, six colour flavors (and a hidden one), templates for common polls, and a few surprises for the curious.
+
+### Embed a poll
+
+Open any public poll, vote, then choose **Embed**. You get a snippet like this:
+
+```html
+<iframe src="https://endless.social/vote/POLL_ID?embed=1&communityId=COMMUNITY_ID"
+        title="Echo poll" width="100%" height="460"
+        style="border:0;border-radius:14px;max-width:560px" loading="lazy"></iframe>
+```
+
+Votes cast in the embed are signed like any other. Add `&theme=light` or `&theme=dark` to match your page. The frame posts `{ type: 'echo:embed-height', height }` to its parent, so you can size it to fit:
+
+```html
+<script>
+  addEventListener('message', (e) => {
+    if (e.data?.type === 'echo:embed-height') document.querySelector('iframe').style.height = e.data.height + 'px';
+  });
+</script>
+```
 
 <table>
   <tr>
