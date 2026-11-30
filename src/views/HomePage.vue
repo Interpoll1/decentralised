@@ -9,10 +9,10 @@
           <ion-button v-if="canScanQr" @click="scanQr()" :aria-label="$ui('Scan QR code')">
             <ion-icon :icon="qrCodeOutline"></ion-icon>
           </ion-button>
-          <ion-button data-tour="search" @click="$router.push('/search')">
+          <ion-button data-tour="search" :aria-label="$ui('Search')" @click="$router.push('/search')">
             <ion-icon :icon="searchOutline"></ion-icon>
           </ion-button>
-          <ion-button @click="$router.push('/profile')">
+          <ion-button :aria-label="$ui('Profile')" @click="$router.push('/profile')">
             <ion-icon :icon="personCircleOutline"></ion-icon>
           </ion-button>
           <!-- Resilience Center — mobile only, side nav shows it on desktop -->

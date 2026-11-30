@@ -4,7 +4,7 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <button v-if="!embedded" class="back-btn" @click="$router.back()">
+          <button v-if="!embedded" class="back-btn" :aria-label="$ui('Back')" @click="$router.back()">
             <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </ion-buttons>
