@@ -426,33 +426,26 @@ export class PostService {
         });
       });
 
-    await gunPutWithTimeout(
-      gun.get('posts').get(newPost.id),
-      cleanPost,
-      'posts root',
-    );
-    await gunPutWithTimeout(
-      gun.get('communities').get(newPost.communityId).get('posts').get(newPost.id),
-      cleanPost,
-      `communities/${newPost.communityId}`,
-    );
-
+    // Durability: back up locally BEFORE any network wait, so closing the tab
+    // mid-publish can never lose the post; republish recovers it from here.
+    await PostService.saveLocalPostBackup(newPost);
     postMemoryCache.set(newPost.id, newPost);
     missingPostCache.delete(newPost.id);
 
-    // Durability: back up locally first (so republish can recover it even if the
-    // verification below is slow/fails), then independently confirm the relay
-    // actually holds it. If unconfirmed, start the republish loop so the post is
-    // re-pushed once the relay is reachable rather than being silently lost.
-    await PostService.saveLocalPostBackup(newPost);
-    // After a video upload the relay has already been active for 60+ seconds —
-    // give it only 3s to confirm rather than 8s. If it misses, republishLoop
-    // will retry. For normal posts keep 5s (reduced from 8s).
+    // The two paths are independent, and verification polls the relay until its
+    // deadline, so all three run together: worst case is the slowest (~6s)
+    // instead of the sum (~17s) when the relay is slow or unreachable.
+    // After a video upload the relay has been busy for a while — give it 3s.
     const hasVideo = !!(newPost as any).videoCID;
-    const relayConfirmed = await PostService.verifyRelayPersistence(
-      newPost.id,
-      hasVideo ? 3_000 : 5_000,
-    );
+    const [, , relayConfirmed] = await Promise.all([
+      gunPutWithTimeout(gun.get('posts').get(newPost.id), cleanPost, 'posts root'),
+      gunPutWithTimeout(
+        gun.get('communities').get(newPost.communityId).get('posts').get(newPost.id),
+        cleanPost,
+        `communities/${newPost.communityId}`,
+      ),
+      PostService.verifyRelayPersistence(newPost.id, hasVideo ? 3_000 : 5_000),
+    ]);
     newPost.relayConfirmed = relayConfirmed === null
       ? GunService.getPeerStats().isConnected
       : relayConfirmed;
