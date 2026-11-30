@@ -301,11 +301,14 @@ onMounted(async () => {
 .cc-meta {
   display: flex; align-items: center; gap: 5px;
   flex: 1; min-width: 0;
+  overflow: hidden; /* never paint over the timestamp */
 }
 .author-name {
   font-size: 12.5px; font-weight: 700;
   color: var(--app-text);
   white-space: nowrap;
+  /* Long pseudonyms truncate instead of pushing the badge onto the time. */
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
 }
 .cc-time {
   font-size: 11px;
