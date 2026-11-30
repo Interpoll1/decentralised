@@ -1851,5 +1851,15 @@
   "You're with the majority ({p0}%).": "Ти з більшістю ({p0}%).",
   "Your pick is in the lead with {p0}%.": "Твій вибір лідирує: {p0}%.",
   "Bold pick: only {p0}% agree with you.": "Сміливий вибір: з тобою згодні лише {p0}%.",
-  "{p0}% voted the same way as you.": "{p0}% проголосували так само, як ти."
+  "{p0}% voted the same way as you.": "{p0}% проголосували так само, як ти.",
+  "DOES NOT MATCH": "НЕ ЗБІГАЄТЬСЯ",
+  "UNSIGNED BLOCK": "НЕПІДПИСАНИЙ БЛОК",
+  "NOT ON THIS DEVICE": "НЕМАЄ НА ЦЬОМУ ПРИСТРОЇ",
+  "Signature invalid": "Підпис недійсний",
+  "Hash mismatch": "Хеш не збігається",
+  "No signature": "Без підпису",
+  "Not checkable here": "Тут не перевірити",
+  "Receipt verified — block #{p0} · Schnorr signature valid": "Квитанцію перевірено — блок №{p0} · підпис Schnorr дійсний",
+  "This block predates signatures, so there is no signature to check.": "Цей блок старший за підписи, тож підпису для перевірки немає.",
+  "This device's chain doesn't hold that block. Check it on the device that voted.": "У ланцюжку цього пристрою немає такого блоку. Перевір на пристрої, з якого голосували."
 }

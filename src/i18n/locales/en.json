@@ -1851,5 +1851,15 @@
   "You're with the majority ({p0}%).": "You're with the majority ({p0}%).",
   "Your pick is in the lead with {p0}%.": "Your pick is in the lead with {p0}%.",
   "Bold pick: only {p0}% agree with you.": "Bold pick: only {p0}% agree with you.",
-  "{p0}% voted the same way as you.": "{p0}% voted the same way as you."
+  "{p0}% voted the same way as you.": "{p0}% voted the same way as you.",
+  "DOES NOT MATCH": "DOES NOT MATCH",
+  "UNSIGNED BLOCK": "UNSIGNED BLOCK",
+  "NOT ON THIS DEVICE": "NOT ON THIS DEVICE",
+  "Signature invalid": "Signature invalid",
+  "Hash mismatch": "Hash mismatch",
+  "No signature": "No signature",
+  "Not checkable here": "Not checkable here",
+  "Receipt verified — block #{p0} · Schnorr signature valid": "Receipt verified — block #{p0} · Schnorr signature valid",
+  "This block predates signatures, so there is no signature to check.": "This block predates signatures, so there is no signature to check.",
+  "This device's chain doesn't hold that block. Check it on the device that voted.": "This device's chain doesn't hold that block. Check it on the device that voted."
 }

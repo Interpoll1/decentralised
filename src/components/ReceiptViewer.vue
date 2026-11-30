@@ -3,9 +3,9 @@
 
     <!-- ── Status header ──────────────────────────────────────────── -->
     <div class="rv-status-bar">
-      <div class="rv-status-indicator" :class="verified ? 'rv-ok' : 'rv-pending'">
+      <div class="rv-status-indicator" :class="verified ? 'rv-ok' : check?.status === 'mismatch' ? 'rv-bad' : 'rv-pending'">
         <span class="rv-status-pulse"></span>
-        <span>{{ verified ? $ui("CHAIN VERIFIED") : $ui("VERIFYING…") }}</span>
+        <span>{{ $ui(statusLabel) }}</span>
       </div>
       <div class="rv-block-badge">
         <svg viewBox="0 0 24 24" fill="none" width="12" height="12">
@@ -52,7 +52,7 @@
             <path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z" stroke="currentColor" stroke-width="1.8"/>
             <path v-if="verified" d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          {{ verified ? $ui("Schnorr ✓") : $ui("Verifying") }}
+          {{ $ui(sigLabel) }}
         </div>
       </div>
       <div class="rv-hash-stack">
@@ -175,15 +175,12 @@
 
     <!-- Verify result banner -->
     <transition name="rv-banner">
-      <div v-if="verifyResult" class="rv-verify-banner" :class="verifyResult === 'ok' ? 'rv-banner-ok' : 'rv-banner-fail'">
+      <div v-if="verifyResult" class="rv-verify-banner" :class="verifyResult === 'ok' ? 'rv-banner-ok' : verifyResult === 'fail' ? 'rv-banner-fail' : 'rv-banner-info'">
         <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
           <path v-if="verifyResult === 'ok'" d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <path v-else d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        {{ verifyResult === 'ok'
-          ? `Receipt verified — block #${receipt.blockIndex} · Schnorr signature valid`
-          : $ui("Signature mismatch — this receipt may have been tampered with")
-        }}
+        {{ bannerText }}
       </div>
     </transition>
 
@@ -204,11 +201,11 @@
 </template>
 
 <script setup lang="ts">
-import { ui } from "../i18n";
+import { ui, formatUi } from "../i18n";
+import { verifyReceipt, type ReceiptCheck } from '../utils/receiptVerification';
 import { ref, computed, onMounted } from 'vue';
 import { toastController } from '@ionic/vue';
 import type { Receipt } from '../types/chain';
-import { CryptoService } from '../services/cryptoService';
 import { GunService } from '../services/gunService';
 import { WebSocketService } from '../services/websocketService';
 import '../composables/useShare';
@@ -220,7 +217,34 @@ const wordRevealed      = ref(false);
 const verified          = ref(false);
 const phraseCopied      = ref(false);
 const nostrCopied       = ref(false);
-const verifyResult      = ref<'ok' | 'fail' | null>(null);
+const verifyResult      = ref<'ok' | 'fail' | 'info' | null>(null);
+const check             = ref<ReceiptCheck | null>(null);
+const statusLabel = computed(() => {
+  switch (check.value?.status) {
+    case 'verified': return 'CHAIN VERIFIED';
+    case 'mismatch': return 'DOES NOT MATCH';
+    case 'unsigned': return 'UNSIGNED BLOCK';
+    case 'missing':  return 'NOT ON THIS DEVICE';
+    default:         return 'VERIFYING…';
+  }
+});
+const sigLabel = computed(() => {
+  switch (check.value?.status) {
+    case 'verified': return 'Schnorr ✓';
+    case 'mismatch': return check.value.reason === 'signature' ? 'Signature invalid' : 'Hash mismatch';
+    case 'unsigned': return 'No signature';
+    case 'missing':  return 'Not checkable here';
+    default:         return 'Verifying';
+  }
+});
+const bannerText = computed(() => {
+  const c = check.value;
+  if (!c || !props.receipt) return '';
+  if (c.status === 'verified') return formatUi('Receipt verified — block #{p0} · Schnorr signature valid', { p0: props.receipt.blockIndex });
+  if (c.status === 'mismatch') return ui('Signature mismatch — this receipt may have been tampered with');
+  if (c.status === 'unsigned') return ui('This block predates signatures, so there is no signature to check.');
+  return ui("This device's chain doesn't hold that block. Check it on the device that voted.");
+});
 const verifyLabel       = ref('Verify on chain');
 const propagationPeers  = ref(0);
 const propagationRelays = ref(0);
@@ -297,6 +321,19 @@ async function shareReceipt() {
   await t.present();
 }
 
+// The receipt alone proves nothing (it used to be "verified" unconditionally):
+// re-derive every claim from the block in this device's own chain.
+async function runCheck() {
+  if (!props.receipt) return;
+  try {
+    const { StorageService } = await import('../services/storageService');
+    check.value = verifyReceipt(props.receipt, await StorageService.getBlock(props.receipt.blockIndex));
+  } catch {
+    check.value = { status: 'missing' };
+  }
+  verified.value = check.value.status === 'verified';
+}
+
 async function verifyOnChain() {
   if (!props.receipt) return;
   verifyLabel.value = 'Verifying…';
@@ -304,21 +341,8 @@ async function verifyOnChain() {
 
   await new Promise<void>(r => setTimeout(r, 400)); // small UX delay
 
-  try {
-    // Re-derive the data that was signed and check the Schnorr sig
-    const dataToVerify = JSON.stringify({
-      index:        props.receipt.blockIndex,
-      voteHash:     props.receipt.voteHash,
-      previousHash: (props.receipt as any).previousHash ?? '',
-    });
-    const pubkey = (props.receipt as any).pubkey ?? '';
-    const sig    = (props.receipt as any).signature ?? '';
-    const ok = pubkey && sig ? CryptoService.verify(dataToVerify, sig, pubkey) : true;
-    verified.value     = ok;
-    verifyResult.value = ok ? 'ok' : 'fail';
-  } catch {
-    verifyResult.value = 'fail';
-  }
+  await runCheck();
+  verifyResult.value = check.value?.status === 'verified' ? 'ok' : check.value?.status === 'mismatch' ? 'fail' : 'info';
 
   verifyLabel.value = 'Verify on chain';
   setTimeout(() => { verifyResult.value = null; }, 5000);
@@ -334,6 +358,7 @@ function pollPropagation() {
 }
 
 onMounted(() => {
+  void runCheck();
   pollPropagation();
   const t = setInterval(pollPropagation, 4000);
   // cleanup handled by component unmount (best-effort)
@@ -373,6 +398,7 @@ onMounted(() => {
 }
 .rv-ok      { color: var(--app-success, #34d399); }
 .rv-pending { color: var(--app-text-muted, #6b7280); }
+.rv-bad     { color: var(--app-danger, #f87171); }
 
 .rv-status-pulse {
   width: 7px;
@@ -689,6 +715,7 @@ onMounted(() => {
   margin-top: 8px;
 }
 .rv-banner-ok   { background: rgba(52, 211, 153, 0.1); border: 0.5px solid rgba(52, 211, 153, 0.2); color: var(--app-success, #34d399); }
+.rv-banner-info { background: rgba(127, 127, 127, 0.1); border: 0.5px solid rgba(127, 127, 127, 0.25); color: var(--app-text-muted, #9ca3af); }
 .rv-banner-fail { background: rgba(248, 113, 113, 0.1); border: 0.5px solid rgba(248, 113, 113, 0.2); color: var(--app-danger, #f87171); }
 
 .rv-banner-enter-active { transition: all 0.22s ease; }

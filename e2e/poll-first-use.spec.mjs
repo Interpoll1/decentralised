@@ -376,3 +376,15 @@ test('leaving a page does not wipe the comment thread of the page underneath it'
   });
   expect(result).toEqual({ keptActive: 'post-a', nowActive: 'poll-b' });
 });
+
+test('a vote receipt verifies itself against the local chain, without a button press', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath);
+  await page.getByText('Friday evening', { exact: true }).click();
+  await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
+  const receipt = page.locator('.vote-receipt-details');
+  await expect(receipt).toBeVisible({ timeout: 20000 });
+  await receipt.locator('summary').click();
+  await expect(receipt.locator('.rv-status-indicator')).toHaveText('CHAIN VERIFIED', { timeout: 10000 });
+  await expect(receipt.locator('.rv-sig-badge')).toContainText('Schnorr ✓');
+});
