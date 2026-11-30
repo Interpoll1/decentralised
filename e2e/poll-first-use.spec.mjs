@@ -498,3 +498,17 @@ test('a recovery phrase restores the same identity on a fresh device', async ({ 
   await expect.poll(pubOf, { timeout: 15000 }).toBe(original.pub);
   await deviceB.close();
 });
+
+test('leaving Home closes an open feed-filter prompt without answering it', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_bit_navswap_v1', '1');
+  });
+  await page.goto('/home');
+  await expect(page.getByText('Want Home to feel a little calmer?')).toBeVisible({ timeout: 10000 });
+  await navigate(page, '/search');
+  await expect(page.getByText('Want Home to feel a little calmer?')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('interpoll_moderation_onboarding_complete'))).toBeNull();
+});

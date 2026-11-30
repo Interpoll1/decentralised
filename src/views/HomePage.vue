@@ -472,7 +472,7 @@ import { ui } from "../i18n";
 import BitMascot from '../components/BitMascot.vue';
 import { useBitStore } from '../stores/bitStore';
 import { ref, shallowRef, computed, onMounted, onUnmounted, watch, nextTick, defineAsyncComponent } from 'vue';
-import { IonPage, IonHeader, IonToolbar, IonContent, IonButtons, IonButton, IonIcon, IonModal, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, toastController } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonContent, IonButtons, IonButton, IonIcon, IonModal, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, toastController, onIonViewWillLeave } from '@ionic/vue';
 import { personCircleOutline, addCircleOutline, peopleOutline, documentTextOutline, chevronDownOutline, searchOutline, bookmarkOutline, globeOutline, shieldCheckmarkOutline, sparklesOutline, eyeOffOutline, linkOutline, qrCodeOutline, ellipseOutline } from 'ionicons/icons';
 
 // Inline telescope icon SVG path as a fallback (not in all ionicons builds)
@@ -660,6 +660,8 @@ const {
   skipTutorial, previousTutorialStep, nextTutorialStep,
 } = tutorial;
 const { moderationOnboardingOpen, moderationChoice, moderationCustomApiUrl, moderationCustomApiError, moderationSaving, skipModerationOnboarding, handleModerationModalDismiss, confirmModerationOnboarding, maybeShowOnboarding } = moderation;
+// The filter prompt is about Home; leaving Home closes it unanswered so it asks again later.
+onIonViewWillLeave(() => moderation.closeForNavigation());
 
 // ── Chat lazy init ─────────────────────────────────────────────────────────
 const gunListeners: Array<() => void> = [];

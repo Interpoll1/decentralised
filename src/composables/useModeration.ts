@@ -55,7 +55,16 @@ export function useModeration() {
     closeModerationOnboarding();
   }
 
+  // Closed because the person left Home, not because they answered: ask again later.
+  let closingForNavigation = false;
+  function closeForNavigation() {
+    if (!moderationOnboardingOpen.value) return;
+    closingForNavigation = true;
+    moderationOnboardingOpen.value = false;
+  }
+
   function handleModerationModalDismiss() {
+    if (closingForNavigation) { closingForNavigation = false; return; }
     if (localStorage.getItem(MODERATION_ONBOARDING_KEY)) return;
     skipModerationOnboarding();
   }
@@ -95,7 +104,7 @@ export function useModeration() {
   }
 
   return {
-    moderationOnboardingOpen, moderationOnboardingReady, moderationChoice,
+    moderationOnboardingOpen, moderationOnboardingReady, moderationChoice, closeForNavigation,
     moderationCustomApiUrl, moderationCustomApiInput,
     moderationCustomApiError, moderationSaving,
     openModerationOnboarding, closeModerationOnboarding,
