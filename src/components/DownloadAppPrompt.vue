@@ -18,8 +18,8 @@
           :href="offer.url"
           :download="offer.downloadName"
           @click="accept"
-        >{{ offer.cta }}</a>
-        <button v-else class="dap__cta" type="button" @click="accept">{{ offer.cta }}</button>
+        >{{ $ui(offer.cta) }}</a>
+        <button v-else class="dap__cta" type="button" @click="accept">{{ $ui(offer.cta) }}</button>
       </aside>
     </transition>
   </Teleport>
@@ -88,11 +88,8 @@ function platformOffer(): DownloadOffer | null {
         url: iosUrl,
       };
     }
-    return {
-      title: 'Download Echo for iPhone',
-      body: 'The native iPhone app is not published to TestFlight or the App Store yet.',
-      cta: 'iPhone app unavailable',
-    };
+    // No iPhone build yet: never advertise something people cannot get.
+    return null;
   }
   if (installEvent.value) {
     return {
@@ -114,12 +111,12 @@ function platformOffer(): DownloadOffer | null {
   if (/Macintosh|Mac OS X/i.test(ua)) {
     return desktopUrl
       ? { title: 'Download Echo for macOS', body: 'Install the focused desktop app and use Echo without browser tabs.', cta: 'Download for macOS', url: desktopUrl }
-      : { title: 'Download Echo for macOS', body: 'The macOS installer has not been published yet.', cta: 'Installer unavailable' };
+      : null;
   }
   if (/Linux/i.test(ua)) {
     return desktopUrl
       ? { title: 'Download Echo for Linux', body: 'Install the focused desktop app and use Echo without browser tabs.', cta: 'Download for Linux', url: desktopUrl }
-      : { title: 'Download Echo for Linux', body: 'The Linux installer has not been published yet.', cta: 'Installer unavailable' };
+      : null;
   }
   return null;
 }
