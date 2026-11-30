@@ -124,7 +124,7 @@
               <p>{{ $ui("When every relay is blocked, nodes derive the same time-rotating rendezvous point and reconverge — a deterministic, signature-verified fallback for network self-healing under censorship.") }}</p>
             </div>
             <span class="status-pill" :class="tierColor === 'success' ? 'pill-ok' : tierColor === 'warning' ? 'pill-warn' : 'pill-err'">
-              {{ tierLabels[resilience.tier] }}
+              {{ $ui(tierLabels[resilience.tier]) }}
             </span>
           </div>
 
@@ -209,7 +209,7 @@
                   <div class="relay-name-row">
                     <span class="relay-name">{{ relay.label }}</span>
                     <span v-if="relay.isTor" class="status-pill pill-dark"><ion-icon :icon="lockClosedOutline"></ion-icon> {{ $ui("Tor") }}</span>
-                    <span class="overall-pill" :class="statusColor(relay.status) === 'success' ? 'pill-ok' : statusColor(relay.status) === 'warning' ? 'pill-warn' : 'pill-err'">{{ relay.status }}</span>
+                    <span class="overall-pill" :class="statusColor(relay.status) === 'success' ? 'pill-ok' : statusColor(relay.status) === 'warning' ? 'pill-warn' : 'pill-err'">{{ $ui(relay.status) }}</span>
                     <span v-if="activeRelay?.id === relay.id" class="active-tag">{{ $ui("Active") }}</span>
                   </div>
                   <div class="relay-url">{{ relay.ws }}</div>
@@ -454,7 +454,7 @@
             <button class="guide-toggle" @click="expandedGuide = expandedGuide === guide.id ? null : guide.id">
               <div class="guide-toggle-left">
                 <ion-icon :icon="guide.icon"></ion-icon>
-                <span>{{ guide.title }}</span>
+                <span>{{ $ui(guide.title) }}</span>
               </div>
               <ion-icon :icon="expandedGuide === guide.id ? chevronUpOutline : chevronDownOutline" class="guide-chevron"></ion-icon>
             </button>

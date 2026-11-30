@@ -509,7 +509,7 @@ const chatLink = computed(() => {
   return `${base}/chat#id=${encodeURIComponent(id)}&name=${name}`;
 });
 const chatLinkDisplay = computed(() => {
-  if (!chatLink.value) return 'Loading…';
+  if (!chatLink.value) return ui('Loading…');
   try { const u = new URL(chatLink.value); return u.host + '/chat'; } catch { return chatLink.value; }
 });
 const canShare = computed(() => Capacitor.isNativePlatform() || !!navigator.share);
@@ -552,7 +552,7 @@ const identityBadgeLabel = computed(() =>
       username: userProfile.value?.customUsername || userProfile.value?.username,
       issuer: identityTrust.value.issuer,
     })
-    : 'Unverified identity'
+    : ui('Unverified identity')
 );
 const identityBadgeClass = computed(() =>
   identityTrust.value.trustLevel === 'trusted-issuer' ? 'trusted-issuer' : 'unverified'

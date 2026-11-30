@@ -73,13 +73,13 @@
           <div v-if="activeRelay" class="np-active-relay">
             <div class="np-relay-card np-relay-card--active">
               <div class="np-relay-type-badge" :class="relayTypeBadgeClass(activeRelay)">
-                {{ relayTypeLabel(activeRelay) }}
+                {{ $ui(relayTypeLabel(activeRelay)) }}
               </div>
               <p class="np-relay-name">{{ shortenUrl(activeRelay.ws) }}</p>
               <p class="np-relay-url-full">{{ activeRelay.ws }}</p>
               <div class="np-relay-meta-row">
                 <span class="np-relay-status-pill" :class="statusPillClass(activeRelay.status)">
-                  {{ activeRelay.status }}
+                  {{ $ui(activeRelay.status) }}
                 </span>
                 <span v-if="activeRelay.latencyMs" class="np-relay-latency">{{ activeRelay.latencyMs }}{{ $ui("ms") }}</span>
               </div>
@@ -126,7 +126,7 @@
                   <span class="np-relay-item-name">{{ shortenUrl(relay.ws) }}</span>
                   <span class="np-relay-item-tags">
                     <span class="np-tag np-tag--type" :class="'np-tag--' + relayTypeLabel(relay).toLowerCase()">
-                      {{ relayTypeLabel(relay) }}
+                      {{ $ui(relayTypeLabel(relay)) }}
                     </span>
                     <span v-if="relay.latencyMs" class="np-tag np-tag--latency">{{ relay.latencyMs }}{{ $ui("ms") }}</span>
                   </span>
@@ -242,8 +242,8 @@
             <label v-for="mode in ['off','log','enforce']" :key="mode" class="np-radio-row">
               <input type="radio" name="wirefilter" :value="mode" v-model="wireFilter" @change="saveWireFilter" />
               <div>
-                <strong>{{ mode }}</strong>
-                <span>{{ wireFilterDesc[mode] }}</span>
+                <strong>{{ $ui(wireModeName[mode] ?? mode) }}</strong>
+                <span>{{ $ui(wireFilterDesc[mode]) }}</span>
               </div>
             </label>
           </div>
@@ -292,6 +292,7 @@ const wireFilter    = ref<'off'|'log'|'enforce'>(
   (localStorage.getItem('interpoll_wire_filter_mode') as any) || 'log'
 );
 
+const wireModeName: Record<string, string> = { off: 'Off', log: 'Log only', enforce: 'Enforce' };
 const wireFilterDesc: Record<string, string> = {
   off:     'No filtering — legacy behaviour.',
   log:     'Log out-of-namespace messages without dropping them. Default.',

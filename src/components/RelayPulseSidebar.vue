@@ -13,7 +13,7 @@
         </span>
         <span class="rps-relay__text">
           <strong>{{ relayName }}</strong>
-          <span class="rps-state" :class="`rps-state--${status}`">{{ statusWord }}</span>
+          <span class="rps-state" :class="`rps-state--${status}`">{{ $ui(statusWord) }}</span>
         </span>
       </button>
 
@@ -43,8 +43,8 @@
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
       </span>
       <div>
-        <p class="rps-health__title">{{ $ui("Resilience status ·") }} <strong>{{ statusTitle }}</strong></p>
-        <p class="rps-health__sub">{{ healthCopy }}</p>
+        <p class="rps-health__title">{{ $ui("Resilience status ·") }} <strong>{{ $ui(statusTitle) }}</strong></p>
+        <p class="rps-health__sub">{{ $ui(healthCopy) }}</p>
       </div>
       <svg class="rps-health__chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </section>

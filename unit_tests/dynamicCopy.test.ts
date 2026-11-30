@@ -40,6 +40,18 @@ describe('runtime-selected copy has Ukrainian translations', () => {
   it('reactions to where a vote landed', () => {
     expectTranslated(VOTE_TAKE_KEYS);
   });
+  it('status, relay-type, wire-filter and resilience labels chosen at runtime', () => {
+    expectTranslated(['connected', 'degraded', 'disconnected', 'connecting…', 'Healthy', 'Degraded', 'Offline', 'Checking',
+      'Your relay is connected and syncing with the network. All systems operational.',
+      'Only part of the network is reachable. Content still syncs, but more slowly.',
+      'No relay or peers reachable. You can keep reading what is already stored on this device.',
+      'Checking the relay and peer connections…', 'Discovered', 'Trusted', 'Custom',
+      'No filtering — legacy behaviour.', 'Log out-of-namespace messages without dropping them. Default.',
+      'Drop any message outside the Gun namespace. Most secure.', 'Relay (normal)', 'Gossip recovery',
+      'Rendezvous reconvergence', 'WebRTC mesh', 'Using Tor Browser', 'Self-Hosting a Relay',
+      'Running a Headless Peer', 'Loading…', 'Unverified identity',
+      'unknown', 'online', 'offline', 'Off', 'Log only', 'Enforce', 'Easy', 'Medium', 'Technical']);
+  });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));
   });

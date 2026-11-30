@@ -25,7 +25,7 @@
         <span class="path-icon">{{ path.icon }}</span>
         <span class="path-label">{{ $ui(path.label) }}</span>
         <span class="path-diff" :class="`diff-${path.difficulty}`">
-          {{ path.difficulty }}
+          {{ $ui(path.difficulty) }}
         </span>
       </button>
     </div>
