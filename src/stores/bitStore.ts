@@ -120,7 +120,11 @@ export const useBitStore = defineStore('bit', () => {
     steps.value = [NAV_STEP]; tourStepIdx.value = 0; tourActive.value = true; reminderOpen.value = false;
   }
   function finishTour() {
-    if (steps.value.some(s => s.id === 'navswap') && tourStepIdx.value >= steps.value.findIndex(s => s.id === 'navswap')) markNavStepSeen();
+    // Finishing or skipping the tour settles the bottom-bar step too. Only marking it
+    // when reached meant "Skip tour" (or "Look around first") users were ambushed
+    // by it on their next visit. Pre-navswap accounts never pass through here, so
+    // they still get their one-time card.
+    markNavStepSeen();
     tourActive.value = false; tourDone.value = true;
     try { localStorage.setItem(TOUR_KEY, 'done'); } catch { /* ignore */ }
     // Give the user a breather before the first reminder.

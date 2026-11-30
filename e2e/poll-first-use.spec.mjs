@@ -240,6 +240,10 @@ test('a first-time visitor can skip setup and land on the feed with safe default
   }))).toEqual({ onboarding: 'true', filter: 'true' });
   await page.waitForTimeout(3300);
   await expect(page.getByRole('dialog', { name: 'Echo tour' })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('interpoll_bit_navswap_v1'))).toBe('1');
+  await page.reload();
+  await page.waitForTimeout(3800);
+  await expect(page.getByText('Make the tabs yours')).toHaveCount(0);
 });
 
 test('a poll past its deadline shows as ended and offers no vote, even if never flagged expired', async ({ context, page }) => {
