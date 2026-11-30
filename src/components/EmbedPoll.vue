@@ -10,8 +10,9 @@
 
     <p v-if="ended" class="ep-note">{{ $ui("This poll has ended.") }}</p>
 
+    <!-- "Show results before voting" means results beside the form, not instead of it. -->
     <VoteForm
-      v-if="!showResults && !ended"
+      v-if="!voted && !ended"
       :poll="poll"
       :invite-code="''"
       :requires-invite-code="false"
@@ -19,7 +20,7 @@
       @vote-submitted="onVoted"
     />
 
-    <template v-else>
+    <template v-if="showResults">
     <p v-if="take" class="ep-take">{{ formatUi(take.key, { p0: take.pct }) }}</p>
     <ol class="ep-results" :aria-label="$ui('Results')">
       <li v-for="row in rows" :key="row.id" class="ep-row" :class="{ lead: row.lead, mine: row.mine }">
@@ -28,8 +29,8 @@
         <span class="ep-pct">{{ row.pct }}%</span>
       </li>
     </ol>
+    <p class="ep-total">{{ $count(total, 'vote') }}</p>
     </template>
-    <p v-if="showResults || ended" class="ep-total">{{ $count(total, 'vote') }}</p>
 
     <footer class="ep-foot">
       <a :href="discussUrl" target="_blank" rel="noopener">{{ $ui("Discuss on Echo") }} ↗</a>
@@ -58,7 +59,7 @@ const voted = ref(false);
 const myChoices = ref<string[]>([]);
 const bumped = ref<Record<string, number>>({});
 const ended = computed(() => isPollExpired(props.poll));
-const showResults = computed(() => voted.value || !!props.poll.showResultsBeforeVoting);
+const showResults = computed(() => voted.value || ended.value || !!props.poll.showResultsBeforeVoting);
 
 // Counts as loaded before this viewer voted. After voting, an option shows at
 // least baseline + 1, but never baseline + 1 on top of a store that already

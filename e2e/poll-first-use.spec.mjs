@@ -344,6 +344,20 @@ test('an embedded poll votes in place, without app chrome, and counts the vote o
   await expect(embed.getByRole('link', { name: /Discuss on Echo/ })).toHaveAttribute('href', /\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
 });
 
+test('an embedded poll that shows results early still lets you vote', async ({ context, page }) => {
+  // The API shell never carries trusted counts, so results start at zero here.
+  await mockRelay(context, makePoll({ showResultsBeforeVoting: true }));
+  await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1`);
+  const embed = page.locator('.embed-poll');
+  await expect(embed.locator('.ep-row')).toHaveCount(2);
+  await expect(embed.locator('.ep-total')).toHaveText('0 votes');
+  await embed.getByRole('radio', { name: 'Saturday morning' }).click();
+  await embed.getByRole('button', { name: 'Cast Vote' }).click();
+  await expect(embed.locator('.ep-row.mine')).toContainText('Saturday morning', { timeout: 20000 });
+  await expect(embed.locator('.ep-total')).toHaveText('1 vote');
+  await expect(embed.getByRole('button', { name: 'Cast Vote' })).toHaveCount(0);
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },
