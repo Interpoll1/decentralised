@@ -41,7 +41,12 @@
           </ion-item>
         </div>
 
+        <div v-if="pollEnded" class="flex flex-col items-center justify-center py-12">
+          <p class="mt-4 text-gray-600">{{ $ui("This poll has ended.") }}</p>
+          <ion-button class="mt-4" @click="router.replace({ path: `/results/${displayPoll.id}`, query: displayPoll.communityId ? { communityId: displayPoll.communityId } : undefined })"> {{ $ui("Results") }} </ion-button>
+        </div>
         <VoteForm
+          v-else
           :poll="displayPoll"
           :invite-code="inviteCode"
           :requires-invite-code="displayPoll.isPrivate"
@@ -76,6 +81,7 @@ import { usePollStore } from '../stores/pollStore';
 import VoteForm from '../components/VoteForm.vue';
 import EmbedPoll from '../components/EmbedPoll.vue';
 import { isEmbedMode } from '../utils/embed';
+import { isPollExpired } from '../utils/pollExpiry';
 import { useChainStore } from '../stores/chainStore';
 import { receiptPath } from '../utils/privateRoute';
 
@@ -85,6 +91,7 @@ const pollStore = usePollStore();
 const chainStore = useChainStore();
 const isLoading = ref(true);
 const embed = isEmbedMode();
+const pollEnded = computed(() => isPollExpired(displayPoll.value));
 const inviteCode = ref<string>('');
 const displayPoll = computed(() => {
   const pollId = route.params.pollId as string | undefined;

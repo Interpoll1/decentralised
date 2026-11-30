@@ -343,6 +343,18 @@ export const useCommentStore = defineStore('comment', () => {
    * `emergency` pressure — nothing is lost, because the durable copy is in
    * IndexedDB and `reloadActivePost()` brings the open thread straight back.
    */
+  /**
+   * The store holds one open thread. Pages stack (post → related poll → Back),
+   * so a page leaving must only clear the thread if it is still the active one,
+   * and a page coming back reloads its thread if another page took the store.
+   */
+  function releaseThread(postId: string): void {
+    if (postId && activePostId.value === postId) clearComments();
+  }
+  function ensureThread(postId: string): Promise<void> {
+    return postId && activePostId.value !== postId ? loadCommentsForPost(postId) : Promise.resolve();
+  }
+
   function clearComments(): void {
     teardown();
     generation++;
@@ -368,5 +380,7 @@ export const useCommentStore = defineStore('comment', () => {
     hasDownvoted,
     statusOf,
     clearComments,
+    releaseThread,
+    ensureThread,
   };
 });

@@ -92,7 +92,7 @@ async function submit() {
 }
 
 watch(() => props.pollId, id => { if (id) void commentStore.loadCommentsForPost(id); }, { immediate: true });
-onBeforeUnmount(() => commentStore.clearComments());
+onBeforeUnmount(() => commentStore.releaseThread(props.pollId));
 </script>
 
 <style scoped>

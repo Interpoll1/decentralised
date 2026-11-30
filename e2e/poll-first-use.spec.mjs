@@ -354,3 +354,25 @@ test('after voting, Echo reacts to where the vote landed', async ({ context, pag
   await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
   await expect(page.locator('.share-ask__take')).toHaveText("You're with the majority (80%).", { timeout: 20000 });
 });
+
+test('leaving a page does not wipe the comment thread of the page underneath it', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia;
+    const { useCommentStore } = await import('/src/stores/commentStore.ts');
+    const store = useCommentStore(pinia);
+    await store.loadCommentsForPost('post-a');
+    store.releaseThread('poll-b');          // another page leaving must not clear post-a
+    const keptActive = store.activePostId;
+    await store.ensureThread('poll-b');      // a page coming back reclaims its own thread
+    return { keptActive, nowActive: store.activePostId };
+  });
+  expect(result).toEqual({ keptActive: 'post-a', nowActive: 'poll-b' });
+});

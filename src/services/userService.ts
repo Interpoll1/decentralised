@@ -139,7 +139,11 @@ export class UserService {
    */
   static async getCurrentUser(forceRefresh = false): Promise<UserProfile> {
     if (this.currentUser && !forceRefresh) return this.currentUser;
-    if (this.pendingCurrentUser) return this.pendingCurrentUser;
+    if (this.pendingCurrentUser) {
+      // A forced refresh must not be satisfied by a lookup that started earlier.
+      if (!forceRefresh) return this.pendingCurrentUser;
+      return this.pendingCurrentUser.catch(() => null).then(() => this.getCurrentUser(true));
+    }
     this.pendingCurrentUser = this.loadCurrentUser().finally(() => { this.pendingCurrentUser = null; });
     return this.pendingCurrentUser;
   }

@@ -303,7 +303,9 @@ const VideoPlayer = defineAsyncComponent({
 const PostCard = defineAsyncComponent(() => import('../components/PostCard.vue'));
 const PollCard = defineAsyncComponent(() => import('../components/PollCard.vue'));
 import { useRoute } from 'vue-router';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonButton, IonIcon, IonChip, IonLabel, IonSpinner, toastController } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonButton, IonIcon, IonChip, IonLabel, IonSpinner, toastController, onIonViewWillEnter } from '@ionic/vue';
+// Coming back to this page (e.g. Back from a related poll): reclaim the shared thread.
+onIonViewWillEnter(() => { if (post.value) void commentStore.ensureThread(post.value.id); });
 import { peopleOutline, trendingUpOutline, chatbubbleOutline, shareSocialOutline, alertCircleOutline, refreshOutline } from 'ionicons/icons';
 import { usePostStore } from '../stores/postStore';
 import { usePollStore } from '../stores/pollStore';
@@ -750,7 +752,7 @@ onMounted(async () => {
 onUnmounted(() => {
   unsubscribeVotes?.();
   unsubscribeVotes = null;
-  commentStore.clearComments();
+  if (post.value) commentStore.releaseThread(post.value.id);
 });
 </script>
 

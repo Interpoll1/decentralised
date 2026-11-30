@@ -338,7 +338,7 @@ import { relativeTime, ui, formatUi, remainingTime, countUi } from "../i18n";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonList, IonItem, IonLabel, IonCheckbox, IonRadio, IonRadioGroup, IonButton, IonIcon, IonChip, IonBadge, IonSpinner, toastController } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonList, IonItem, IonLabel, IonCheckbox, IonRadio, IonRadioGroup, IonButton, IonIcon, IonChip, IonBadge, IonSpinner, toastController, onIonViewWillEnter } from '@ionic/vue';
 import {
   statsChartOutline,
   timeOutline,
@@ -370,6 +370,7 @@ import { GUN_NAMESPACE } from '../services/gunService';
 import type { Vote, Receipt } from '../types/chain';
 import ReceiptViewer from '../components/ReceiptViewer.vue';
 import PollDiscussion from '../components/PollDiscussion.vue';
+import { useCommentStore } from '../stores/commentStore';
 import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';
@@ -520,6 +521,10 @@ watch([hasVoted, () => poll.value?.id], async ([voted, id]) => {
     if (Array.isArray(last?.optionIds)) myOptionIds.value = last!.optionIds;
   } catch { /* no local record: no reaction line */ }
 }, { immediate: true });
+// Coming back to this poll (e.g. Back from a post): reclaim the shared comment thread.
+onIonViewWillEnter(() => {
+  if (poll.value && !poll.value.isPrivate) void useCommentStore().ensureThread(poll.value.id);
+});
 const renderingCard = ref(false);
 async function sharePollImage() {
   if (!poll.value || renderingCard.value) return;

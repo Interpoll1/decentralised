@@ -437,14 +437,17 @@ export class PostService {
     // instead of the sum (~17s) when the relay is slow or unreachable.
     // After a video upload the relay has been busy for a while — give it 3s.
     const hasVideo = !!(newPost as any).videoCID;
+    // Verification gets its full window measured from the root put settling,
+    // so a relay that acks slowly is not marked unconfirmed while still writing.
+    const rootPut = gunPutWithTimeout(gun.get('posts').get(newPost.id), cleanPost, 'posts root');
     const [, , relayConfirmed] = await Promise.all([
-      gunPutWithTimeout(gun.get('posts').get(newPost.id), cleanPost, 'posts root'),
+      rootPut,
       gunPutWithTimeout(
         gun.get('communities').get(newPost.communityId).get('posts').get(newPost.id),
         cleanPost,
         `communities/${newPost.communityId}`,
       ),
-      PostService.verifyRelayPersistence(newPost.id, hasVideo ? 3_000 : 5_000),
+      rootPut.then(() => PostService.verifyRelayPersistence(newPost.id, hasVideo ? 3_000 : 5_000)),
     ]);
     newPost.relayConfirmed = relayConfirmed === null
       ? GunService.getPeerStats().isConnected

@@ -194,7 +194,7 @@ async function toChatMessage(row: StoredChatMessage): Promise<ChatMessage> {
         mediaUrl = mediaPreviews.retain(row.outgoing ? row.senderId : row.recipientId || '', row.id, row.text, mediaUrl);
       } else if (f._url && f.url) {
         // Large file: relay-hosted persistent URL
-        mediaUrl  = safeRemoteMediaUrl(f.url);
+        mediaUrl  = safeRemoteMediaUrl(f.url, config.relay.api);
         mediaType = f.mime?.startsWith('video') ? 'video' : f.mime?.startsWith('image') ? 'image' : 'file';
         fileName  = f.name; fileSize = f.size; displayText = f.name;
       } else if (f.data) {
