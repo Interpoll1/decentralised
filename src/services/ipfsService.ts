@@ -1,6 +1,7 @@
 import { GunService } from './gunService';
 import { StorageService } from './storageService';
 import imageCompression from 'browser-image-compression';
+import { gunPut } from '../utils/gunAsync';
 
 // ── Strategy ──────────────────────────────────────────────────────────────────
 //
@@ -145,12 +146,12 @@ export class IPFSService {
 
   static async pin(cid: string) {
     const gun = GunService.getGun();
-    await gun.get('images').get(cid).get('pinned').put(true);
+    await gunPut(gun.get('images').get(cid).get('pinned'), true);
   }
 
   static async unpin(cid: string) {
     const gun = GunService.getGun();
-    await gun.get('images').get(cid).get('pinned').put(false);
+    await gunPut(gun.get('images').get(cid).get('pinned'), false);
   }
 
   static async listPinned(): Promise<string[]> {

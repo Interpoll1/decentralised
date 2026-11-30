@@ -131,8 +131,32 @@ export class UserService {
     } as Pick<UserProfile, 'identityUsername' | 'identityIssuer' | 'identityTrustLevel'>;
   }
 
+  private static pendingCurrentUser: Promise<UserProfile> | null = null;
+
+  /**
+   * Resolve this device's own profile. Concurrent callers share one lookup, so a
+   * first boot mints exactly one profile instead of one per caller.
+   */
   static async getCurrentUser(forceRefresh = false): Promise<UserProfile> {
     if (this.currentUser && !forceRefresh) return this.currentUser;
+    if (this.pendingCurrentUser) return this.pendingCurrentUser;
+    this.pendingCurrentUser = this.loadCurrentUser().finally(() => { this.pendingCurrentUser = null; });
+    return this.pendingCurrentUser;
+  }
+
+  /**
+   * Publish our profile to Gun without waiting for it. A Gun put's promise only
+   * settles once a peer acks, so awaiting it on a slow or blocked relay hung
+   * every caller (posting, commenting, creating spaces) forever. IndexedDB is the
+   * source of truth for our own profile; Gun queues the write and syncs later.
+   */
+  private static publishProfile(gun: any, profile: UserProfile): void {
+    try { gun.get('users').get(profile.publicKey).put(profile); } catch (err) {
+      console.warn('[UserService] profile publish deferred:', err);
+    }
+  }
+
+  private static async loadCurrentUser(): Promise<UserProfile> {
 
     // 1. Try IndexedDB first (source of truth for own profile)
     const stored = await StorageService.getMetadata(PROFILE_META_KEY).catch(() => null);
@@ -143,6 +167,17 @@ export class UserService {
 
     const publicKey = await KeyService.getPublicKeyHex();
     const gun = GunService.getGun();
+    const deviceId = await VoteTrackerService.getDeviceId();
+
+    // 2 & 3 look up the network in parallel: a recovered profile by public key,
+    // and a legacy deviceId-keyed one. First boot waits for the slower of the two.
+    const legacyLookup = new Promise<any>((resolve) => {
+      let done = false;
+      gun.get('users').get(deviceId).once((data: any) => {
+        if (!done) { done = true; resolve(data && data.id ? data : null); }
+      });
+      setTimeout(() => { if (!done) { done = true; resolve(null); } }, 2000);
+    });
 
     // 2. Try fetching existing profile from Gun by public key (device recovery path)
     const gunProfile = await new Promise<any>((resolve) => {
@@ -171,14 +206,7 @@ export class UserService {
     }
 
     // 3. Migration: check legacy deviceId-keyed node
-    const deviceId = await VoteTrackerService.getDeviceId();
-    const legacyProfile = await new Promise<any>((resolve) => {
-      let done = false;
-      gun.get('users').get(deviceId).once((data: any) => {
-        if (!done) { done = true; resolve(data && data.id ? data : null); }
-      });
-      setTimeout(() => { if (!done) { done = true; resolve(null); } }, 2000);
-    });
+    const legacyProfile = await legacyLookup;
 
     if (legacyProfile && legacyProfile.publicKey === publicKey) {
       // Migrate: re-key under publicKey and sign
@@ -189,8 +217,8 @@ export class UserService {
         ...this.deriveIdentityFields(legacyProfile),
       };
       const signed = await signProfile(migrated);
-      await gun.get('users').get(publicKey).put(signed);
       await StorageService.setMetadata(PROFILE_META_KEY, signed);
+      this.publishProfile(gun, signed);
       this.currentUser = signed;
       this.writePubkeyIndex(signed.publicKey);
       return signed;
@@ -212,8 +240,8 @@ export class UserService {
     };
 
     const signed = await signProfile(newProfile);
-    await gun.get('users').get(publicKey).put(signed);
     await StorageService.setMetadata(PROFILE_META_KEY, signed);
+    this.publishProfile(gun, signed);
     this.currentUser = signed;
     this.writePubkeyIndex(signed.publicKey);
     return signed;

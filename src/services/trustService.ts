@@ -25,6 +25,7 @@ import { GunService } from './gunService';
 import { KeyService } from './keyService';
 import { CryptoService } from './cryptoService';
 import { BoundedMap } from '../utils/boundedMap';
+import { gunPut } from '../utils/gunAsync';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -148,7 +149,7 @@ export class TrustService {
   static async registerIssuer(issuer: Omit<TrustIssuer, 'addedAt'>): Promise<void> {
     const gun = GunService.getGun();
     const full: TrustIssuer = { ...issuer, addedAt: Date.now() };
-    await gun.get(GUN_ISSUERS_ROOT).get(issuer.domain).put(full);
+    await gunPut(gun.get(GUN_ISSUERS_ROOT).get(issuer.domain), full);
     this.issuersCache = null; // invalidate
   }
 
@@ -223,7 +224,7 @@ export class TrustService {
       return false; // taken by someone else
     }
 
-    await gun.get(GUN_USERNAMES_ROOT).get(username).put({
+    await gunPut(gun.get(GUN_USERNAMES_ROOT).get(username), {
       pubkey,
       level: 'none' as TrustLevel,
       claimedAt: Date.now(),
@@ -426,7 +427,7 @@ export class TrustService {
       throw new Error('Trust issuer returned an invalid certificate signature');
     }
     const gun = GunService.getGun();
-    await gun.get(GUN_USERNAMES_ROOT).get(username).put({
+    await gunPut(gun.get(GUN_USERNAMES_ROOT).get(username), {
       pubkey,
       level: 'verified' as TrustLevel,
       certificate: JSON.stringify(cert),
