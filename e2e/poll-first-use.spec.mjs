@@ -474,3 +474,27 @@ test('clearing all data warns about losing the identity when no recovery phrase 
   await expect(page.locator('ion-alert')).toContainText('This cannot be undone!');
   await expect(page.locator('ion-alert').getByRole('button', { name: 'Back up first' })).toHaveCount(0);
 });
+
+test('a recovery phrase restores the same identity on a fresh device', async ({ browser }) => {
+  const deviceA = await browser.newContext({ serviceWorkers: 'block' });
+  await mockRelay(deviceA);
+  const a = await deviceA.newPage();
+  await a.goto('/onboarding');
+  const original = await a.evaluate(async () => {
+    const { KeyService } = await import('/src/services/keyService.ts');
+    return { phrase: (await KeyService.exportMnemonic()).trim(), pub: await KeyService.getPublicKeyHex() };
+  });
+  await deviceA.close();
+
+  const deviceB = await browser.newContext({ serviceWorkers: 'block' });
+  await mockRelay(deviceB);
+  const b = await deviceB.newPage();
+  await b.goto('/onboarding');
+  const pubOf = () => b.evaluate(async () => (await import('/src/services/keyService.ts')).KeyService.getPublicKeyHex());
+  expect(await pubOf()).not.toBe(original.pub);
+  await b.getByRole('button', { name: 'I already have a recovery phrase' }).click();
+  await b.locator('.bs-restore textarea, .bs-restore input').first().fill(original.phrase);
+  await b.getByRole('button', { name: 'Restore identity' }).click();
+  await expect.poll(pubOf, { timeout: 15000 }).toBe(original.pub);
+  await deviceB.close();
+});
