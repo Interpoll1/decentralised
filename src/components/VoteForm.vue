@@ -50,6 +50,8 @@
 </template>
 
 <script setup lang="ts">
+import { celebrateVote } from '../composables/useDelight';
+import { isPollExpired } from '../utils/pollExpiry';
 import { ui } from "../i18n";
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -130,6 +132,11 @@ watch(
 
 const submitVote = async () => {
   if (!selectedOption.value || isSubmitting.value) return;
+  if (isPollExpired(props.poll)) {
+    const toast = await toastController.create({ message: ui("This poll has ended."), duration: 2500, color: 'medium' });
+    await toast.present();
+    return;
+  }
 
   isSubmitting.value = true;
   const inviteCode = (props.inviteCode || '').trim();
@@ -216,6 +223,7 @@ const submitVote = async () => {
       console.warn('Failed to persist local vote record after chain vote:', recordError);
     }
 
+    celebrateVote();
     emit('vote-submitted', receipt.verificationCode);
     const pollIdForSync = props.poll.id;
     const reservationTokenForSync = authorization.reservationToken;

@@ -72,6 +72,10 @@
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
+        try {
+          var flavor = localStorage.getItem('interpoll_theme_flavor_v1');
+          if (/^(amber|sakura|ocean|ultraviolet|mono|pocket)$/.test(flavor || '')) document.documentElement.dataset.flavor = flavor;
+        } catch (_) {}
         document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#040506' : '#f6f6f6');
       })();
     </script>

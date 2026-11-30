@@ -121,3 +121,35 @@ test('light poll page keeps the vote button readable once an answer is picked', 
   await expect(submit).toBeEnabled();
   await checkTheme(page, 'light');
 });
+
+const FLAVOR_IDS = ['mint', 'amber', 'sakura', 'ocean', 'ultraviolet', 'mono'];
+for (const theme of ['dark', 'light']) {
+  test(`every ${theme} flavor keeps the active pill readable and survives a reload`, async ({ context, page }) => {
+    await prepare(context, theme === 'light' ? 'light' : undefined);
+    await page.goto('/settings');
+    for (const id of FLAVOR_IDS) {
+      await page.locator(`[data-flavor-id="${id}"]`).click();
+      await expect(page.locator(`[data-flavor-id="${id}"]`)).toHaveAttribute('aria-checked', 'true');
+      const contrast = await contrastOf(page.locator('.settings-tab.active').first());
+      expect(contrast, `${theme}/${id}`).toBeGreaterThanOrEqual(4.5);
+    }
+    await page.locator('[data-flavor-id="ocean"]').click();
+    await page.reload();
+    await expect(page.locator('[data-flavor-id="ocean"]')).toHaveAttribute('aria-checked', 'true');
+    expect(await page.evaluate(() => document.documentElement.dataset.flavor)).toBe('ocean');
+  });
+}
+
+test('the Konami code unlocks the secret Pocket flavor', async ({ context, page }) => {
+  await prepare(context);
+  await page.goto('/settings');
+  await expect(page.locator('[data-flavor-id="mint"]')).toBeVisible();
+  await expect(page.locator('[data-flavor-id="pocket"]')).toHaveCount(0);
+  await page.waitForFunction(() => !!document.querySelector('.delight-layer'));
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator('[data-flavor-id="pocket"]')).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await expect(page.locator('[data-flavor-id="pocket"]')).toBeVisible();
+});

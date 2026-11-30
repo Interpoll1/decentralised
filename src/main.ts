@@ -14,7 +14,8 @@ import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 import './style.css';
 import './theme-raycast.css';
-import { initializeTheme } from './services/themeService';
+import './theme-flavors.css';
+import { initializeTheme, initializeFlavor } from './services/themeService';
 import { initializeLanguage, languagePlugin } from './i18n';
 import App from './App.vue';
 import router from './router';
@@ -107,6 +108,7 @@ if (!localStorage.getItem('interpoll_migration_v2')) {
 installToastDefaults();
 
 initializeTheme();
+initializeFlavor();
 initializeLanguage();
 const app = createApp(App)
   .use(languagePlugin)

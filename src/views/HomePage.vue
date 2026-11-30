@@ -216,6 +216,11 @@
               </div>
             </div>
 
+            <p v-else class="hp-greeting">
+              <BitMascot :size="22" :mood="greetingMood" :animated="false" />
+              <span>{{ $ui(greeting) }}</span>
+            </p>
+
             <!-- "My Spaces" empty hint -->
             <div v-if="feedScope === 'mine' && joinedCommunityIds.size === 0" class="scope-hint surface-card">
               <ion-icon :icon="bookmarkOutline" size="large"></ion-icon>
@@ -473,6 +478,7 @@ import { personCircleOutline, addCircleOutline, peopleOutline, documentTextOutli
 
 
 import { useQrScan } from '../composables/useQrScan';
+import { greetingFor } from '../composables/useDelight';
 import { useRoute, useRouter } from 'vue-router';
 import { useChainStore } from '../stores/chainStore';
 import { useCommunityStore } from '../stores/communityStore';
@@ -556,6 +562,9 @@ function setCommunityFilter(value: string) {
 // sees "Syncing…" instead of a misleading "No content yet".
 const isLoadingPosts     = ref(true);
 const INTRO_KEY = 'echo:home-intro-dismissed';
+const greetingNow = new Date();
+const greeting = greetingFor(greetingNow);
+const greetingMood = (greetingNow.getHours() >= 23 || greetingNow.getHours() < 5) ? 'sleepy' : 'happy';
 const introDismissed = ref((() => { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch { return false; } })());
 function dismissIntro() {
   introDismissed.value = true;
@@ -1813,6 +1822,7 @@ if (typeof window !== 'undefined') {
   }
 }
 
+.hp-greeting { display: flex; align-items: center; gap: 8px; margin: 2px 2px 12px; font-size: 13.5px; color: var(--app-text-muted); }
 .echo-intro { position: relative; padding: 16px 18px; margin-bottom: 12px; }
 .echo-intro__title { margin: 0 0 4px; font-weight: 700; font-size: 16px; }
 .echo-intro__body { margin: 0 0 12px; font-size: 14px; opacity: .8; line-height: 1.45; }

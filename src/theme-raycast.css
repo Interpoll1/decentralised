@@ -333,23 +333,24 @@ html.dark, body.dark {
   --app-border: #161a16; --app-border-strong: #2a312a;
   --app-text-muted: #b4bbb4; --app-text-subtle: #8c948c;
   --app-accent: #3dff7a; --app-accent-bright: #3dff7a; --app-accent-rgb: 61, 255, 122;
+  --app-on-accent: #000;
   --app-brand: #3dff7a;
   --app-shadow-sm: none; --app-shadow-md: none; --app-shadow-lg: none;
   --app-shadow-inset: none; --glass-shadow: none; --glass-inner-glow: none;
-  --app-focus-ring: 0 0 0 2px #3dff7a;
+  --app-focus-ring: 0 0 0 2px var(--app-accent);
   --app-radius-lg: 7px; --app-radius-md: 5px; --app-radius-sm: 4px;
   --ion-background-color: #000; --ion-card-background: #000;
-  --ion-color-primary: #3dff7a; --ion-color-primary-rgb: 61, 255, 122;
-  --ion-color-primary-contrast: #000; --ion-color-primary-shade: #35e06b; --ion-color-primary-tint: #5cff8f;
+  --ion-color-primary: var(--app-accent); --ion-color-primary-rgb: var(--app-accent-rgb);
+  --ion-color-primary-contrast: var(--app-on-accent); --ion-color-primary-shade: var(--app-accent); --ion-color-primary-tint: var(--app-accent-bright);
 }
-html.dark body, html.dark ion-content, html.dark .ion-page { background: #000; }
+html.dark body, html.dark ion-content, html.dark .ion-page { background: var(--app-bg-base); }
 
 /* Sharp, flat everything. */
 html.dark :is(.poll-card, .post-card, .comment-card, .community-card, .surface-card,
   .app-right-sidebar :is([class*="card"], [class*="panel"])) {
   border-radius: 7px !important;
   box-shadow: none !important;
-  background: #000 !important;
+  background: var(--app-bg-base) !important;
 }
 html.dark :is(button, [class*="btn"], [class*="-cta"], .scope-tab, .mode-btn,
   .feed-cat-pill, .feed-scope-tabs, .feed-mode-toggle, input, textarea, select) {
@@ -358,15 +359,15 @@ html.dark :is(button, [class*="btn"], [class*="-cta"], .scope-tab, .mode-btn,
   border-radius: 5px !important;
 }
 html.dark :is(.scope-tab.active, .mode-btn.active, .feed-cat-pill.active) {
-  background: #3dff7a !important; color: #000 !important; border-color: #3dff7a !important;
+  background: var(--app-accent) !important; color: var(--app-on-accent) !important; border-color: var(--app-accent) !important;
 }
 html.dark :is([class*="btn--primary"], [class*="btn-primary"], .open-btn, .create-btn,
   .cta-button, .send-button, .ars-create-cta, .arm-connect-btn) {
-  background: #3dff7a !important; color: #000 !important; border: 1px solid #3dff7a !important;
+  background: var(--app-accent) !important; color: var(--app-on-accent) !important; border: 1px solid var(--app-accent) !important;
 }
 html.dark :is(button, [class*="btn"]):active { transform: translateY(1px); }
 html.dark .post-actions :is(button, a) { border-color: #2a312a; }
-html.dark .post-actions :is(button, a):hover { border-color: #3dff7a; color: #3dff7a; background: transparent; }
+html.dark .post-actions :is(button, a):hover { border-color: var(--app-accent); color: var(--app-accent); background: transparent; }
 
 /* Hashtags: plain green text, no chip. */
 html.dark .desktop-tag-strip {
@@ -387,14 +388,14 @@ html.dark :is(.tag-chip, .post-tag-chip, .tag-chip--history, .post-tag-chip--hig
   opacity: 1;
   text-decoration: none;
 }
-html.dark :is(.tag-chip, .post-tag-chip)::first-letter { color: #3dff7a; }
+html.dark :is(.tag-chip, .post-tag-chip)::first-letter { color: var(--app-accent); }
 html.dark :is(.tag-chip, .post-tag-chip):hover {
-  border-color: #3dff7a !important; color: #fff !important; background: transparent !important;
+  border-color: var(--app-accent) !important; color: #fff !important; background: transparent !important;
 }
 html.dark .tag-chip.active {
-  background: #3dff7a !important; border-color: #3dff7a !important; color: #000 !important;
+  background: var(--app-accent) !important; border-color: var(--app-accent) !important; color: var(--app-on-accent) !important;
 }
-html.dark .tag-chip.active::first-letter { color: #000; }
+html.dark .tag-chip.active::first-letter { color: var(--app-on-accent); }
 
 /* Slight artifacts: faint scanlines + 1px RGB split on headings/brand. */
 /* Scanlines are painted as backgrounds on surfaces (not a fixed overlay),
@@ -403,7 +404,7 @@ html.dark :is(body, ion-content, .ion-page, .surface-card, .poll-card, .post-car
   .comment-card, .community-card, .app-side-nav, .app-right-sidebar,
   [class*="side-nav"], [class*="sidebar"], .feed-toolbar, .feed-toolbar--desktop,
   .desktop-tag-strip, .bottom-nav, .bottom-nav-footer, ion-header, ion-toolbar, ion-footer) {
-  background-image: repeating-linear-gradient(0deg, rgba(61, 255, 122, 0.035) 0 1px, transparent 1px 3px) !important;
+  background-image: repeating-linear-gradient(0deg, rgba(var(--app-accent-rgb), 0.035) 0 1px, transparent 1px 3px) !important;
 }
 html.dark :is(h1, h2, .post-title, .poll-title, .poll-question, .asn-brand-name) {
   text-shadow: none !important;
@@ -420,12 +421,12 @@ html.dark :is(.post-title, .poll-title):hover { animation: ip-glitch 1.2s steps(
 
 /* True black rails and chrome (some panels were still lifted grey). */
 html.dark :is([class*="side-nav"], [class*="sidebar"], ion-header, ion-toolbar, .app-side-nav) {
-  background: #000 !important;
+  background: var(--app-bg-base) !important;
 }
 html.dark :is([class*="side-nav"], [class*="sidebar"]) { border-radius: 7px; }
 html.dark :is(.asn-brand-mark, .side-nav-brand-mark) { color: #000 !important; border-radius: 5px !important; }
-html.dark :is(.nav-badge) { background: #3dff7a; color: #000; }
-html.dark .app-side-nav :is(.active, [aria-current="page"]) { color: #3dff7a; }
+html.dark :is(.nav-badge) { background: var(--app-accent); color: var(--app-on-accent); }
+html.dark .app-side-nav :is(.active, [aria-current="page"]) { color: var(--app-accent); }
 
 /* Greys → palette. Letter tiles, badges, placeholders and active rows were still neutral grey. */
 html.dark {
@@ -435,8 +436,8 @@ html.dark {
 html.dark :is(.ars-community-avatar, [class*="community-avatar"], .bs-card__avatar, .ct-empty__icon),
 html.dark :is(.ars-community-avatar, [class*="community-avatar"])[class*="tone-"] {
   background: #000 !important;
-  border: 1px solid #1d3a28 !important;
-  color: #3dff7a !important;
+  border: 1px solid rgba(var(--app-accent-rgb), 0.28) !important;
+  color: var(--app-accent) !important;
   box-shadow: none !important;
   background-image: none !important;
 }
@@ -448,12 +449,12 @@ html.dark .post-identity-badge, html.dark .post-identity-badge.unverified {
 html.dark .pig-skeleton { background: #000; border: 1px solid #161a16; }
 html.dark .pig-cell { background: #000; }
 html.dark :is(.asn-item.active, .asn-category.active) {
-  background: rgba(61, 255, 122, 0.08) !important;
-  color: #3dff7a !important;
-  box-shadow: inset 2px 0 0 #3dff7a !important;
+  background: rgba(var(--app-accent-rgb), 0.08) !important;
+  color: var(--app-accent) !important;
+  box-shadow: inset 2px 0 0 var(--app-accent) !important;
 }
-html.dark :is(.asn-item.active, .asn-category.active) :is(svg, ion-icon, span) { color: #3dff7a; }
-html.dark :is(.ct-row:hover, .side-nav-item:hover, .asn-item:hover) { background: rgba(61, 255, 122, 0.05) !important; }
+html.dark :is(.asn-item.active, .asn-category.active) :is(svg, ion-icon, span) { color: var(--app-accent); }
+html.dark :is(.ct-row:hover, .side-nav-item:hover, .asn-item:hover) { background: rgba(var(--app-accent-rgb), 0.05) !important; }
 
 /* Settings + cards: translucent-white greys and rainbow icon tiles → black/green. */
 html.dark :is(.settings-inline-btn, .icon-btn, .info-val.mono-sm, .key-val, .key-val.muted,
@@ -463,37 +464,37 @@ html.dark :is(.settings-inline-btn, .icon-btn, .info-val.mono-sm, .key-val, .key
   color: #e6e6e6;
   box-shadow: none !important;
 }
-html.dark :is(.settings-inline-btn, .icon-btn, .block-btn, .pill-btn, .settings-tab):hover { border-color: #3dff7a !important; }
+html.dark :is(.settings-inline-btn, .icon-btn, .block-btn, .pill-btn, .settings-tab):hover { border-color: var(--app-accent) !important; }
 html.dark :is(.settings-tab.active, .pill-btn.accent) {
-  background: #3dff7a !important; color: #000 !important; border-color: #3dff7a !important;
+  background: var(--app-accent) !important; color: var(--app-on-accent) !important; border-color: var(--app-accent) !important;
 }
 html.dark :is(.card-heading-icon, .card-head-icon)[class*="accent-"], html.dark :is(.card-heading-icon, .card-head-icon), html.dark .hero-icon-wrap {
   background: #000 !important; background-image: none !important;
-  border: 1px solid #1d3a28 !important; color: #3dff7a !important; box-shadow: none !important;
+  border: 1px solid rgba(var(--app-accent-rgb), 0.28) !important; color: var(--app-accent) !important; box-shadow: none !important;
 }
-html.dark :is(.card-heading-icon, .card-head-icon, .hero-icon-wrap) :is(svg, ion-icon, path, circle, rect) { color: #3dff7a !important; }
+html.dark :is(.card-heading-icon, .card-head-icon, .hero-icon-wrap) :is(svg, ion-icon, path, circle, rect) { color: var(--app-accent) !important; }
 html.dark :is(.card-heading-icon, .card-head-icon, .hero-icon-wrap) :is(svg) { stroke: currentColor; }
 html.dark :is(.identity-badge, .identity-badge.unverified, .badge-icon, .badge-username, .badge-label, .karma-badge) {
   background: transparent !important; border-color: #1d231d !important; color: #a3aaa3 !important;
 }
 html.dark .toggle-track { background: #1d231d !important; }
-html.dark :is(input:checked + .toggle-track, .toggle-track.on, .toggle-track.active) { background: #3dff7a !important; }
+html.dark :is(input:checked + .toggle-track, .toggle-track.on, .toggle-track.active) { background: var(--app-accent) !important; }
 html.dark .toggle-thumb { background: #e6e6e6; }
-html.dark :is(.relay-dot.dot--online) { background: #3dff7a !important; }
+html.dark :is(.relay-dot.dot--online) { background: var(--app-accent) !important; }
 
 /* Space/community letter avatars in lists and cards. */
 html.dark :is(.avatar-wrap, .feat-avatar, .cc-avatar, .community-avatar, .cc-icon, .comm-avatar) {
   background: #000 !important; background-image: none !important;
-  border: 1px solid #1d3a28 !important; color: #3dff7a !important; box-shadow: none !important;
+  border: 1px solid rgba(var(--app-accent-rgb), 0.28) !important; color: var(--app-accent) !important; box-shadow: none !important;
 }
 
 /* Chrome that painted flat black over the scanline background looked like holes. */
 html.dark :is(.feed-toolbar, .feed-toolbar--desktop, .desktop-tag-strip) { background-color: transparent !important; }
-html.dark :is(ion-header, ion-toolbar, ion-footer) { --background: transparent; background-color: #000; }
+html.dark :is(ion-header, ion-toolbar, ion-footer) { --background: transparent; background-color: var(--app-bg-base); }
 
 /* Right-rail cards are re-skinned with a higher-specificity shorthand; give them the scanlines too. */
 html.dark .app-right-sidebar :is(.surface-card, [class*="card"], [class*="panel"], .ars-section) {
-  background-image: repeating-linear-gradient(0deg, rgba(61, 255, 122, 0.035) 0 1px, transparent 1px 3px) !important;
+  background-image: repeating-linear-gradient(0deg, rgba(var(--app-accent-rgb), 0.035) 0 1px, transparent 1px 3px) !important;
 }
 
 /* Form fields: pure black wells with a hairline, no translucent grey. */
@@ -514,7 +515,7 @@ html.dark :is(ion-input, ion-textarea, ion-searchbar, ion-select) :is(input, tex
   background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
 }
 html.dark :is(input, textarea)::placeholder { color: #8c948c; opacity: 1; }
-html.dark :is(input:focus, textarea:focus):not(.native-input):not(.native-textarea) { border-color: #3dff7a; }
+html.dark :is(input:focus, textarea:focus):not(.native-input):not(.native-textarea) { border-color: var(--app-accent); }
 
 /* Inputs that live inside a styled wrapper (search pills, composers) must not get their own box. */
 html.dark :is([class*="search"], [class*="composer"], [class*="input-wrap"], [class*="message-bar"], [class*="chat-input"]) input:not([type="checkbox"]):not([type="radio"]),
@@ -530,17 +531,17 @@ html.dark .ct-search {
   border-radius: 8px !important;
   box-shadow: none !important;
 }
-html.dark .ct-search:focus-within { border-color: #3dff7a !important; }
+html.dark .ct-search:focus-within { border-color: var(--app-accent) !important; }
 
 html.dark .settings-tab-bar { background: #000 !important; border-color: #161a16 !important; box-shadow: none !important; }
 
 /* Contrast: anything on a green fill gets black text (white on #3dff7a is unreadable). */
 html.dark :is(.message.sent .message-content, .message.sent .message-content *,
   .gmb.sent .gmb-bubble, .gmb.sent .gmb-bubble *, .send, .send *) {
-  color: #000 !important;
+  color: var(--app-on-accent) !important;
 }
 html.dark .message.sent .message-content a, html.dark .gmb.sent .gmb-bubble a { text-decoration: underline; }
-html.dark .message.sent .message-content::after { border-color: transparent transparent transparent #3dff7a !important; }
+html.dark .message.sent .message-content::after { border-color: transparent transparent transparent var(--app-accent) !important; }
 html.dark .message .message-content { box-shadow: none !important; }
 
 /* Visible keyboard focus. */

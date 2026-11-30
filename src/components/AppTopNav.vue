@@ -169,7 +169,8 @@ const menuItems = computed(() => {
 }
 
 .atn-brand { display: flex; align-items: center; gap: 9px; padding: 0; background: none; border: none; color: var(--app-text); cursor: pointer; font: inherit; }
-.atn-name { font-family: 'Grand Hotel', cursive; font-size: 32px; font-weight: 400 !important; letter-spacing: 0.01em !important; line-height: 1; text-shadow: none !important; }
+.atn-name { font-family: 'Grand Hotel', cursive; font-size: 32px; font-weight: 400 !important; letter-spacing: 0.01em !important; line-height: 1; }
+.atn-name:not(.dl-echoing) { text-shadow: none !important; }
 
 .atn-tabs { display: flex; align-items: center; gap: 2px; margin-left: 36px; }
 .atn-tab {

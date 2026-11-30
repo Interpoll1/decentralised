@@ -10,6 +10,7 @@ import { WebSocketService } from '../services/websocketService';
 import { GunService, belongsToNamespace } from '../services/gunService';
 import { generatePseudonym } from '../utils/pseudonym';
 import { fetchVoteTallies } from '../services/relayFeedService';
+import { isPollExpired } from '../utils/pollExpiry';
 
 const PAGE_SIZE      = 10;
 const SEEN_POLLS_KEY = 'seen-poll-ids';
@@ -272,7 +273,7 @@ export const usePollStore = defineStore('poll', () => {
 
   const sortedPolls = computed(() => _sortedPollsCache.value);
 
-  const activePolls  = computed(() => sortedPolls.value.filter(p => !p.isExpired));
+  const activePolls  = computed(() => sortedPolls.value.filter(p => !isPollExpired(p)));
   const visiblePolls = computed(() => sortedPolls.value.slice(0, visibleCount.value));
   const hasMorePolls = computed(() => visibleCount.value < sortedPolls.value.length);
 

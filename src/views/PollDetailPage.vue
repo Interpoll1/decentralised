@@ -43,7 +43,7 @@
               <ion-icon :icon="lockClosedOutline"></ion-icon>
               <ion-label>{{ $ui("Private") }}</ion-label>
             </ion-chip>
-            <ion-chip v-if="poll.isExpired" color="danger">
+            <ion-chip v-if="pollEnded" color="danger">
               <ion-label>{{ $ui("Ended") }}</ion-label>
             </ion-chip>
             <ion-chip v-else color="success">
@@ -85,7 +85,7 @@
             <div class="stat-item">
               <ion-icon :icon="timeOutline" color="secondary"></ion-icon>
               <div>
-                <strong>{{ poll.isExpired ? $ui("Ended") : getTimeRemaining() }}</strong>
+                <strong>{{ pollEnded ? $ui("Ended") : getTimeRemaining() }}</strong>
                 <span>{{ $ui("Time Left") }}</span>
               </div>
             </div>
@@ -143,7 +143,7 @@
         </div>
 
         <!-- Private poll notice (non-author visitor) -->
-        <div v-if="poll.isPrivate && !isAuthor && !hasVoted && !poll.isExpired" class="section">
+        <div v-if="poll.isPrivate && !isAuthor && !hasVoted && !pollEnded" class="section">
           <div class="private-notice">
             <ion-icon :icon="lockClosedOutline" color="warning"></ion-icon>
             <div>
@@ -161,7 +161,7 @@
         </div>
 
         <!-- Voting Card (public polls only) -->
-        <div v-if="!poll.isPrivate && !hasVoted && !poll.isExpired" class="section">
+        <div v-if="!poll.isPrivate && !hasVoted && !pollEnded" class="section">
           <h3 class="section-title">{{ $ui("Cast Your Vote") }}</h3>
           <p v-if="poll.allowMultipleChoices" class="section-subtitle"> {{ $ui("You can select multiple options") }} </p>
 
@@ -211,7 +211,7 @@
         </div>
 
         <!-- Already Voted Message -->
-        <div v-else-if="hasVoted && !poll.isExpired" class="section">
+        <div v-else-if="hasVoted && !pollEnded" class="section">
           <div class="voted-message">
             <ion-icon :icon="checkmarkCircleOutline" color="success"></ion-icon>
             <p>{{ $ui("You've already voted in this poll!") }}</p>
@@ -223,7 +223,7 @@
         <div class="section">
           <h3 class="section-title">{{ $ui("Results") }}</h3>
 
-          <div v-if="!poll.showResultsBeforeVoting && !hasVoted && !poll.isExpired" class="results-hidden">
+          <div v-if="!poll.showResultsBeforeVoting && !hasVoted && !pollEnded" class="results-hidden">
             <ion-icon :icon="eyeOffOutline" size="large"></ion-icon>
             <p>{{ $ui("Results are hidden until you vote") }}</p>
           </div>
@@ -310,7 +310,7 @@
 </template>
 <script setup lang="ts">
 import { relativeTime, ui, formatUi, remainingTime } from "../i18n";
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonList, IonItem, IonLabel, IonCheckbox, IonRadio, IonRadioGroup, IonButton, IonIcon, IonChip, IonBadge, IonSpinner, toastController } from '@ionic/vue';
@@ -342,6 +342,8 @@ import { AuditService } from '../services/auditService';
 import { GUN_NAMESPACE } from '../services/gunService';
 import type { Vote, Receipt } from '../types/chain';
 import ReceiptViewer from '../components/ReceiptViewer.vue';
+import { celebrateVote } from '../composables/useDelight';
+import { isPollExpired } from '../utils/pollExpiry';
 import { generatePseudonym } from '../utils/pseudonym';
 import { formatTrustedIdentityLabel } from '../utils/identityTrust';
 import config from '../config';
@@ -448,7 +450,12 @@ const openPct = (o: PollOption) => Math.round(results.open.percent(o));
 
 function formatTime(timestamp: number): string { return relativeTime(timestamp); }
 
-function getTimeRemaining(): string { return poll.value ? remainingTime(poll.value.expiresAt, poll.value.isExpired) : ui('Ended'); }
+function getTimeRemaining(): string { return poll.value ? remainingTime(poll.value.expiresAt, pollEnded.value) : ui('Ended'); }
+// Re-evaluated on a slow tick so a poll closes on screen when its deadline passes.
+const expiryTick = ref(Date.now());
+const pollEnded = computed(() => isPollExpired(poll.value, expiryTick.value));
+const expiryTimer = setInterval(() => { expiryTick.value = Date.now(); }, 15000);
+onBeforeUnmount(() => clearInterval(expiryTimer));
 
 watch(
   () => [poll.value?.authorId, poll.value?.authorShowRealName] as const,
@@ -493,6 +500,11 @@ function openInviteCodePage() {
 
 async function submitVote() {
   if (!poll.value || !canSubmitVote.value || isSubmitting.value) return
+  if (isPollExpired(poll.value)) {
+    expiryTick.value = Date.now()
+    await presentToast(ui("This poll has ended."))
+    return
+  }
   isSubmitting.value = true
 
   try {
@@ -638,7 +650,7 @@ async function submitVote() {
                 showResultsBeforeVoting: !!data.showResultsBeforeVoting,
                 requireLogin: false, isPrivate: !!data.isPrivate,
                 totalVotes: data.totalVotes || 0,
-                isExpired: !!data.isExpired,
+                isExpired: isPollExpired(data),
                 ...(data.viewCount     != null ? { viewCount:     data.viewCount }     : {}),
                 ...(data.uniqueViewers != null ? { uniqueViewers: data.uniqueViewers } : {}),
               })
@@ -651,7 +663,8 @@ async function submitVote() {
       }, 3000)
     })()
 
-    await presentToast(ui("Vote recorded. Your receipt is below the results."))
+    const quip = celebrateVote()
+    await presentToast(`${ui(quip)} ${ui("Your receipt is below the results.")}`)
 
   } catch (error) {
     console.error('Vote error:', error);
@@ -706,7 +719,7 @@ async function loadPoll() {
             showResultsBeforeVoting: !!data.showResultsBeforeVoting,
             requireLogin: false, isPrivate: !!data.isPrivate,
             totalVotes: data.totalVotes || 0,
-            isExpired: !!data.isExpired,
+            isExpired: isPollExpired(data),
             ...(data.viewCount     != null ? { viewCount:     data.viewCount }     : {}),
             ...(data.uniqueViewers != null ? { uniqueViewers: data.uniqueViewers } : {}),
           })

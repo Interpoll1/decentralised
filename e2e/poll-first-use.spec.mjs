@@ -241,3 +241,11 @@ test('a first-time visitor can skip setup and land on the feed with safe default
   await page.waitForTimeout(3300);
   await expect(page.getByRole('dialog', { name: 'Echo tour' })).toHaveCount(0);
 });
+
+test('a poll past its deadline shows as ended and offers no vote, even if never flagged expired', async ({ context, page }) => {
+  await mockRelay(context, makePoll({ createdAt: Date.now() - 2 * 86400000, expiresAt: Date.now() - 60000, isExpired: false }));
+  await page.goto(pollPath);
+  await expect(page.getByRole('heading', { name: 'Which day should we meet?' })).toBeVisible();
+  await expect(page.getByText('Ended').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit Vote', exact: true })).toHaveCount(0);
+});

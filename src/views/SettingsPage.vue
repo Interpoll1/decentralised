@@ -123,10 +123,36 @@
             <div class="toggle-row">
               <div>
                 <div class="toggle-label">{{ $ui("Dark mode") }}</div>
-                <div class="toggle-sub">{{ isDarkMode ? $ui("Dark graphite") : $ui("Light graphite") }}</div>
+                <div class="toggle-sub">{{ isDarkMode ? $ui("Midnight terminal") : $ui("Daylight") }}</div>
               </div>
               <label class="toggle-switch theme-toggle">
                 <input type="checkbox" role="switch" :aria-label="$ui('Dark mode')" :checked="isDarkMode" @change="onThemeChange" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="flavor-block">
+              <div class="toggle-label">{{ $ui("Flavor") }}</div>
+              <div class="toggle-sub">{{ $ui("Pick the colour everything glows in.") }}</div>
+              <div class="flavor-grid" role="radiogroup" :aria-label="$ui('Flavor')">
+                <button
+                  v-for="f in availableFlavors" :key="f.id" type="button" role="radio"
+                  class="flavor-swatch" :class="{ on: appFlavor === f.id, secret: f.secret }"
+                  :aria-checked="appFlavor === f.id" :data-flavor-id="f.id"
+                  @click="setFlavor(f.id)"
+                >
+                  <span class="flavor-dot" :style="{ background: isDarkMode ? f.dark : f.light }" aria-hidden="true"></span>
+                  <span class="flavor-name">{{ $ui(f.label) }}</span>
+                </button>
+              </div>
+              <p v-if="!unlockedSecretFlavors.length" class="flavor-hint">{{ $ui("Psst. Some flavors are hidden.") }}</p>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">{{ $ui("Seasonal touches") }}</div>
+                <div class="toggle-sub">{{ $ui("Little surprises on special days, like snow in December.") }}</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" role="switch" :aria-label="$ui('Seasonal touches')" :checked="seasonalOn" @change="onSeasonalChange" />
                 <span class="toggle-track"></span>
               </label>
             </div>
@@ -1600,6 +1626,18 @@ code { font-family: monospace; font-size: 11.5px; background: rgba(255,255,255,0
   .bmetric span { font-size: 16px; }
 }
 
+.flavor-block { padding: 12px 0 14px; border-bottom: 1px solid var(--app-border); }
+.flavor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 10px; }
+.flavor-swatch {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px;
+  border: 1px solid var(--app-border); border-radius: var(--app-radius-sm, 8px);
+  background: transparent; color: var(--app-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.flavor-swatch.on { border-color: var(--app-accent); box-shadow: inset 0 0 0 1px var(--app-accent); }
+.flavor-swatch:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.flavor-swatch.secret .flavor-name::after { content: ' ★'; color: var(--app-accent); }
+.flavor-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.flavor-hint { margin: 10px 0 0; font-size: 12px; color: var(--app-text-subtle); font-style: italic; }
 </style>
 
 <script setup lang="ts">
@@ -1647,7 +1685,8 @@ import type { FeedMode, FeedRankingWeights } from '../services/feedPreferencesSe
 import { BUILD_HASH, BUILD_TIME } from '../utils/buildHash';
 import UserIdentityBadge from '../components/UserIdentityBadge.vue';
 import { GUN_RELAY_PRESETS, isValidGunUrl, labelForGunUrl, DEFAULT_GUN_PEERS } from '../services/gunRelayPresets';
-import { appTheme, setTheme } from '../services/themeService';
+import { appTheme, setTheme, appFlavor, setFlavor, FLAVORS, SECRET_FLAVORS, unlockedSecretFlavors } from '../services/themeService';
+import { seasonalEnabled, setSeasonalEnabled } from '../composables/useDelight';
 
 const chainStore = useChainStore();
 const communityStore = useCommunityStore();
@@ -1764,6 +1803,12 @@ const policy = ref({
 });
 
 const isDarkMode = computed(() => appTheme.value === 'dark');
+const availableFlavors = computed(() => [
+  ...FLAVORS.map(f => ({ ...f, secret: false })),
+  ...SECRET_FLAVORS.filter(f => unlockedSecretFlavors.value.includes(f.id)).map(f => ({ ...f, secret: true })),
+]);
+const seasonalOn = computed(() => seasonalEnabled.value);
+function onSeasonalChange(event: Event) { setSeasonalEnabled((event.target as HTMLInputElement).checked); }
 function onThemeChange(event: Event) {
   setTheme((event.target as HTMLInputElement).checked ? 'dark' : 'light');
 }

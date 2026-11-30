@@ -8,6 +8,7 @@
     <GlobalCommandPalette :is-open="globalPaletteOpen" @close="closeGlobalPalette" />
     <CallOverlay />
     <BitCoach v-if="appReady" />
+    <DelightLayer v-if="appReady" />
     <DownloadAppPrompt />
   </ion-app>
 </template>
@@ -30,6 +31,7 @@ import AppErrorBoundary from './components/AppErrorBoundary.vue';
 import GlobalCommandPalette from './components/GlobalCommandPalette.vue';
 import CallOverlay from './components/CallOverlay.vue';
 import BitCoach from './components/BitCoach.vue';
+import DelightLayer from './components/DelightLayer.vue';
 import DownloadAppPrompt from './components/DownloadAppPrompt.vue';
 import AuroraBackground from './components/AuroraBackground.vue';
 import { syncNativeTheme } from './native/themeChrome';

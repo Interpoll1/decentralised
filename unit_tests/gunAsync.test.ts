@@ -78,7 +78,9 @@ describe('gunReadChildren', () => {
     const node = fakeNode({
       children: [['a', { v: 1 }, 0], ['b', { v: 2 }, 120], ['c', { v: 3 }, 300]],
     });
-    const children = await gunReadChildren(node, { idleMs: 120, minMs: 100, maxMs: 3_000 });
+    // idleMs must exceed the largest gap between children (180ms here); at 120ms the
+    // 100ms poll tick raced the 300ms child and the test flaked.
+    const children = await gunReadChildren(node, { idleMs: 250, minMs: 100, maxMs: 3_000 });
     expect(children.map((c) => c.key).sort()).toEqual(['a', 'b', 'c']);
   });
 

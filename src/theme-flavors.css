@@ -1,0 +1,61 @@
+/*
+ * Theme flavors — accent palettes layered on top of light and dark.
+ * Everything accent-coloured reads these tokens, so a flavor is five variables.
+ * `html[data-flavor=…]` outranks `html.dark` / `body.dark` and `:root`, and the
+ * `body` selector is repeated because body.dark re-declares the tokens itself.
+ * Dark accents sit on near-black; light accents are 700-level for ≥4.5:1 on white.
+ */
+html[data-flavor="amber"].dark, html[data-flavor="amber"].dark body {
+  --app-accent: #ffb000; --app-accent-bright: #ffc23d; --app-accent-rgb: 255, 176, 0; --app-on-accent: #000; --app-brand: #ffb000;
+}
+html[data-flavor="amber"]:not(.dark), html[data-flavor="amber"]:not(.dark) body {
+  --app-accent: #b45309; --app-accent-bright: #92400e; --app-accent-rgb: 180, 83, 9; --app-on-accent: #fff;
+  --ion-color-primary-shade: #9a4708;
+}
+
+html[data-flavor="sakura"].dark, html[data-flavor="sakura"].dark body {
+  --app-accent: #ff8fb3; --app-accent-bright: #ffadc8; --app-accent-rgb: 255, 143, 179; --app-on-accent: #000; --app-brand: #ff8fb3;
+}
+html[data-flavor="sakura"]:not(.dark), html[data-flavor="sakura"]:not(.dark) body {
+  --app-accent: #be185d; --app-accent-bright: #9d174d; --app-accent-rgb: 190, 24, 93; --app-on-accent: #fff;
+  --ion-color-primary-shade: #a41550;
+}
+
+html[data-flavor="ocean"].dark, html[data-flavor="ocean"].dark body {
+  --app-accent: #38bdf8; --app-accent-bright: #7dd3fc; --app-accent-rgb: 56, 189, 248; --app-on-accent: #000; --app-brand: #38bdf8;
+}
+html[data-flavor="ocean"]:not(.dark), html[data-flavor="ocean"]:not(.dark) body {
+  --app-accent: #0369a1; --app-accent-bright: #075985; --app-accent-rgb: 3, 105, 161; --app-on-accent: #fff;
+  --ion-color-primary-shade: #035b8c;
+}
+
+html[data-flavor="ultraviolet"].dark, html[data-flavor="ultraviolet"].dark body {
+  --app-accent: #b388ff; --app-accent-bright: #cbb0ff; --app-accent-rgb: 179, 136, 255; --app-on-accent: #000; --app-brand: #b388ff;
+}
+html[data-flavor="ultraviolet"]:not(.dark), html[data-flavor="ultraviolet"]:not(.dark) body {
+  --app-accent: #6d28d9; --app-accent-bright: #5b21b6; --app-accent-rgb: 109, 40, 217; --app-on-accent: #fff;
+  --ion-color-primary-shade: #5f23bd;
+}
+
+html[data-flavor="mono"].dark, html[data-flavor="mono"].dark body {
+  --app-accent: #ffffff; --app-accent-bright: #ffffff; --app-accent-rgb: 255, 255, 255; --app-on-accent: #000; --app-brand: #ffffff;
+}
+html[data-flavor="mono"]:not(.dark), html[data-flavor="mono"]:not(.dark) body {
+  --app-accent: #111827; --app-accent-bright: #000000; --app-accent-rgb: 17, 24, 39; --app-on-accent: #fff;
+  --ion-color-primary-shade: #0b1020;
+}
+
+/* Secret: unlocked with the Konami code. Four shades of a 1989 handheld. */
+html[data-flavor="pocket"].dark, html[data-flavor="pocket"].dark body {
+  --app-accent: #9bbc0f; --app-accent-bright: #b5d334; --app-accent-rgb: 155, 188, 15; --app-on-accent: #0f380f; --app-brand: #9bbc0f;
+  --app-bg-deep: #0f380f; --app-bg-base: #0f380f; --app-bg-elevated: #133f13;
+  --app-surface: #0f380f; --app-surface-strong: #174617; --app-surface-hover: #1d521d;
+  --app-border: #306230; --app-border-strong: #4d7f2b;
+  --app-text: #e0f8d0; --app-text-muted: #b5d39a; --app-text-subtle: #8bac0f;
+  --ion-background-color: #0f380f; --ion-card-background: #0f380f;
+}
+html[data-flavor="pocket"]:not(.dark), html[data-flavor="pocket"]:not(.dark) body {
+  --app-accent: #306230; --app-accent-bright: #0f380f; --app-accent-rgb: 48, 98, 48; --app-on-accent: #e0f8d0;
+  --app-bg-deep: #c4cfa1; --app-bg-base: #c4cfa1; --app-bg-elevated: #d6dfb5;
+  --app-text: #0f380f; --app-text-muted: #306230;
+}
