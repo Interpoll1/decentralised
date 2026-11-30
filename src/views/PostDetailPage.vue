@@ -676,7 +676,7 @@ async function submitComment() {
     // delivers the graph's copy. The old reload restarted the thread load and
     // cancelled the in-flight one, so a fresh comment could vanish on screen.
   } catch (err) {
-    const message = err instanceof HumanGateError ? err.message : 'Failed to post comment';
+    const message = err instanceof HumanGateError ? err.message : ui('Failed to post comment');
     (await toastController.create({ message, duration: 2500 })).present();
   }
 }
@@ -688,7 +688,7 @@ async function handleCommentUpvote(comment: any) {
     const wasUpvoted = commentStore.hasUpvoted(comment.id);
     await commentStore.upvoteComment(comment.id);
     (await toastController.create({
-      message: wasUpvoted ? 'Upvote removed' : 'Comment upvoted',
+      message: ui(wasUpvoted ? 'Upvote removed' : 'Comment upvoted'),
       duration: 1500,
     })).present();
   } catch { /* silent */ }
@@ -699,7 +699,7 @@ async function handleCommentDownvote(comment: any) {
     const wasDownvoted = commentStore.hasDownvoted(comment.id);
     await commentStore.downvoteComment(comment.id);
     (await toastController.create({
-      message: wasDownvoted ? 'Downvote removed' : 'Comment downvoted',
+      message: ui(wasDownvoted ? 'Downvote removed' : 'Comment downvoted'),
       duration: 1500,
     })).present();
   } catch { /* silent */ }

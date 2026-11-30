@@ -321,6 +321,8 @@
             <ReceiptViewer :receipt="lastReceipt" />
             <button class="receipt-link" @click="router.push(receiptPath(lastReceipt.verificationCode))">{{ $ui("Open full receipt page") }}</button>
           </details>
+
+          <PollDiscussion v-if="!poll.isPrivate" :poll-id="poll.id" :community-id="poll.communityId || ''" />
         </div>
       </div>
       </DesktopPageShell>
@@ -362,6 +364,7 @@ import { AuditService } from '../services/auditService';
 import { GUN_NAMESPACE } from '../services/gunService';
 import type { Vote, Receipt } from '../types/chain';
 import ReceiptViewer from '../components/ReceiptViewer.vue';
+import PollDiscussion from '../components/PollDiscussion.vue';
 import { celebrateVote } from '../composables/useDelight';
 import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';

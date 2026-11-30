@@ -32,6 +32,10 @@ describe('runtime-selected copy has Ukrainian translations', () => {
     expectTranslated(['API key cannot be empty', 'API key authenticated successfully', 'Invalid API key',
       'Moderation API not found at this URL', 'Server error: {p0}']);
   });
+  it('comment vote toasts and download prompt buttons', () => {
+    expectTranslated(['Comment upvoted', 'Upvote removed', 'Comment downvoted', 'Downvote removed',
+      'Download APK', 'Download for Windows', 'Download for macOS', 'Download for Linux', 'Download for iPhone']);
+  });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));
   });

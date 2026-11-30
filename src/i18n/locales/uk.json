@@ -1828,5 +1828,17 @@
   "API key authenticated successfully": "API-ключ успішно перевірено",
   "Invalid API key": "Недійсний API-ключ",
   "Moderation API not found at this URL": "За цією адресою не знайдено API модерації",
-  "Server error: {p0}": "Помилка сервера: {p0}"
+  "Server error: {p0}": "Помилка сервера: {p0}",
+  "Why did you vote that way?": "Чому саме такий вибір?",
+  "Post comment": "Опублікувати коментар",
+  "No comments yet. Start the conversation!": "Коментарів ще немає. Почни розмову!",
+  "Failed to post comment": "Не вдалося опублікувати коментар",
+  "Download for Windows": "Завантажити для Windows",
+  "Download for macOS": "Завантажити для macOS",
+  "Download for Linux": "Завантажити для Linux",
+  "Download for iPhone": "Завантажити для iPhone",
+  "Comment upvoted": "Коментар підтримано",
+  "Upvote removed": "Голос «за» скасовано",
+  "Comment downvoted": "Коментар не підтримано",
+  "Downvote removed": "Голос «проти» скасовано"
 }

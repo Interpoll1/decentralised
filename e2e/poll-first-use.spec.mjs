@@ -307,3 +307,20 @@ test('post content from the network renders as text, never as HTML', async ({ co
   await expect(body.locator('img')).toHaveCount(0);
   expect(await page.evaluate(() => !!window.__xssFired)).toBe(false);
 });
+
+test('public polls have a discussion thread people can post in', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath);
+  const thread = page.locator('.poll-discussion');
+  await expect(thread).toBeVisible();
+  await expect(thread.getByText('No comments yet. Start the conversation!')).toBeVisible();
+  await page.waitForTimeout(4000); // the human gate rejects instant submissions
+  await thread.locator('.pd-input').fill('Friday works for me.');
+  await page.waitForTimeout(1200);
+  await thread.getByRole('button', { name: 'Post comment' }).click();
+  await expect(thread.locator('.pd-list')).toContainText('Friday works for me.', { timeout: 15000 });
+  expect(await page.evaluate(async () => {
+    const { StorageService } = await import('/src/services/storageService.ts');
+    return (await StorageService.getCommentsByPost('poll-first-use-local')).length;
+  })).toBe(1);
+});

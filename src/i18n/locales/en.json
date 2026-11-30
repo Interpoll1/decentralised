@@ -1828,5 +1828,17 @@
   "API key authenticated successfully": "API key authenticated successfully",
   "Invalid API key": "Invalid API key",
   "Moderation API not found at this URL": "Moderation API not found at this URL",
-  "Server error: {p0}": "Server error: {p0}"
+  "Server error: {p0}": "Server error: {p0}",
+  "Why did you vote that way?": "Why did you vote that way?",
+  "Post comment": "Post comment",
+  "No comments yet. Start the conversation!": "No comments yet. Start the conversation!",
+  "Failed to post comment": "Failed to post comment",
+  "Download for Windows": "Download for Windows",
+  "Download for macOS": "Download for macOS",
+  "Download for Linux": "Download for Linux",
+  "Download for iPhone": "Download for iPhone",
+  "Comment upvoted": "Comment upvoted",
+  "Upvote removed": "Upvote removed",
+  "Comment downvoted": "Comment downvoted",
+  "Downvote removed": "Downvote removed"
 }

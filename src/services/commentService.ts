@@ -91,7 +91,15 @@ function commentNode(commentId: string) {
  * at the same comment; reads still normalize those legacy rows.
  */
 function commentIndexNode(postId: string) {
+  // Polls have discussions too. Their threads are indexed under the poll's own
+  // node so a poll id never mints a ghost `posts/<id>` entry in the feed.
+  if (isPollTarget(postId)) return gun().get('polls').get(postId).get('comments');
   return gun().get('posts').get(postId).get('comments');
+}
+
+/** Comment threads attach to posts (`post-…`) and polls (`poll-…`). */
+export function isPollTarget(targetId: string): boolean {
+  return typeof targetId === 'string' && targetId.startsWith('poll-');
 }
 
 function commentVotesNode(commentId: string) {
@@ -531,7 +539,9 @@ export async function createComment(data: CreateCommentData): Promise<Comment> {
     } catch { /* audit is advisory */ }
   })();
 
-  void PostService.incrementCommentCount(data.postId, data.communityId).catch(() => { /* counter is a hint */ });
+  if (!isPollTarget(data.postId)) {
+    void PostService.incrementCommentCount(data.postId, data.communityId).catch(() => { /* counter is a hint */ });
+  }
 
   return comment;
 }
