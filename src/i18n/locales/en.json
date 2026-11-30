@@ -1929,5 +1929,6 @@
   "You'll stop seeing its posts in Mine. You can join again any time.": "You'll stop seeing its posts in Mine. You can join again any time.",
   "Leave": "Leave",
   "Leaving a private space isn't supported yet: your access is the key on this device.": "Leaving a private space isn't supported yet: your access is the key on this device.",
-  "You left {p0}.": "You left {p0}."
+  "You left {p0}.": "You left {p0}.",
+  "Couldn't find this profile. It may not have reached your device yet.": "Couldn't find this profile. It may not have reached your device yet."
 }

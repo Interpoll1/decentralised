@@ -17,7 +17,7 @@
 
       <!-- Unknown user: report it here instead of bouncing to the feed -->
       <div v-else-if="notFound" class="empty-state">
-        <p>{{ $ui("User not found.") }}</p>
+        <p>{{ $ui("Couldn't find this profile. It may not have reached your device yet.") }}</p>
       </div>
 
       <template v-else>
@@ -43,14 +43,6 @@
             <strong>{{ userProfile?.karma || 0 }}</strong>
             <span>{{ $ui("Karma") }}</span>
           </div>
-          <div class="stat">
-            <strong>{{ userProfile?.postCount || 0 }}</strong>
-            <span>{{ $ui("Posts") }}</span>
-          </div>
-          <div class="stat">
-            <strong>{{ userProfile?.commentCount || 0 }}</strong>
-            <span>{{ $ui("Comments") }}</span>
-          </div>
         </div>
 
         <div v-if="userProfile?.bio" class="bio">
@@ -58,51 +50,8 @@
         </div>
       </div>
 
-      <div class="divider"></div>
-
-      <!-- User's Posts -->
-      <div class="section">
-        <p class="section-title">{{ $ui("Recent Posts") }}</p>
-        <div v-if="loadingPosts" class="loading">
-          <ion-spinner></ion-spinner>
-        </div>
-        <div v-else-if="userPosts.length === 0" class="empty-state">
-          <p>{{ $ui("No posts yet") }}</p>
-        </div>
-        <div v-else class="posts-list">
-          <PostCard
-            v-for="post in userPosts"
-            :key="post.id"
-            :post="post"
-            @click="$router.push(`/post/${post.id}`)"
-          />
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <!-- User's Comments -->
-      <div class="section">
-        <p class="section-title">{{ $ui("Recent Comments") }}</p>
-        <div v-if="loadingComments" class="loading">
-          <ion-spinner></ion-spinner>
-        </div>
-        <div v-else-if="userComments.length === 0" class="empty-state">
-          <p>{{ $ui("No comments yet") }}</p>
-        </div>
-        <div v-else class="comments-list">
-          <!-- postId/communityId are required: CommentCard derives the author's
-               per-post pseudonym from postId, so omitting it rendered every
-               comment under the wrong pseudonym on this page. -->
-          <CommentCard
-            v-for="comment in userComments"
-            :key="comment.id"
-            :comment="comment"
-            :post-id="comment.postId"
-            :community-id="comment.communityId"
-          />
-        </div>
-      </div>
+      <!-- Profiles list no posts or comments: nothing indexes them by author,
+           and the old sections always read "No posts yet", even for prolific people. -->
       </template>
       </DesktopPageShell>
     </ion-content>
@@ -120,8 +69,6 @@ import {
   toastController
 } from '@ionic/vue';
 import { personCircleOutline, chatbubbleOutline } from 'ionicons/icons';
-import PostCard from '../components/PostCard.vue';
-import CommentCard from '../components/CommentCard.vue';
 import '../composables/useChat';
 import { UserService } from '../services/userService';
 import { TrustService } from '../services/trustService';
@@ -147,10 +94,6 @@ const ownUserId = ref('');
 
 // User profile data
 const userProfile = ref<any>(null);
-const userPosts = ref<any[]>([]);
-const userComments = ref<any[]>([]);
-const loadingPosts = ref(false);
-const loadingComments = ref(false);
 
 const isOwnProfile = computed(() => !!ownUserId.value && userId.value === ownUserId.value);
 const loadingProfile = ref(true);
@@ -161,8 +104,6 @@ onMounted(async () => {
     ownUserId.value = (await UserService.getCurrentUser()).id;
   } catch { /* anonymous visitor — public profiles are still viewable */ }
   await loadUserProfile();
-  await loadUserPosts();
-  await loadUserComments();
 });
 
 const loadUserProfile = async () => {
@@ -175,7 +116,10 @@ const loadUserProfile = async () => {
       if (owner) userId.value = owner;
     }
 
-    const profile = userId.value ? await UserService.getUserByPubkey(userId.value) : null;
+    // Your own profile is on this device; don't make it wait on (or fail with) the relay.
+    const profile = !userId.value ? null
+      : userId.value === ownUserId.value ? await UserService.getCurrentUser()
+      : await UserService.getUserByPubkey(userId.value);
     if (profile) {
       userProfile.value = profile;
     } else if (routeUsername) {
@@ -191,20 +135,6 @@ const loadUserProfile = async () => {
   } finally {
     loadingProfile.value = false;
   }
-};
-
-const loadUserPosts = async () => {
-  loadingPosts.value = true;
-  // TODO: Fetch user's posts
-  userPosts.value = [];
-  loadingPosts.value = false;
-};
-
-const loadUserComments = async () => {
-  loadingComments.value = true;
-  // TODO: Fetch user's comments
-  userComments.value = [];
-  loadingComments.value = false;
 };
 
 const startChat = async () => {

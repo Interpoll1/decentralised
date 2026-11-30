@@ -521,6 +521,23 @@ test('claiming a username shows progress, even when the relay never answers', as
   await expect(page.getByText('Username claimed')).toBeVisible({ timeout: 15000 });
 });
 
+test('your own public profile opens from this device without waiting on the relay', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  const id = await page.evaluate(async () => (await (await import('/src/services/userService.ts')).UserService.getCurrentUser()).id);
+  await navigate(page, `/user/${id}`);
+  const header = page.locator('.profile-header');
+  await expect(header).toContainText('Karma', { timeout: 3000 });
+  await expect(page.getByText('No posts yet')).toHaveCount(0);
+  await expect(page.getByText("Couldn't find this profile")).toHaveCount(0);
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

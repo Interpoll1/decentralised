@@ -1929,5 +1929,6 @@
   "You'll stop seeing its posts in Mine. You can join again any time.": "Ви більше не бачитимете її дописів у розділі «Мої». Приєднатися знову можна будь-коли.",
   "Leave": "Вийти",
   "Leaving a private space isn't supported yet: your access is the key on this device.": "Вийти з приватної спільноти поки не можна: доступ до неї — це ключ на цьому пристрої.",
-  "You left {p0}.": "Ви вийшли зі спільноти «{p0}»."
+  "You left {p0}.": "Ви вийшли зі спільноти «{p0}».",
+  "Couldn't find this profile. It may not have reached your device yet.": "Не вдалося знайти цей профіль. Можливо, він ще не синхронізувався з вашим пристроєм."
 }
