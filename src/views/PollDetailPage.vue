@@ -334,6 +334,7 @@
   </ion-page>
 </template>
 <script setup lang="ts">
+import { resultsVisible } from '../utils/resultsVisibility';
 import { relativeTime, ui, formatUi, remainingTime, countUi } from "../i18n";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -535,7 +536,8 @@ async function sharePollImage() {
     const rawOn = getComputedStyle(document.documentElement).getPropertyValue('--app-on-accent').trim();
     const onAccent = rawOn || (appTheme.value === 'dark' ? '#000000' : '#ffffff');
     const url = `${shareOrigin()}${pollSharePath(poll.value)}`;
-    const showResults = hasVoted.value || !!poll.value.showResultsBeforeVoting || pollEnded.value;
+    // The image is for people who haven't voted yet, so a blind poll stays blind on it.
+    const showResults = resultsVisible(poll.value, false);
     const blob = await renderPollCard(poll.value, {
       showResults, accent, onAccent, dark: appTheme.value === 'dark', url,
       labels: { votes: n => countUi(n, 'vote'), cta: ui("What would you pick?"), tagline: ui("verifiable polls") },
