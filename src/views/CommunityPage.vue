@@ -27,17 +27,31 @@
             </h1>
             <p class="community-id">{{ community.id }}</p>
           </div>
-          <ion-button
-            :color="isJoined ? 'medium' : 'primary'"
-            shape="round"
-            size="small"
-            :disabled="isJoining"
-            @click="toggleJoin"
-          >
-            <ion-spinner v-if="isJoining" slot="start" name="crescent"></ion-spinner>
-            <ion-icon v-else slot="start" :icon="isJoined ? checkmarkCircleOutline : addCircleOutline"></ion-icon>
-            {{ isJoining ? $ui("Joining...") : isJoined ? $ui("Joined") : $ui("Join") }}
-          </ion-button>
+          <div class="community-top-actions">
+            <!-- Anyone can pass a public space on, member or not. -->
+            <ion-button
+              v-if="!community?.isEncrypted"
+              shape="round"
+              size="small"
+              fill="outline"
+              class="community-share-btn"
+              :aria-label="$ui('Share')"
+              @click="shareCommunity"
+            >
+              <ion-icon slot="icon-only" :icon="shareSocialOutline"></ion-icon>
+            </ion-button>
+            <ion-button
+              :color="isJoined ? 'medium' : 'primary'"
+              shape="round"
+              size="small"
+              :disabled="isJoining"
+              @click="toggleJoin"
+            >
+              <ion-spinner v-if="isJoining" slot="start" name="crescent"></ion-spinner>
+              <ion-icon v-else slot="start" :icon="isJoined ? checkmarkCircleOutline : addCircleOutline"></ion-icon>
+              {{ isJoining ? $ui("Joining...") : isJoined ? $ui("Joined") : $ui("Join") }}
+            </ion-button>
+          </div>
         </div>
 
         <p class="description" :class="{ expanded: descriptionExpanded }">{{ displayCommunity?.description }}</p>
@@ -426,10 +440,11 @@ ion-content {
     radial-gradient(ellipse at 50%% 100%%, rgba(230, 230, 230, 0.20) 0%%, transparent 55%%),
     #141414;
 }
+.community-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 </style>
 
 <script setup lang="ts">
-import { ui } from "../i18n";
+import { ui, formatUi } from "../i18n";
 import { ref, computed, watchEffect, watch, onUnmounted, defineAsyncComponent } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -461,6 +476,7 @@ import { CommunityService, type Community } from '../services/communityService';
 import { KeyVaultService } from '../services/keyVaultService';
 import { EncryptionService } from '../services/encryptionService';
 import { InviteLinkService } from '../services/inviteLinkService';
+import { shareLink } from '../composables/useShare';
 import { ModerationService, moderationVersion } from '../services/moderationService';
 import { useFeedPreferences } from '../composables/useFeedPreferences';
 import { rankFeedItems } from '../utils/feedRanking';
@@ -892,6 +908,13 @@ async function toggleJoin() {
       isJoining.value = false;
     }
   }
+}
+
+// Public spaces: the server-rendered /community/:id page carries a link preview.
+async function shareCommunity() {
+  if (!community.value) return;
+  const name = community.value.displayName || community.value.name;
+  await shareLink(`/community/${encodeURIComponent(communityId.value)}`, name, formatUi('Join {p0} on Echo', { p0: name }));
 }
 
 async function shareInviteLink() {

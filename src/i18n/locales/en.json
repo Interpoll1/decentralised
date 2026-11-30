@@ -1899,5 +1899,6 @@
   "Run <code>node peer.js</code> from the project root to start a headless sync peer.": "Run <code>node peer.js</code> from the project root to start a headless sync peer.",
   "The peer keeps data available for new clients even when no browsers are open.": "The peer keeps data available for new clients even when no browsers are open.",
   "For Tor routing: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>": "For Tor routing: <code>node peer.js --proxy socks5h://127.0.0.1:9050</code>",
-  "Run as a systemd service for 24/7 uptime.": "Run as a systemd service for 24/7 uptime."
+  "Run as a systemd service for 24/7 uptime.": "Run as a systemd service for 24/7 uptime.",
+  "Join {p0} on Echo": "Join {p0} on Echo"
 }

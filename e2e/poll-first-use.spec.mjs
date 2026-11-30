@@ -415,3 +415,24 @@ test('sharing a link into Echo starts a poll from it', async ({ context, page })
   await expect(page.getByPlaceholder('What would you like to ask?')).toHaveValue('Council votes on bike lanes');
   await expect(page.getByPlaceholder('Add more context to your poll…')).toHaveValue('Coverage\n\nhttps://news.example/lanes');
 });
+
+test('a public community can be shared', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/home');
+  await expect(page.locator('.hp-root')).toBeVisible();
+  await page.evaluate(() => {
+    const communities = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('community');
+    communities.communities = [{ id: 'c-share-qa', name: 'shareqa', displayName: 'Share QA', description: 'x', creatorId: 'qa',
+      createdAt: Date.now(), memberCount: 2, rules: [], dataVersion: 'v5' }];
+  });
+  await navigate(page, '/community/c-share-qa');
+  await page.evaluate(() => { delete navigator.share; });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('.community-share-btn').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/community\/c-share-qa$/);
+});
