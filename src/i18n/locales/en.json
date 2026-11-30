@@ -1930,5 +1930,6 @@
   "Leaving a private space isn't supported yet: your access is the key on this device.": "Leaving a private space isn't supported yet: your access is the key on this device.",
   "You left {p0}.": "You left {p0}.",
   "Couldn't find this profile. It may not have reached your device yet.": "Couldn't find this profile. It may not have reached your device yet.",
-  "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.": "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person."
+  "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.": "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.",
+  "Codes keep casual visitors out, but they're stored on the network where a technical person could find them, so don't rely on them for high-stakes votes.": "Codes keep casual visitors out, but they're stored on the network where a technical person could find them, so don't rely on them for high-stakes votes."
 }

@@ -165,7 +165,8 @@
 
           <div v-if="isPrivate" class="info-box">
             <ion-icon :icon="lockClosedOutline"></ion-icon>
-            <p>{{ $ui("Each invite code can be used once. You will receive the codes after creating the poll.") }}</p>
+            <p>{{ $ui("Each invite code can be used once. You will receive the codes after creating the poll.") }}
+              {{ $ui("Codes keep casual visitors out, but they're stored on the network where a technical person could find them, so don't rely on them for high-stakes votes.") }}</p>
           </div>
 
           <div v-if="isPrivate" class="field-group">
