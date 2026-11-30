@@ -1,6 +1,5 @@
 import { computed, ref, watch, type App } from 'vue';
 import { createI18n } from 'vue-i18n';
-import en from './locales/en.json';
 import uk from './locales/uk.json';
 
 export const LANGUAGE_KEY = 'interpoll_language_v1';
@@ -26,7 +25,9 @@ export const i18n = createI18n({
   fallbackWarn: false,
   messageResolver: (messages, key) => Object.prototype.hasOwnProperty.call(messages, key)
     ? (messages as Record<string, string>)[key] : null,
-  messages: { en: literalMessages(en), uk: literalMessages(uk) },
+  // English needs no catalog: its interface copy IS the source text (en.json is an
+  // identity map kept for tooling), so shipping it only cost every visitor ~125 KB.
+  messages: { en: {}, uk: literalMessages(uk) },
 });
 export const currentLanguage = computed(() => i18n.global.locale.value as AppLanguage);
 
@@ -77,8 +78,9 @@ export function initializeLanguage(): () => void {
 }
 export function ui(source: string): string {
   // Unknown copy falls back to its source rather than exposing a translation key.
-  void i18n.global.locale.value;
-  return Object.prototype.hasOwnProperty.call(en, source) ? i18n.global.t(source) : source;
+  const locale = i18n.global.locale.value;
+  if (locale === 'en') return source;
+  return Object.prototype.hasOwnProperty.call(uk, source) ? i18n.global.t(source) : source;
 }
 export function formatUi(source: string, values: Record<string, unknown>): string {
   return ui(source).replace(/\{(\w+)\}/g, (token, name: string) =>
