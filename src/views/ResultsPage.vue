@@ -48,7 +48,15 @@
             </div>
           </div>
 
+          <!-- After voting, the next step is talking about it, not voting again. -->
           <ion-button
+            v-if="hasVoted"
+            expand="block"
+            class="mt-3"
+            @click="router.push(pollPagePath)"
+          > {{ $ui("Discuss and share") }} </ion-button>
+          <ion-button
+            v-else
             expand="block"
             class="mt-3"
             @click="router.push({ path: `/vote/${route.params.pollId}`, query: poll?.communityId ? { communityId: poll.communityId } : undefined })"
@@ -96,12 +104,27 @@ import {
 import { usePollStore } from '../stores/pollStore';
 import type { PollOption } from '../types/poll';
 import { useVerifiedPollResults } from '../composables/useVerifiedPollResults';
+import { StorageService } from '../services/storageService';
+import { floorMyVote } from '../utils/myVoteFloor';
+import { VoteTrackerService } from '../services/voteTrackerService';
 const route = useRoute();
 const router = useRouter();
 const pollStore = usePollStore();
 
 const isLoading = ref(true);
-const poll = computed(() => pollStore.currentPoll);
+// Options this device just voted for (only after arriving from a vote).
+const myChoices = ref<string[]>([]);
+const hasVoted = ref(!!justVotedReceipt);
+// The in-app poll page (comments, sharing); /poll/:id resolves when there's no community.
+const pollPagePath = computed(() => {
+  const id = encodeURIComponent(route.params.pollId as string);
+  const c = poll.value?.communityId;
+  return c ? `/community/${encodeURIComponent(c)}/poll/${id}` : `/poll/${id}`;
+});
+const poll = computed(() => {
+  const p = pollStore.currentPoll;
+  return p && myChoices.value.length ? floorMyVote(p, myChoices.value) : p;
+});
 
 // Verified results (CRITICAL-2): total and bars come from the signed-event tally,
 // collapsing to the verified floor if the Gun total reads as inflated.
@@ -122,6 +145,13 @@ onMounted(async () => {
   const pollId = route.params.pollId as string;
   const communityId = typeof route.query.communityId === 'string' ? route.query.communityId : undefined;
   await pollStore.selectPoll(pollId, communityId);
+  if (!hasVoted.value) hasVoted.value = await VoteTrackerService.hasVoted(pollId).catch(() => false);
+  if (justVotedReceipt) {
+    try {
+      const last = (await StorageService.getVotesByPoll(pollId)).at(-1) as { optionIds?: string[] } | undefined;
+      if (Array.isArray(last?.optionIds)) myChoices.value = last!.optionIds;
+    } catch { /* the network tally still shows the vote once it lands */ }
+  }
   isLoading.value = false;
 });
 </script>

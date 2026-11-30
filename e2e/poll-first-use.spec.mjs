@@ -333,7 +333,8 @@ test('an embedded poll votes in place, without app chrome, and counts the vote o
   await mockRelay(context);
   await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1&theme=light`);
   const embed = page.locator('.embed-poll');
-  await expect(embed.getByRole('heading', { name: 'Which day should we meet?' })).toBeVisible();
+  // First visit to /vote can wait on the dev server compiling the route.
+  await expect(embed.getByRole('heading', { name: 'Which day should we meet?' })).toBeVisible({ timeout: 15000 });
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
   expect(await page.evaluate(() => localStorage.getItem('interpoll_theme_preference_v2'))).toBeNull();
   await embed.getByText('Friday evening', { exact: true }).click();
@@ -356,6 +357,21 @@ test('an embedded poll that shows results early still lets you vote', async ({ c
   await expect(embed.locator('.ep-row.mine')).toContainText('Saturday morning', { timeout: 20000 });
   await expect(embed.locator('.ep-total')).toHaveText('1 vote');
   await expect(embed.getByRole('button', { name: 'Cast Vote' })).toHaveCount(0);
+});
+
+test('the results page counts your vote from its first paint and points you to the discussion', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath.replace('/poll/', '/vote/'));
+  await page.getByRole('radio', { name: 'Friday evening' }).click();
+  await page.getByRole('button', { name: 'Cast Vote' }).click();
+  await page.waitForURL(/\/results\//, { timeout: 20000 });
+  const card = page.locator('ion-card').filter({ hasText: 'Your vote was recorded.' });
+  await expect(card).toBeVisible();
+  // Read once, without retrying: "recorded" must never sit beside "0 votes".
+  expect(await card.locator('ion-card-subtitle').innerText()).toContain('Total Votes: 1');
+  await expect(card.getByRole('button', { name: 'Vote in This Poll' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Discuss and share' }).click();
+  await expect(page).toHaveURL(/\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
 });
 
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
