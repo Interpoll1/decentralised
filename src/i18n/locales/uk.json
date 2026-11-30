@@ -1861,5 +1861,7 @@
   "Not checkable here": "Тут не перевірити",
   "Receipt verified — block #{p0} · Schnorr signature valid": "Квитанцію перевірено — блок №{p0} · підпис Schnorr дійсний",
   "This block predates signatures, so there is no signature to check.": "Цей блок старший за підписи, тож підпису для перевірки немає.",
-  "This device's chain doesn't hold that block. Check it on the device that voted.": "У ланцюжку цього пристрою немає такого блоку. Перевір на пристрої, з якого голосували."
+  "This device's chain doesn't hold that block. Check it on the device that voted.": "У ланцюжку цього пристрою немає такого блоку. Перевір на пристрої, з якого голосували.",
+  "Contents altered": "Вміст змінено",
+  "Chain link broken": "Ланку ланцюжка розірвано"
 }

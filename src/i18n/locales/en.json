@@ -1861,5 +1861,7 @@
   "Not checkable here": "Not checkable here",
   "Receipt verified — block #{p0} · Schnorr signature valid": "Receipt verified — block #{p0} · Schnorr signature valid",
   "This block predates signatures, so there is no signature to check.": "This block predates signatures, so there is no signature to check.",
-  "This device's chain doesn't hold that block. Check it on the device that voted.": "This device's chain doesn't hold that block. Check it on the device that voted."
+  "This device's chain doesn't hold that block. Check it on the device that voted.": "This device's chain doesn't hold that block. Check it on the device that voted.",
+  "Contents altered": "Contents altered",
+  "Chain link broken": "Chain link broken"
 }

@@ -388,3 +388,23 @@ test('a vote receipt verifies itself against the local chain, without a button p
   await expect(receipt.locator('.rv-status-indicator')).toHaveText('CHAIN VERIFIED', { timeout: 10000 });
   await expect(receipt.locator('.rv-sig-badge')).toContainText('Schnorr ✓');
 });
+
+test('the chain explorer makes rewritten history visible', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto(pollPath);
+  await page.getByText('Friday evening', { exact: true }).click();
+  await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
+  await expect(page.locator('.vote-receipt-details')).toBeVisible({ timeout: 20000 });
+  await navigate(page, '/chain-explorer');
+  await expect(page.getByText('Schnorr Verified').first()).toBeVisible();
+  await expect(page.locator('.chain-break')).toHaveCount(0);
+  // Tamper with the vote block's contents after it was hashed and signed.
+  await page.evaluate(async () => {
+    const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia;
+    const { useChainStore } = await import('/src/stores/chainStore.ts');
+    const store = useChainStore(pinia);
+    const last = store.blocks[store.blocks.length - 1];
+    store.blocks.splice(store.blocks.length - 1, 1, { ...last, timestamp: last.timestamp + 1 });
+  });
+  await expect(page.locator('.chain-break')).toHaveText('Contents altered');
+});

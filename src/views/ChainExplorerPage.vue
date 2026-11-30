@@ -99,6 +99,10 @@
                   <ion-icon :icon="informationCircleOutline" color="medium"></ion-icon>
                   <span class="validity-label">{{ $ui("Legacy (no signature)") }}</span>
                 </template>
+                <!-- Rewriting history must be visible: a block whose contents no longer hash
+                     to its recorded hash, or that doesn't point at the block before it. -->
+                <span v-if="linkStatus[block.index] === 'broken-hash'" class="validity-label sig-invalid chain-break">{{ $ui("Contents altered") }}</span>
+                <span v-else-if="linkStatus[block.index] === 'broken-link'" class="validity-label sig-invalid chain-break">{{ $ui("Chain link broken") }}</span>
               </div>
             </div>
           </div>
@@ -188,6 +192,19 @@ watch(
   },
   { immediate: true },
 );
+
+// Per-block chain integrity, independent of signatures: the block must hash to its
+// recorded hash and point at the previous block's hash.
+const linkStatus = computed<Record<number, 'ok' | 'broken-hash' | 'broken-link'>>(() => {
+  const byIndex = new Map(chainStore.blocks.map(b => [b.index, b]));
+  const out: Record<number, 'ok' | 'broken-hash' | 'broken-link'> = {};
+  for (const block of visibleBlocks.value) {
+    if (CryptoService.hashBlock(block) !== block.currentHash) { out[block.index] = 'broken-hash'; continue; }
+    const previous = byIndex.get(block.index - 1);
+    out[block.index] = block.index > 0 && previous && block.previousHash !== previous.currentHash ? 'broken-link' : 'ok';
+  }
+  return out;
+});
 
 const fullHash = (hash: string) => {
   return hash || '';
@@ -320,6 +337,7 @@ const actionLabel = (actionType: string) => {
   font-weight: 600;
 }
 
+.chain-break { margin-left: 8px; font-weight: 700; }
 .sig-invalid {
   color: var(--ion-color-danger);
   font-weight: 600;
