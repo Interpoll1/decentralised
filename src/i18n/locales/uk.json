@@ -1817,5 +1817,16 @@
   "Cheat code": "Чит-код",
   "Up, up, down, down…": "Вгору, вгору, вниз, вниз…",
   "Echo chamber": "Ехокамера",
-  "Make the name echo.": "Змусь назву відлунювати."
+  "Make the name echo.": "Змусь назву відлунювати.",
+  "Chain reset locally": "Ланцюжок скинуто локально",
+  "Feed preferences reset": "Налаштування стрічки скинуто",
+  "Cleaned up {p0} items": "Прибрано елементів: {p0}",
+  "All data cleared": "Усі дані видалено",
+  "Max {p0} images — extra ones skipped": "Максимум {p0} зображень — зайві пропущено",
+  "{p0}: too large (max 10 MB)": "{p0}: завеликий (максимум 10 МБ)",
+  "API key cannot be empty": "API-ключ не може бути порожнім",
+  "API key authenticated successfully": "API-ключ успішно перевірено",
+  "Invalid API key": "Недійсний API-ключ",
+  "Moderation API not found at this URL": "За цією адресою не знайдено API модерації",
+  "Server error: {p0}": "Помилка сервера: {p0}"
 }

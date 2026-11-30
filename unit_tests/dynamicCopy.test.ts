@@ -28,6 +28,10 @@ describe('runtime-selected copy has Ukrainian translations', () => {
   it('stickers', () => {
     expectTranslated([...STICKERS.flatMap(st => [st.name, st.hint]), 'New sticker: {p0}']);
   });
+  it('moderation API key results (translated where SettingsPage shows them)', () => {
+    expectTranslated(['API key cannot be empty', 'API key authenticated successfully', 'Invalid API key',
+      'Moderation API not found at this URL', 'Server error: {p0}']);
+  });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));
   });

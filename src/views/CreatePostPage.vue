@@ -398,12 +398,12 @@ const handleImageSelect = async (event: Event) => {
   if (!picked.length) return;
 
   const room = MAX_IMAGES - images.value.length;
-  if (picked.length > room) await toastWarn(`Max ${MAX_IMAGES} images — extra ones skipped`);
+  if (picked.length > room) await toastWarn(formatUi('Max {p0} images — extra ones skipped', { p0: MAX_IMAGES }));
 
   for (const file of picked.slice(0, Math.max(room, 0))) {
     // Images are stored uncompressed, so cap the raw file
     if (file.size > 10 * 1024 * 1024) {
-      await toastWarn(`${file.name}: too large (max 10 MB)`);
+      await toastWarn(formatUi('{p0}: too large (max 10 MB)', { p0: file.name }));
       continue;
     }
     const preview = await new Promise<string>((resolve) => {

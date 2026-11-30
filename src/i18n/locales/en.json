@@ -1817,5 +1817,16 @@
   "Cheat code": "Cheat code",
   "Up, up, down, down…": "Up, up, down, down…",
   "Echo chamber": "Echo chamber",
-  "Make the name echo.": "Make the name echo."
+  "Make the name echo.": "Make the name echo.",
+  "Chain reset locally": "Chain reset locally",
+  "Feed preferences reset": "Feed preferences reset",
+  "Cleaned up {p0} items": "Cleaned up {p0} items",
+  "All data cleared": "All data cleared",
+  "Max {p0} images — extra ones skipped": "Max {p0} images — extra ones skipped",
+  "{p0}: too large (max 10 MB)": "{p0}: too large (max 10 MB)",
+  "API key cannot be empty": "API key cannot be empty",
+  "API key authenticated successfully": "API key authenticated successfully",
+  "Invalid API key": "Invalid API key",
+  "Moderation API not found at this URL": "Moderation API not found at this URL",
+  "Server error: {p0}": "Server error: {p0}"
 }

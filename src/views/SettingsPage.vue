@@ -1962,7 +1962,7 @@ async function resetFeedPreferencesToDefaults() {
         handler: async () => {
           resetFeedPreferences();
           const toast = await toastController.create({
-            message: 'Feed preferences reset',
+            message: ui('Feed preferences reset'),
             duration: 1500,
             color: 'success',
           });
@@ -2036,13 +2036,16 @@ async function resetModerationDefaults() {
 
 async function authenticateModerationApi() {
   const result = await ModerationService.authenticateModerationApiKey(moderationApiKeyInput.value);
-  moderationAuthMessage.value = result.message;
+  // The service returns source-English copy; translate it here, where it is shown.
+  const serverError = /^Server error: (.+)$/.exec(result.message);
+  const shown = serverError ? formatUi('Server error: {p0}', { p0: serverError[1] }) : ui(result.message);
+  moderationAuthMessage.value = shown;
   if (result.ok) {
     modSettings.value = ModerationService.getSettings();
     moderationApiKeyInput.value = '';
   }
   const toast = await toastController.create({
-    message: result.message,
+    message: shown,
     duration: 2000,
     color: result.ok ? 'success' : 'warning',
   });
@@ -2851,7 +2854,7 @@ const pruneOldContent = async () => {
           const result = await StorageManager.pruneOldData();
 
           const toast = await toastController.create({
-            message: `Cleaned up ${result.pollsDeleted} items`,
+            message: formatUi('Cleaned up {p0} items', { p0: result.pollsDeleted }),
             duration: 2000,
             color: 'success'
           });
@@ -2879,7 +2882,7 @@ const confirmClearAll = async () => {
           await StorageManager.clearAll();
 
           const toast = await toastController.create({
-            message: 'All data cleared',
+            message: ui('All data cleared'),
             duration: 2000,
             color: 'success'
           });
