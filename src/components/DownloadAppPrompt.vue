@@ -244,7 +244,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 14px;
   padding: 13px 48px 13px 14px;
-  border: 1px solid rgba(61, 255, 122, 0.42);
+  border: 1px solid rgba(var(--app-accent-rgb), 0.42);
   border-radius: 14px;
   background: rgba(5, 8, 6, 0.97);
   color: #f5fff8;

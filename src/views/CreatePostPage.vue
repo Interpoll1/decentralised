@@ -158,10 +158,13 @@ ion-content { --background: transparent; }
   padding: 7px 18px; border-radius: 999px; border: none;
   background: var(--app-accent) !important; color: var(--app-on-accent) !important;
   font-size: 13.5px; font-weight: 700; cursor: pointer;
-  box-shadow: 0 0 14px rgba(61, 255, 122, .3);
+  box-shadow: 0 0 14px rgba(var(--app-accent-rgb), .3);
   transition: opacity 160ms, transform 160ms; margin-right: 8px;
 }
 .submit-btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+/* Primary action: keep the compact look but give it a ~44px tap area. */
+.submit-btn { position: relative; }
+.submit-btn::after { content: ''; position: absolute; inset: -8px -4px; }
 .submit-btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .btn-spinner {
