@@ -25,15 +25,16 @@ import { dueRecaps, markRecapSeen, recapOutcome, type RecapOutcome, type Watched
 import { delightEvent, prefersReducedMotion } from '../composables/useDelight';
 import { formatUi, ui } from '../i18n';
 
-interface Row extends WatchedPoll { outcome: RecapOutcome }
+interface Row extends WatchedPoll { outcome: RecapOutcome | { kind: 'loading' } }
 
 const router = useRouter();
 const pollStore = usePollStore();
 const rows = ref<Row[]>([]);
 let cheered = false;
 
-function lineFor(o: RecapOutcome): string {
+function lineFor(o: Row['outcome']): string {
   switch (o.kind) {
+    case 'loading': return ui('Checking how it turned out…');
     case 'won': return formatUi('Called it. {p0} won with {p1}%.', { p0: o.winner, p1: o.pct });
     case 'lost': return formatUi('{p0} won with {p1}%. You were outvoted, but you showed up.', { p0: o.winner, p1: o.pct });
     case 'tie': return o.youTied
@@ -43,28 +44,28 @@ function lineFor(o: RecapOutcome): string {
   }
 }
 
-async function loadResults(entry: WatchedPoll): Promise<Row> {
+async function loadOutcome(entry: WatchedPoll): Promise<{ question?: string; outcome: RecapOutcome }> {
   const cached = pollStore.pollsMap.get(entry.id);
   const poll = cached ?? await Promise.race([
     PollService.loadPollWithApiFallback(entry.id, entry.communityId).catch(() => null),
     new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
   ]);
-  return {
-    ...entry,
-    question: poll?.question || entry.question,
-    outcome: poll ? recapOutcome(poll.options, entry.picked) : { kind: 'unknown' },
-  };
+  return { question: poll?.question, outcome: poll ? recapOutcome(poll.options, entry.picked) : { kind: 'unknown' } };
 }
 
+// Rows show straight away from the watchlist; each outcome fills in when its poll loads.
 async function refresh() {
   const due = dueRecaps().filter(e => !rows.value.some(r => r.id === e.id));
   if (!due.length) return;
-  const loaded = await Promise.all(due.map(loadResults));
-  rows.value = [...rows.value, ...loaded].slice(0, 3);
-  if (!cheered && rows.value.some(r => r.outcome.kind === 'won') && !prefersReducedMotion()) {
-    cheered = true;
-    delightEvent.value = { kind: 'hop', line: ui('You called it!'), at: Date.now() };
-  }
+  rows.value = [...rows.value, ...due.map(e => ({ ...e, outcome: { kind: 'loading' as const } }))].slice(0, 3);
+  await Promise.all(due.map(async entry => {
+    const { question, outcome } = await loadOutcome(entry);
+    rows.value = rows.value.map(r => (r.id === entry.id ? { ...r, question: question || r.question, outcome } : r));
+    if (outcome.kind === 'won' && !cheered && !prefersReducedMotion()) {
+      cheered = true;
+      delightEvent.value = { kind: 'hop', line: ui('You called it!'), at: Date.now() };
+    }
+  }));
 }
 
 function dismissAll() {
@@ -109,4 +110,5 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 }
 .rr-line { font-size: 13px; line-height: 1.45; color: var(--app-text-muted); }
 .rr-line.won { color: var(--app-accent); font-weight: 600; }
+.rr-line.loading { opacity: 0.7; }
 </style>

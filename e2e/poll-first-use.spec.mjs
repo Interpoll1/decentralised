@@ -443,6 +443,8 @@ test('the results recap can be dismissed and stays dismissed', async ({ context,
   });
   await page.goto('/home');
   const recap = page.getByRole('region', { name: 'Results are in' });
+  // The row shows from the local watchlist at once; the outcome fills in after.
+  await expect(recap).toContainText('Which day should we meet?', { timeout: 3000 });
   // No trusted counts without a relay: it says so instead of guessing.
   await expect(recap).toContainText('It has ended. See how it turned out.', { timeout: 15000 });
   await recap.getByRole('button', { name: 'Dismiss' }).click();
