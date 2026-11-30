@@ -1845,5 +1845,11 @@
   "Embed code copied. Paste it into any web page.": "Embed code copied. Paste it into any web page.",
   "your vote": "your vote",
   "Discuss on Echo": "Discuss on Echo",
-  "Make your own poll": "Make your own poll"
+  "Make your own poll": "Make your own poll",
+  "You're the first to vote. Trendsetter.": "You're the first to vote. Trendsetter.",
+  "Everyone so far agrees with you.": "Everyone so far agrees with you.",
+  "You're with the majority ({p0}%).": "You're with the majority ({p0}%).",
+  "Your pick is in the lead with {p0}%.": "Your pick is in the lead with {p0}%.",
+  "Bold pick: only {p0}% agree with you.": "Bold pick: only {p0}% agree with you.",
+  "{p0}% voted the same way as you.": "{p0}% voted the same way as you."
 }

@@ -19,13 +19,16 @@
       @vote-submitted="onVoted"
     />
 
-    <ol v-else class="ep-results" :aria-label="$ui('Results')">
+    <template v-else>
+    <p v-if="take" class="ep-take">{{ formatUi(take.key, { p0: take.pct }) }}</p>
+    <ol class="ep-results" :aria-label="$ui('Results')">
       <li v-for="row in rows" :key="row.id" class="ep-row" :class="{ lead: row.lead, mine: row.mine }">
         <div class="ep-bar" :style="{ width: row.pct + '%' }" aria-hidden="true"></div>
         <span class="ep-label">{{ row.text }}<span v-if="row.mine" class="ep-you"> · {{ $ui("your vote") }}</span></span>
         <span class="ep-pct">{{ row.pct }}%</span>
       </li>
     </ol>
+    </template>
     <p v-if="showResults || ended" class="ep-total">{{ $count(total, 'vote') }}</p>
 
     <footer class="ep-foot">
@@ -43,6 +46,8 @@ import { StorageService } from '../services/storageService';
 import { isPollExpired } from '../utils/pollExpiry';
 import { pollSharePath } from '../utils/shareUrls';
 import { postEmbedHeight } from '../utils/embed';
+import { voteTake } from '../utils/voteTake';
+import { formatUi } from '../i18n';
 import { shareOrigin } from '../composables/useShare';
 import type { Poll } from '../types/poll';
 
@@ -71,6 +76,13 @@ const rows = computed(() => {
     lead: top > 0 && counts[i] === top,
     mine: myChoices.value.includes(o.id),
   }));
+});
+
+const take = computed(() => {
+  if (!voted.value || !myChoices.value.length) return null;
+  const mine = props.poll.options.filter(o => myChoices.value.includes(o.id)).map(countOf);
+  if (!mine.length) return null;
+  return voteTake(Math.max(...mine), total.value, Math.max(0, ...props.poll.options.map(countOf)));
 });
 
 const origin = shareOrigin();
@@ -127,6 +139,7 @@ onBeforeUnmount(() => observer?.disconnect());
 /* VoteForm brings its own card header with the question; the embed already shows it. */
 .embed-poll :deep(ion-card) { margin: 6px 0 0; box-shadow: none; border: 1px solid var(--app-border); }
 .embed-poll :deep(ion-card-header) { display: none; }
+.ep-take { margin: 6px 0 0; font-size: 14px; font-weight: 800; color: var(--app-accent); }
 .ep-results { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ep-row {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;

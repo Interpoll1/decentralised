@@ -4,6 +4,7 @@ import { POLL_TEMPLATES, SURPRISE_POLLS, weekdayNames, pickSurprise } from '../s
 import { VOTE_QUIPS, greetingFor } from '../src/composables/useDelight';
 import { FLAVORS, SECRET_FLAVORS } from '../src/services/themeService';
 import { STICKERS } from '../src/services/stickerService';
+import { VOTE_TAKE_KEYS } from '../src/utils/voteTake';
 
 // tools/check-locales.mjs only sees string literals passed to ui(); these keys are
 // chosen at runtime, so this test is what keeps them translated.
@@ -35,6 +36,9 @@ describe('runtime-selected copy has Ukrainian translations', () => {
   it('comment vote toasts and download prompt buttons', () => {
     expectTranslated(['Comment upvoted', 'Upvote removed', 'Comment downvoted', 'Downvote removed',
       'Download APK', 'Download for Windows', 'Download for macOS', 'Download for Linux', 'Download for iPhone']);
+  });
+  it('reactions to where a vote landed', () => {
+    expectTranslated(VOTE_TAKE_KEYS);
   });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));

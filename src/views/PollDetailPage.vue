@@ -303,6 +303,7 @@
 
           <!-- The growth loop: right after voting is when people want to ask others. -->
           <div v-if="hasVoted && !poll.isPrivate" class="share-ask">
+            <p v-if="myTake" class="share-ask__take">{{ formatUi(myTake.key, { p0: myTake.pct }) }}</p>
             <p class="share-ask__title">{{ $ui("Curious what your friends think?") }}</p>
             <p class="share-ask__sub">{{ $ui("Send them the poll. Their votes are signed too, so nobody can fake the result.") }}</p>
             <div class="share-ask__actions">
@@ -374,6 +375,7 @@ import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';
 import { pollSharePath } from '../utils/shareUrls';
 import { embedSnippet } from '../utils/embed';
+import { voteTake } from '../utils/voteTake';
 import { awardSticker } from '../services/stickerService';
 import { shareOrigin } from '../composables/useShare';
 import { renderPollCard, shareOrDownloadImage } from '../utils/pollShareCard';
@@ -498,6 +500,26 @@ async function copyEmbedCode() {
     await presentToast(ui("Could not copy link"));
   }
 }
+// Where this viewer's vote landed, for a one-line human reaction after voting.
+const myOptionIds = ref<string[]>([]);
+const myTake = computed(() => {
+  const p = poll.value;
+  if (!p || !hasVoted.value || !myOptionIds.value.length) return null;
+  const mine = p.options.filter(o => myOptionIds.value.includes(o.id) || myOptionIds.value.includes(o.text));
+  if (!mine.length) return null;
+  const total = p.options.reduce((sum, o) => sum + (o.votes || 0), 0);
+  const leader = Math.max(0, ...p.options.map(o => o.votes || 0));
+  return voteTake(Math.max(...mine.map(o => o.votes || 0)), total, leader);
+});
+// Returning visitors: recover what they picked from this device's vote record.
+watch([hasVoted, () => poll.value?.id], async ([voted, id]) => {
+  if (!voted || !id || myOptionIds.value.length) return;
+  try {
+    const { StorageService } = await import('../services/storageService');
+    const last = (await StorageService.getVotesByPoll(id as string)).at(-1) as { optionIds?: string[] } | undefined;
+    if (Array.isArray(last?.optionIds)) myOptionIds.value = last!.optionIds;
+  } catch { /* no local record: no reaction line */ }
+}, { immediate: true });
 const renderingCard = ref(false);
 async function sharePollImage() {
   if (!poll.value || renderingCard.value) return;
@@ -627,6 +649,7 @@ async function submitVote() {
     const receipt = await chainStore.addVote(vote)
 
     hasVoted.value = true
+    myOptionIds.value = [...optionIds]
     lastReceipt.value = receipt
     // Show the tally straight away; network sync below replaces this copy.
     const picked = new Set(optionIds)
@@ -1299,6 +1322,7 @@ ion-content {
 .vote-receipt-details[open] summary { margin-bottom: 10px; }
 .receipt-link { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--ion-color-primary); cursor: pointer; font-size: 13px; }
 .share-ask { margin-top: 18px; padding: 16px; border-radius: 14px; border: 1px solid rgba(var(--app-accent-rgb), 0.35); background: rgba(var(--app-accent-rgb), 0.06); }
+.share-ask__take { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--app-accent); }
 .share-ask__title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--app-text); }
 .share-ask__sub { margin: 0 0 12px; font-size: 13.5px; color: var(--app-text-muted); line-height: 1.4; }
 .share-ask__actions { display: flex; gap: 8px; flex-wrap: wrap; }

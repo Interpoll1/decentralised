@@ -1845,5 +1845,11 @@
   "Embed code copied. Paste it into any web page.": "Код для вбудовування скопійовано. Встав його на будь-яку вебсторінку.",
   "your vote": "твій голос",
   "Discuss on Echo": "Обговорити в Echo",
-  "Make your own poll": "Створи власне опитування"
+  "Make your own poll": "Створи власне опитування",
+  "You're the first to vote. Trendsetter.": "Це перший голос. Задаєш тренд.",
+  "Everyone so far agrees with you.": "Поки що всі з тобою згодні.",
+  "You're with the majority ({p0}%).": "Ти з більшістю ({p0}%).",
+  "Your pick is in the lead with {p0}%.": "Твій вибір лідирує: {p0}%.",
+  "Bold pick: only {p0}% agree with you.": "Сміливий вибір: з тобою згодні лише {p0}%.",
+  "{p0}% voted the same way as you.": "{p0}% проголосували так само, як ти."
 }

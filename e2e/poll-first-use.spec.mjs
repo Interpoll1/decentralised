@@ -343,3 +343,14 @@ test('an embedded poll votes in place, without app chrome, and counts the vote o
   await expect(page.locator('.dap, .bc-card, .dl-hop')).toHaveCount(0);
   await expect(embed.getByRole('link', { name: /Discuss on Echo/ })).toHaveAttribute('href', /\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
 });
+
+test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
+  await mockRelay(context, makePoll({ options: [
+    { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },
+    { id: 'saturday', text: 'Saturday morning', votes: 2, voters: [] },
+  ], totalVotes: 9, showResultsBeforeVoting: true }));
+  await page.goto(pollPath);
+  await page.getByRole('radio', { name: 'Friday evening' }).click();
+  await page.getByRole('button', { name: 'Submit Vote', exact: true }).click();
+  await expect(page.locator('.share-ask__take')).toHaveText("You're with the majority (80%).", { timeout: 20000 });
+});
