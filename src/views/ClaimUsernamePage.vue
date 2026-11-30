@@ -115,10 +115,11 @@
         <ion-button
           expand="block"
           class="cta-button"
-          :disabled="!canProceed"
+          :disabled="!canProceed || claiming"
           @click="proceed"
         >
-          {{ selectedIssuer ? $ui("Continue to verification") : $ui("Claim unverified username") }}
+          <ion-spinner v-if="claiming" name="crescent" class="claim-spinner"></ion-spinner>
+          {{ claiming ? $ui("Claiming…") : selectedIssuer ? $ui("Continue to verification") : $ui("Claim unverified username") }}
         </ion-button>
       </section>
 
@@ -178,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatUi } from "../i18n";
+import { formatUi, ui } from "../i18n";
 import { ref, computed, onMounted } from 'vue';
 import 'vue-router';
 import {
@@ -286,6 +287,7 @@ function onUsernameInput() {
     : 'Only letters, numbers, _ . - (3–32 chars)';
 }
 
+const claiming = ref(false);
 const canProceed = computed(() =>
   !loadingIssuers.value &&
   username.value.length >= 3 &&
@@ -302,23 +304,33 @@ async function proceed() {
   username.value = normalizedUsername;
 
   if (!selectedIssuer.value) {
-    // Unverified claim
-    const ok = await TrustService.claimUnverifiedUsername(normalizedUsername);
-    if (!ok) {
-      usernameError.value = 'Username already taken by another user.';
-      return;
+    // Unverified claim. Waits on the relay for a few seconds, so show it's working.
+    if (claiming.value) return;
+    claiming.value = true;
+    try {
+      const ok = await TrustService.claimUnverifiedUsername(normalizedUsername);
+      if (!ok) {
+        usernameError.value = ui('Username already taken by another user.');
+        return;
+      }
+      const updated = await UserService.updateProfile({
+        customUsername: normalizedUsername,
+        trustLevel: 'none',
+        identityUsername: normalizedUsername,
+        identityIssuer: '',
+        identityTrustLevel: 'unverified',
+      });
+      userStore.profiles[updated.id] = updated;
+      claimedVerified.value = false;
+      claimedCertificate.value = null;
+      step.value = 'done';
+    } catch (err) {
+      console.error('username claim failed', err);
+      const toast = await toastController.create({ message: ui('Could not save your username. Try again.'), duration: 3000, color: 'danger' });
+      await toast.present();
+    } finally {
+      claiming.value = false;
     }
-    const updated = await UserService.updateProfile({
-      customUsername: normalizedUsername,
-      trustLevel: 'none',
-      identityUsername: normalizedUsername,
-      identityIssuer: '',
-      identityTrustLevel: 'unverified',
-    });
-    userStore.profiles[updated.id] = updated;
-    claimedVerified.value = false;
-    claimedCertificate.value = null;
-    step.value = 'done';
     return;
   }
 
@@ -359,6 +371,7 @@ async function proceed() {
 </script>
 
 <style scoped>
+.claim-spinner { width: 18px; height: 18px; margin-right: 8px; }
 .step {
   display: flex;
   flex-direction: column;

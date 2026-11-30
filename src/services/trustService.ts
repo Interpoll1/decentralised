@@ -224,11 +224,13 @@ export class TrustService {
       return false; // taken by someone else
     }
 
+    // The local graph has the claim at once; a short wait gives a healthy relay
+    // time to ACK without holding a person hostage to a hung one.
     await gunPut(gun.get(GUN_USERNAMES_ROOT).get(username), {
       pubkey,
       level: 'none' as TrustLevel,
       claimedAt: Date.now(),
-    });
+    }, 3_000);
 
     // IPP-10: also publish a signed claim so the binding can be verified and later recovered.
     void import('./nameRecoveryService').then(m => m.NameRecoveryService.publishClaim(username, 'none')).catch(() => { /* best effort */ });

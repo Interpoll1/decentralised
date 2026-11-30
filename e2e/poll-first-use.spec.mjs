@@ -507,6 +507,20 @@ test('a new poll survives a relay that never answers and opens ready to share', 
   await expect(page.getByRole('heading', { name: 'Best frog?' })).toBeVisible();
 });
 
+test('claiming a username shows progress, even when the relay never answers', async ({ context, page }) => {
+  await mockRelay(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/claim-username');
+  await page.getByPlaceholder('e.g. alice').fill('frogfan42');
+  await page.getByRole('button', { name: 'Claim unverified username' }).click();
+  await expect(page.getByRole('button', { name: 'Claiming…' })).toBeDisabled();
+  await expect(page.getByText('Username claimed')).toBeVisible({ timeout: 15000 });
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

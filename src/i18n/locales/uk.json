@@ -1921,5 +1921,8 @@
   "You called it!": "Ви вгадали!",
   "Your poll is live.": "Ваше опитування опубліковано.",
   "Send it to the people whose answers you want. Their votes are signed, so nobody can fake the result.": "Надішліть його тим, чиї відповіді вам потрібні. Їхні голоси підписані, тож підробити результат неможливо.",
-  "Checking how it turned out…": "Перевіряємо, чим усе скінчилося…"
+  "Checking how it turned out…": "Перевіряємо, чим усе скінчилося…",
+  "Claiming…": "Реєструємо…",
+  "Could not save your username. Try again.": "Не вдалося зберегти ім’я користувача. Спробуйте ще раз.",
+  "Username already taken by another user.": "Це ім’я вже зайняте іншим користувачем."
 }

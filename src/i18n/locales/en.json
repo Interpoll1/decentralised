@@ -1921,5 +1921,8 @@
   "You called it!": "You called it!",
   "Your poll is live.": "Your poll is live.",
   "Send it to the people whose answers you want. Their votes are signed, so nobody can fake the result.": "Send it to the people whose answers you want. Their votes are signed, so nobody can fake the result.",
-  "Checking how it turned out…": "Checking how it turned out…"
+  "Checking how it turned out…": "Checking how it turned out…",
+  "Claiming…": "Claiming…",
+  "Could not save your username. Try again.": "Could not save your username. Try again.",
+  "Username already taken by another user.": "Username already taken by another user."
 }
