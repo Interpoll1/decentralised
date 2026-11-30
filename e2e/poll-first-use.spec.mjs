@@ -471,6 +471,40 @@ test('an embedded multiple-choice poll takes more than one pick', async ({ conte
   expect(stored).toEqual(['Friday evening', 'Saturday morning']);
 });
 
+test('a new poll survives a relay that never answers and opens ready to share', async ({ context, page }) => {
+  test.setTimeout(120000);
+  await mockRelay(context);   // the relay socket connects but never acknowledges anything
+  await looksHuman(context);
+  await context.addInitScript(() => {
+    localStorage.setItem('interpoll_onboarding_complete', 'true');
+    localStorage.setItem('interpoll_bit_tour_v1', 'done');
+    localStorage.setItem('interpoll_bit_navswap_v1', '1');
+    localStorage.setItem('interpoll_moderation_onboarding_complete', 'skipped');
+  });
+  await page.goto('/create-community');
+  await page.getByPlaceholder('programming', { exact: true }).fill('frogfacts');
+  await page.getByPlaceholder('Programming', { exact: true }).fill('Frog Facts');
+  await page.getByPlaceholder('What is this community about?').fill('Daily facts about frogs, voted on by people who love them.');
+  await page.waitForTimeout(4200); // the human gate rejects instant submissions
+  await page.getByRole('button', { name: 'Create Community' }).click();
+  await page.waitForURL(/\/community\/c-frogfacts$/, { timeout: 45000 });
+
+  await navigate(page, '/community/c-frogfacts/create-poll');
+  await page.getByPlaceholder('What would you like to ask?').fill('Best frog?');
+  const opts = page.locator('.option-row input');
+  await opts.nth(0).fill('Tree frog');
+  await opts.nth(1).fill('Poison dart frog');
+  await page.waitForTimeout(4200);
+  const started = Date.now();
+  await page.locator('.submit-btn').first().click();
+  await page.waitForURL(/\/community\/c-frogfacts\/poll\/poll-/, { timeout: 45000 });
+  expect(Date.now() - started).toBeLessThan(30000);
+  const live = page.locator('.share-ask--live');
+  await expect(live).toContainText('Your poll is live.');
+  await expect(live.getByRole('button', { name: 'Share link' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Best frog?' })).toBeVisible();
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

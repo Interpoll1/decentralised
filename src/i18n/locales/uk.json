@@ -1918,5 +1918,7 @@
   "A tie, and your pick is in it: {p0}.": "Нічия, і ваш вибір серед лідерів: {p0}.",
   "A tie: {p0}.": "Нічия: {p0}.",
   "It has ended. See how it turned out.": "Опитування завершилося. Подивіться, чим усе скінчилося.",
-  "You called it!": "Ви вгадали!"
+  "You called it!": "Ви вгадали!",
+  "Your poll is live.": "Ваше опитування опубліковано.",
+  "Send it to the people whose answers you want. Their votes are signed, so nobody can fake the result.": "Надішліть його тим, чиї відповіді вам потрібні. Їхні голоси підписані, тож підробити результат неможливо."
 }

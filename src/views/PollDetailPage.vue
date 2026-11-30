@@ -167,6 +167,21 @@
 
         <!-- Voting Card (public polls only) -->
         <div v-if="!poll.isPrivate && !hasVoted && !pollEnded" class="section">
+          <div v-if="justCreated && !hasVoted && !poll.isPrivate" class="share-ask share-ask--live" role="status">
+            <p class="share-ask__title">{{ $ui("Your poll is live.") }}</p>
+            <p class="share-ask__sub">{{ $ui("Send it to the people whose answers you want. Their votes are signed, so nobody can fake the result.") }}</p>
+            <div class="share-ask__actions">
+              <button class="share-ask__btn share-ask__btn--primary" @click="sharePollLink">
+                <ion-icon :icon="shareOutline"></ion-icon> {{ $ui("Share link") }}
+              </button>
+              <button class="share-ask__btn" :disabled="renderingCard" @click="sharePollImage">
+                <ion-icon :icon="imageOutline"></ion-icon> {{ renderingCard ? $ui("Drawing…") : $ui("Share as image") }}
+              </button>
+              <button class="share-ask__btn" @click="copyEmbedCode">
+                <ion-icon :icon="codeSlashOutline"></ion-icon> {{ $ui("Embed") }}
+              </button>
+            </div>
+          </div>
           <h3 class="section-title">{{ $ui("Cast Your Vote") }}</h3>
           <p v-if="poll.allowMultipleChoices" class="section-subtitle"> {{ $ui("You can select multiple options") }} </p>
 
@@ -394,6 +409,8 @@ const pollStore = usePollStore();
 const chainStore = useChainStore();
 const userStore = useUserStore();
 
+// Set by CreatePollPage when it opens a poll it just published.
+const justCreated = (window.history.state as { justCreated?: unknown } | null)?.justCreated === true;
 const poll = ref<Poll | null>(null);
 const isLoading = ref(true);
 const isSubmitting = ref(false);
@@ -1329,6 +1346,7 @@ ion-content {
 .vote-receipt-details[open] summary { margin-bottom: 10px; }
 .receipt-link { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--ion-color-primary); cursor: pointer; font-size: 13px; }
 .share-ask { margin-top: 18px; padding: 16px; border-radius: 14px; border: 1px solid rgba(var(--app-accent-rgb), 0.35); background: rgba(var(--app-accent-rgb), 0.06); }
+.share-ask--live { margin: 0 0 18px; }
 .share-ask__take { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--app-accent); }
 .share-ask__title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--app-text); }
 .share-ask__sub { margin: 0 0 12px; font-size: 13.5px; color: var(--app-text-muted); line-height: 1.4; }

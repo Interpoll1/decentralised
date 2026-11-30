@@ -720,10 +720,12 @@ async function createPoll() {
     // Navigate to poll detail for private polls (so author can manage invite codes),
     // or community page for public polls. Replace so Back doesn't return to a
     // consumed form where a second tap would create a duplicate poll.
+    // Public polls open on the poll itself with a share prompt: the moment
+    // someone posts a question is when they most want to send it around.
     if (poll.isPrivate) {
       await router.replace(`/community/${communityId}/poll/${poll.id}`);
     } else {
-      await router.replace(`/community/${communityId}`);
+      await router.replace({ path: `/community/${communityId}/poll/${poll.id}`, state: { justCreated: true } });
     }
   } catch (error) {
     logPollDebug('ui', 'Submit failed', {
