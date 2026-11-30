@@ -1,6 +1,5 @@
 import { computed, ref, watch, type App } from 'vue';
 import { createI18n } from 'vue-i18n';
-import uk from './locales/uk.json';
 
 export const LANGUAGE_KEY = 'interpoll_language_v1';
 export const supportedLanguages = [
@@ -27,8 +26,32 @@ export const i18n = createI18n({
     ? (messages as Record<string, string>)[key] : null,
   // English needs no catalog: its interface copy IS the source text (en.json is an
   // identity map kept for tooling), so shipping it only cost every visitor ~125 KB.
-  messages: { en: {}, uk: literalMessages(uk) },
+  // Ukrainian loads on demand (loadUkrainian) so English visitors skip ~125 KB too.
+  messages: { en: {}, uk: {} },
 });
+
+let ukCatalog: Record<string, string> | null = null;
+let ukLoading: Promise<void> | null = null;
+/** Bumped when a catalog arrives so every ui() call re-renders with it. */
+const catalogVersion = ref(0);
+
+/** Fetch and install the Ukrainian catalog once; safe to call repeatedly. */
+export function loadUkrainian(): Promise<void> {
+  if (ukCatalog) return Promise.resolve();
+  ukLoading ??= import('./locales/uk.json').then(module => {
+    ukCatalog = (module.default ?? module) as Record<string, string>;
+    i18n.global.setLocaleMessage('uk', literalMessages(ukCatalog));
+    catalogVersion.value++;
+  }).catch(err => {
+    ukLoading = null; // allow a retry; the UI keeps working in English meanwhile
+    console.warn('[i18n] Ukrainian catalog failed to load:', err);
+  });
+  return ukLoading;
+}
+/** Resolves once the active language's catalog is usable (immediately for English). */
+export function languageReady(): Promise<void> {
+  return i18n.global.locale.value === 'uk' ? loadUkrainian() : Promise.resolve();
+}
 export const currentLanguage = computed(() => i18n.global.locale.value as AppLanguage);
 
 export function detectLanguage(languages: readonly string[]): AppLanguage {
@@ -49,6 +72,7 @@ function applyLanguage(preference: LanguagePreference) {
   languagePreference.value = preference;
   const language = preference === 'system' ? deviceLanguage() : preference;
   i18n.global.locale.value = language;
+  if (language === 'uk') void loadUkrainian();
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;
     document.documentElement.dir = 'ltr';
@@ -79,8 +103,9 @@ export function initializeLanguage(): () => void {
 export function ui(source: string): string {
   // Unknown copy falls back to its source rather than exposing a translation key.
   const locale = i18n.global.locale.value;
-  if (locale === 'en') return source;
-  return Object.prototype.hasOwnProperty.call(uk, source) ? i18n.global.t(source) : source;
+  void catalogVersion.value;
+  if (locale === 'en' || !ukCatalog) return source;
+  return Object.prototype.hasOwnProperty.call(ukCatalog, source) ? i18n.global.t(source) : source;
 }
 export function formatUi(source: string, values: Record<string, unknown>): string {
   return ui(source).replace(/\{(\w+)\}/g, (token, name: string) =>

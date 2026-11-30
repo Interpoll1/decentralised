@@ -17,7 +17,7 @@ import './theme-raycast.css';
 import './theme-flavors.css';
 import { initializeTheme, initializeFlavor, setTheme } from './services/themeService';
 import { isEmbedMode, embedTheme, mustRefuseFraming } from './utils/embed';
-import { initializeLanguage, languagePlugin } from './i18n';
+import { initializeLanguage, languagePlugin, languageReady } from './i18n';
 import App from './App.vue';
 import router from './router';
 import { recordError, reportFatal } from './utils/errorReporting';
@@ -139,7 +139,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 if (mustRefuseFraming()) {
   renderFramedNotice();
-} else router.isReady().then(() => {
+} else Promise.all([router.isReady(), languageReady()]).then(() => {
   try {
     app.mount('#app');
   } catch (err) {

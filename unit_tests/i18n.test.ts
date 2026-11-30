@@ -1,8 +1,10 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import en from '../src/i18n/locales/en.json';
 import uk from '../src/i18n/locales/uk.json';
-import { i18n, ui, formatUi, countUi, localeDate, detectLanguage, initializeLanguage, setLanguage, currentLanguage, languagePreference, LANGUAGE_KEY } from '../src/i18n';
+import { i18n, ui, formatUi, countUi, localeDate, detectLanguage, initializeLanguage, setLanguage, currentLanguage, languagePreference, LANGUAGE_KEY, loadUkrainian, languageReady } from '../src/i18n';
 
+// The Ukrainian catalog is loaded on demand in the app; load it once up front here.
+beforeAll(() => loadUkrainian());
 let storage: Map<string, string>, html: { lang: string; dir: string };
 const cleanups: Array<() => void> = [];
 beforeEach(() => {
@@ -70,4 +72,14 @@ it('uses Ukrainian count forms and locale dates rather than appending an English
   for (const [count, result] of [[0,'0 голосів'],[1,'1 голос'],[2,'2 голоси'],[5,'5 голосів'],[11,'11 голосів'],[21,'21 голос'],[22,'22 голоси'],[1.5,'1,5 голосу']] as const) expect(countUi(count,'vote')).toBe(result);
   expect(localeDate(new Date('2026-11-17T12:00:00Z'), { month:'long', timeZone:'UTC' })).toBe('листопад');
   setLanguage('en'); expect(countUi(1,'member')).toBe('1 member'); expect(countUi(2,'member')).toBe('2 members');
+});
+
+it('ships no catalog for English and reports readiness for the active language', async () => {
+  i18n.global.locale.value = 'en';
+  await expect(languageReady()).resolves.toBeUndefined();
+  expect(ui('Settings')).toBe('Settings');
+  i18n.global.locale.value = 'uk';
+  await languageReady();
+  expect(ui('Settings')).toBe('Налаштування');
+  expect(ui('Copy that is not in any catalog')).toBe('Copy that is not in any catalog');
 });
