@@ -45,6 +45,7 @@ import VoteForm from './VoteForm.vue';
 import { VoteTrackerService } from '../services/voteTrackerService';
 import { StorageService } from '../services/storageService';
 import { isPollExpired } from '../utils/pollExpiry';
+import { resultsVisible } from '../utils/resultsVisibility';
 import { pollSharePath } from '../utils/shareUrls';
 import { postEmbedHeight } from '../utils/embed';
 import { voteTake } from '../utils/voteTake';
@@ -59,7 +60,7 @@ const voted = ref(false);
 const myChoices = ref<string[]>([]);
 const bumped = ref<Record<string, number>>({});
 const ended = computed(() => isPollExpired(props.poll));
-const showResults = computed(() => voted.value || ended.value || !!props.poll.showResultsBeforeVoting);
+const showResults = computed(() => resultsVisible(props.poll, voted.value));
 
 // Counts as loaded before this viewer voted. After voting, an option shows at
 // least baseline + 1, but never baseline + 1 on top of a store that already

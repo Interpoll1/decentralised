@@ -66,13 +66,16 @@
           <div class="option-info">
             <span class="option-radio" aria-hidden="true"></span>
             <span class="option-text">{{ option.text || `Option ${index + 1}` }}</span>
-            <span class="option-votes">{{ option.votes || 0 }}</span>
+            <span v-if="resultsVisible" class="option-votes">{{ option.votes || 0 }}</span>
           </div>
+          <template v-if="resultsVisible">
           <div class="option-bar">
             <div class="option-fill" :style="{ width: `${getOptionPercent(option)}%` }"></div>
           </div>
           <span class="option-pct">{{ Math.round(getOptionPercent(option)) }}% ({{ option.votes || 0 }})</span>
+          </template>
         </div>
+        <p v-if="!resultsVisible" class="results-blind">{{ $ui("Results show after you vote") }}</p>
         <div v-if="poll.options.length > 3" class="more-options">
           +{{ $count(poll.options.length - 3, 'more option') }}
         </div>
@@ -181,6 +184,8 @@ import { statsChartOutline, peopleOutline, timeOutline, checkmarkDoneOutline, wa
 import { Poll } from '../services/pollService';
 import type { PollOption } from '../types/poll';
 import { useVerifiedPollResults } from '../composables/useVerifiedPollResults';
+import { useVotedPolls } from '../composables/useVotedPolls';
+import { resultsVisible as canSeeResults } from '../utils/resultsVisibility';
 import { shareLink } from '../composables/useShare';
 import type { FilterAction } from '../services/moderationService';
 import { generatePseudonym } from '../utils/pseudonym';
@@ -208,6 +213,10 @@ const props = defineProps<{
 defineEmits(['click', 'vote', 'moderation-submit', 'upvote', 'downvote', 'tag-click']);
 
 const results        = useVerifiedPollResults(() => props.poll);
+// Respect "hide results until people vote": the feed must not leak what the
+// poll page keeps hidden. Unknown (still loading) counts as not voted.
+const { voted: votedPolls } = useVotedPolls();
+const resultsVisible = computed(() => canSeeResults(props.poll, votedPolls.value.has(props.poll.id)));
 const verifiedTotal  = results.verifiedTotal;
 const displayTotal   = results.displayTotal;
 const verifiedInflated = computed(() => results.trust.value === 'inflated');
@@ -371,6 +380,7 @@ function formatViewCount(n: number): string {
 .option-votes { color: var(--app-text-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
 .more-options { font-size: 12.5px; color: var(--app-accent-bright); font-weight: 600; padding-left: 2px; }
 .option-bar   { height: 5px; background: rgba(255,255,255,0.05); border-radius: 999px; overflow: hidden; }
+.results-blind { margin: 2px 0 0; font-size: 12px; color: var(--app-text-subtle); }
 .option-fill  { height: 100%; background: var(--app-accent); border-radius: 999px; transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
 
 .poll-footer {

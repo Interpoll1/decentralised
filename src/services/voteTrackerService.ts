@@ -119,6 +119,10 @@ export class VoteTrackerService {
 
     voteRecords.push(newRecord);
     await StorageService.setMetadata('vote-records', voteRecords);
+    if (typeof window !== 'undefined') {
+      // Literal kept in sync with VOTE_RECORDED_EVENT (useVotedPolls) without importing Vue here.
+      window.dispatchEvent(new CustomEvent('echo:vote-recorded', { detail: { pollId } }));
+    }
   }
 
   // Get all votes by this identity
