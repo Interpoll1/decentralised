@@ -45,9 +45,10 @@ export const SUPPORTED_VIDEO_TYPES = [
 // IPFS gateways in priority order — tried sequentially on playback failure
 export const IPFS_GATEWAYS = [
   'https://ipfs.filebase.io/ipfs',    // Filebase own gateway — fastest for our content
-  'https://cloudflare-ipfs.com/ipfs', // Cloudflare — global CDN, very reliable
+  // cloudflare-ipfs.com was removed: Cloudflare shut its public gateway down,
+  // so every fallback burned a 4s timeout on a dead host.
   'https://dweb.link/ipfs',           // Protocol Labs
-  'https://gateway.ipfs.io/ipfs',     // Public fallback
+  'https://ipfs.io/ipfs',             // Public fallback (gateway.ipfs.io only redirects here)
 ];
 
 // IndexedDB key for locally cached video metadata

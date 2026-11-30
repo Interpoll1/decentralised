@@ -276,6 +276,7 @@
 
 <script setup lang="ts">
 import { linkifyText } from '../utils/linkify';
+import { IPFS_GATEWAYS } from '../services/videoService';
 import { postSharePath } from '../utils/shareUrls';
 import { relativeTime, ui } from "../i18n";
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -588,8 +589,10 @@ function formatNumber(num: number | undefined | null): string {
   return n.toString();
 }
 
+// Same gateway order as videos: our own Filebase gateway first, not the
+// rate-limited public ipfs.io.
 function getIPFSUrl(cid?: string): string {
-  return cid ? `https://ipfs.io/ipfs/${cid}` : '';
+  return cid ? `${IPFS_GATEWAYS[0]}/${encodeURIComponent(cid)}` : '';
 }
 
 async function loadFullImageSrc(cid: string): Promise<string | null> {
