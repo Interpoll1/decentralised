@@ -9,6 +9,9 @@ const TOUR_KEY   = 'interpoll_bit_tour_v1';
 const NAV_STEP_KEY = 'interpoll_bit_navswap_v1';
 const REMIND_KEY = 'interpoll_bit_remind_v1';
 const REMIND_RECOVERY_KEY = 'interpoll_bit_remind_recovery_v1';
+const REMIND_BACKUP_KEY = 'interpoll_bit_remind_backup_v1';
+/** Shown by Bit when the recovery phrase was never saved (e.g. after "Look around first"). */
+export const BACKUP_REMINDER_LINE = "Your recovery phrase is the only way back into this identity if you lose this device. Save it now?";
 const PENDING_GAP_MS = 3 * 60 * 60 * 1000; // re-show a pending-recovery warning at most every 3 h
 
 /** Escalating quiet periods after each dismissal: 10m, 30m, 2h, 6h, then daily. */
@@ -67,7 +70,7 @@ export function buildTourSteps(): TourStep[] {
   return steps;
 }
 
-export type ReminderKind = 'username' | 'recovery' | 'pending';
+export type ReminderKind = 'username' | 'recovery' | 'pending' | 'backup';
 
 export const REMINDER_LINES = [
   'Psst — you still don\'t have a username. Want to claim one?',
@@ -97,6 +100,8 @@ export const useBitStore = defineStore('bit', () => {
   const nameInfo = ref<{ username: string; isHolder: boolean; hasRecovery: boolean; legacyUnsigned: boolean; pendingDays: number | null } | null>(null);
   const remindRecovery = ref<RemindState>(readJSON<RemindState>(REMIND_RECOVERY_KEY, { dismissals: 0, lastShown: 0 }));
   let pendingShownAt = 0;
+  const remindBackup = ref<RemindState>(readJSON<RemindState>(REMIND_BACKUP_KEY, { dismissals: 0, lastShown: 0 }));
+  function saveBackupRemind() { try { localStorage.setItem(REMIND_BACKUP_KEY, JSON.stringify(remindBackup.value)); } catch { /* private mode */ } }
   function saveRecoveryRemind() { try { localStorage.setItem(REMIND_RECOVERY_KEY, JSON.stringify(remindRecovery.value)); } catch { /* private mode */ } }
 
   const steps = ref<TourStep[]>(buildTourSteps());
@@ -156,7 +161,10 @@ export const useBitStore = defineStore('bit', () => {
     const n = nameInfo.value;
     // 1. Someone is trying to move your name: most urgent, ignores the normal backoff.
     if (n && n.isHolder && n.pendingDays !== null && now - pendingShownAt >= PENDING_GAP_MS) return 'pending';
-    // 2. No username yet.
+    // 2. The recovery phrase was never saved: losing the device would end this identity.
+    //    Skipping setup ("Look around first") skips the tour step that used to cover this.
+    if (!phraseSaved() && now - remindBackup.value.lastShown >= backoff(remindBackup.value)) return 'backup';
+    // 3. No username yet.
     if (hasUsername.value === false && now - remind.value.lastShown >= backoff(remind.value)) return 'username';
     // 3. Has a username but no way back if the device is lost.
     if (n && n.isHolder && !n.hasRecovery && !n.legacyUnsigned && now - remindRecovery.value.lastShown >= backoff(remindRecovery.value)) return 'recovery';
@@ -171,6 +179,9 @@ export const useBitStore = defineStore('bit', () => {
       const d = n?.pendingDays ?? 0;
       reminderLine.value = `Heads up: someone started recovering "${n?.username}" onto another key. It moves in ${d} ${d === 1 ? 'day' : 'days'} unless you cancel. Is that you?`;
       pendingShownAt = Date.now();
+    } else if (kind === 'backup') {
+      reminderLine.value = BACKUP_REMINDER_LINE;
+      remindBackup.value.lastShown = Date.now(); saveBackupRemind();
     } else if (kind === 'recovery') {
       reminderLine.value = `"${n?.username}" has no recovery key. If you lose this device, the name is gone for good. Set one up?`;
       remindRecovery.value.lastShown = Date.now(); saveRecoveryRemind();
@@ -183,12 +194,14 @@ export const useBitStore = defineStore('bit', () => {
   function snoozeReminder() {
     reminderOpen.value = false;
     if (reminderKind.value === 'recovery') { remindRecovery.value.dismissals++; remindRecovery.value.lastShown = Date.now(); saveRecoveryRemind(); }
+    else if (reminderKind.value === 'backup') { remindBackup.value.dismissals++; remindBackup.value.lastShown = Date.now(); saveBackupRemind(); }
     else if (reminderKind.value === 'username') { remind.value.dismissals++; remind.value.lastShown = Date.now(); saveRemind(); }
     else pendingShownAt = Date.now();
   }
   function acceptReminder() {
     reminderOpen.value = false;
     if (reminderKind.value === 'recovery') { remindRecovery.value.lastShown = Date.now(); saveRecoveryRemind(); }
+    else if (reminderKind.value === 'backup') { remindBackup.value.lastShown = Date.now(); saveBackupRemind(); }
     else if (reminderKind.value === 'username') { remind.value.lastShown = Date.now(); saveRemind(); }
     else pendingShownAt = Date.now();
   }

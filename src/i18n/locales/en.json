@@ -1903,5 +1903,11 @@
   "Join {p0} on Echo": "Join {p0} on Echo",
   "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.": "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.",
   "Back up first": "Back up first",
-  "Delete anyway": "Delete anyway"
+  "Delete anyway": "Delete anyway",
+  "Back up key": "Back up key",
+  "Your recovery phrase is the only way back into this identity if you lose this device. Save it now?": "Your recovery phrase is the only way back into this identity if you lose this device. Save it now?",
+  "Psst — you still don't have a username. Want to claim one?": "Psst — you still don't have a username. Want to claim one?",
+  "People can't find you by name yet. Claim a username?": "People can't find you by name yet. Claim a username?",
+  "Your name is still a random one. Pick your own, it takes ten seconds.": "Your name is still a random one. Pick your own, it takes ten seconds.",
+  "Ribbit! A username makes your posts easier to recognise.": "Ribbit! A username makes your posts easier to recognise."
 }

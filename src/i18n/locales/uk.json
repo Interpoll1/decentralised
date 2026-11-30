@@ -1903,5 +1903,11 @@
   "Join {p0} on Echo": "Приєднуйся до {p0} в Echo",
   "This deletes everything on this device, including your private key. You haven't saved your recovery phrase, so this identity, its username and its vote history will be gone for good.": "Це видалить усе на цьому пристрої, зокрема твій приватний ключ. Фразу відновлення не збережено, тож цю особу, її ім'я користувача та історію голосів буде втрачено назавжди.",
   "Back up first": "Спершу зберегти копію",
-  "Delete anyway": "Однаково видалити"
+  "Delete anyway": "Однаково видалити",
+  "Back up key": "Зберегти ключ",
+  "Your recovery phrase is the only way back into this identity if you lose this device. Save it now?": "Фраза відновлення — єдиний спосіб повернути цю особу, якщо втратиш пристрій. Зберегти її зараз?",
+  "Psst — you still don't have a username. Want to claim one?": "Пс-с — у тебе досі немає імені користувача. Займеш?",
+  "People can't find you by name yet. Claim a username?": "Тебе поки не знайти за іменем. Зайняти ім'я користувача?",
+  "Your name is still a random one. Pick your own, it takes ten seconds.": "Твоє ім'я досі випадкове. Обери своє — це десять секунд.",
+  "Ribbit! A username makes your posts easier to recognise.": "Ква! З іменем користувача твої дописи легше впізнати."
 }

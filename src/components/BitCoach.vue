@@ -55,10 +55,10 @@
       <div v-if="bit.reminderOpen && !bit.tourActive" class="bc-reminder" role="status">
         <BitMascot :size="44" :mood="bit.reminderKind === 'pending' ? 'alert' : 'wave'" />
         <div class="bc-reminder__main">
-          <p class="bc-reminder__text">{{ bit.reminderLine }}</p>
+          <p class="bc-reminder__text">{{ $ui(bit.reminderLine) }}</p>
           <div class="bc-actions">
             <button class="bc-btn" @click="bit.snoozeReminder()">{{ bit.reminderKind === 'pending' ? $ui("It's me") : $ui("Later") }}</button>
-            <button class="bc-btn bc-btn--primary" @click="claimNow(false)">{{ reminderCta }}</button>
+            <button class="bc-btn bc-btn--primary" @click="claimNow(false)">{{ $ui(reminderCta) }}</button>
           </div>
         </div>
       </div>
@@ -169,13 +169,14 @@ function onKey(e: KeyboardEvent) {
   if (onTourPage.value && bit.tourActive && e.key === 'Escape') bit.finishTour();
 }
 
-const reminderCta = computed(() => bit.reminderKind === 'pending' ? 'Review' : bit.reminderKind === 'recovery' ? 'Set up recovery' : 'Claim username');
+const reminderCta = computed(() => bit.reminderKind === 'pending' ? 'Review' : bit.reminderKind === 'recovery' ? 'Set up recovery'
+  : bit.reminderKind === 'backup' ? 'Back up key' : 'Claim username');
 
 function claimNow(fromTour: boolean) {
   if (fromTour) { bit.finishTour(); void router.push('/claim-username'); return; }
   const kind = bit.reminderKind;
   bit.acceptReminder();
-  void router.push(kind === 'username' ? '/claim-username' : '/settings#name-recovery');
+  void router.push(kind === 'username' ? '/claim-username' : kind === 'backup' ? '/settings' : '/settings#name-recovery');
 }
 
 let tick: number | undefined;

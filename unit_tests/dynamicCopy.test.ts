@@ -5,6 +5,7 @@ import { VOTE_QUIPS, greetingFor } from '../src/composables/useDelight';
 import { FLAVORS, SECRET_FLAVORS } from '../src/services/themeService';
 import { STICKERS } from '../src/services/stickerService';
 import { VOTE_TAKE_KEYS } from '../src/utils/voteTake';
+import { REMINDER_LINES, BACKUP_REMINDER_LINE } from '../src/stores/bitStore';
 
 // tools/check-locales.mjs only sees string literals passed to ui(); these keys are
 // chosen at runtime, so this test is what keeps them translated.
@@ -51,6 +52,9 @@ describe('runtime-selected copy has Ukrainian translations', () => {
       'Rendezvous reconvergence', 'WebRTC mesh', 'Using Tor Browser', 'Self-Hosting a Relay',
       'Running a Headless Peer', 'Loading…', 'Unverified identity',
       'unknown', 'online', 'offline', 'Off', 'Log only', 'Enforce', 'Easy', 'Medium', 'Technical']);
+  });
+  it("Bit's reminders and their buttons", () => {
+    expectTranslated([...REMINDER_LINES, BACKUP_REMINDER_LINE, 'Review', 'Set up recovery', 'Back up key', 'Claim username']);
   });
   it('flavor names', () => {
     expectTranslated([...FLAVORS, ...SECRET_FLAVORS].map(f => f.label));
