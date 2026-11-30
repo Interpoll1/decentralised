@@ -673,6 +673,10 @@ onUnmounted(() => {
 
 /* ── add peer row ── */
 .np-add-peer-row { display: flex; gap: 8px; align-items: flex-start; }
+/* Inputs have an intrinsic min width; without min-width:0 the URL field couldn't
+   shrink and pushed "Add peer" out of its card on phones (worse in Ukrainian). */
+.np-add-peer-row .np-input { min-width: 0; }
+.np-add-peer-row > button { flex-shrink: 0; }
 .np-add-form { display: flex; flex-direction: column; gap: 8px; }
 .np-input {
   flex: 1;
