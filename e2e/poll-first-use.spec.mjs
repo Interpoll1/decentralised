@@ -226,3 +226,18 @@ test.describe('desktop keyboard input', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test('a first-time visitor can skip setup and land on the feed with safe defaults', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Look around first', exact: true }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.locator('.hp-root')).toBeVisible();
+  expect(await page.evaluate(() => ({
+    onboarding: localStorage.getItem('interpoll_onboarding_complete'),
+    filter: localStorage.getItem('interpoll_moderation_onboarding_complete'),
+  }))).toEqual({ onboarding: 'true', filter: 'true' });
+  await page.waitForTimeout(3300);
+  await expect(page.getByRole('dialog', { name: 'Echo tour' })).toHaveCount(0);
+});

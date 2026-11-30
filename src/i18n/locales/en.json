@@ -1462,7 +1462,6 @@
   "Tap a tab to open it. To reorder, hold a tab and drag it onto another — they swap places. The first tab is where the app opens.": "Tap a tab to open it. To reorder, hold a tab and drag it onto another — they swap places. The first tab is where the app opens.",
   "Back up your key": "Back up your key",
   "Your recovery phrase is the only way back into this identity. Open Settings → Cryptographic Identity → Recovery phrase and save it somewhere safe.": "Your recovery phrase is the only way back into this identity. Open Settings → Cryptographic Identity → Recovery phrase and save it somewhere safe.",
-  "Hi, I'm Bit! Let's get you ready — three quick things.": "Hi, I'm Bit! Let's get you ready — three quick things.",
   "Spaces are communities. Pick a few that sound fun.": "Spaces are communities. Pick a few that sound fun.",
   "This part matters: your key is your identity. Don't lose it!": "This part matters: your key is your identity. Don't lose it!",
   "A relay is how you reach the network. The default is fine.": "A relay is how you reach the network. The default is fine.",
@@ -1695,5 +1694,7 @@
   "Open full receipt page": "Open full receipt page",
   "Your vote was recorded.": "Your vote was recorded.",
   "Save this receipt to check later that your vote was counted.": "Save this receipt to check later that your vote was counted.",
-  "View receipt": "View receipt"
+  "View receipt": "View receipt",
+  "Hi, I'm Bit! Let's get you ready — a few quick things.": "Hi, I'm Bit! Let's get you ready — a few quick things.",
+  "Look around first": "Look around first"
 }

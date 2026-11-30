@@ -5,6 +5,7 @@ import config from '@/config';
 import { Community, CommunityService } from '../services/communityService';
 import { GUN_NAMESPACE, belongsToNamespace } from '../services/gunService';
 import { KeyVaultService } from '../services/keyVaultService';
+import { UserService } from '../services/userService';
 import { useChainStore } from './chainStore';
 
 function getGunRelayBaseUrl(): string {
@@ -477,6 +478,12 @@ export const useCommunityStore = defineStore('community', () => {
 
   // ─── Create ────────────────────────────────────────────────────────────────
 
+  // The creator's durable identity (their public key). This used to be the
+  // literal placeholder 'current-user-id', so no community had a real owner.
+  async function currentCreatorId(): Promise<string> {
+    try { return (await UserService.getCurrentUser()).id || ''; } catch { return ''; }
+  }
+
   async function createCommunity(data: {
     name: string;
     displayName: string;
@@ -488,7 +495,7 @@ export const useCommunityStore = defineStore('community', () => {
     try {
       const community = await CommunityService.createCommunity({
         ...data,
-        creatorId: 'current-user-id',
+        creatorId: await currentCreatorId(),
       });
 
       const chainStore = useChainStore();
@@ -520,7 +527,7 @@ export const useCommunityStore = defineStore('community', () => {
     try {
       const result = await CommunityService.createPrivateCommunity({
         ...data,
-        creatorId: 'current-user-id',
+        creatorId: await currentCreatorId(),
       }, password);
 
       const chainStore = useChainStore();

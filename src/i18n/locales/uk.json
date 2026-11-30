@@ -1462,7 +1462,6 @@
   "Tap a tab to open it. To reorder, hold a tab and drag it onto another — they swap places. The first tab is where the app opens.": "Торкнися вкладки, щоб відкрити її. Для зміни порядку затисни й перетягни на іншу — вони поміняються місцями. Застосунок відкривається на першій вкладці.",
   "Back up your key": "Збережи резервну копію ключа",
   "Your recovery phrase is the only way back into this identity. Open Settings → Cryptographic Identity → Recovery phrase and save it somewhere safe.": "Фраза відновлення — єдиний спосіб повернути цю ідентичність. Відкрий Налаштування → Криптографічна ідентичність → Фраза відновлення й збережи її в безпечному місці.",
-  "Hi, I'm Bit! Let's get you ready — three quick things.": "Привіт, я Біт! Підготуймо все — лише три швидкі кроки.",
   "Spaces are communities. Pick a few that sound fun.": "Спільноти об’єднують людей. Обери кілька цікавих.",
   "This part matters: your key is your identity. Don't lose it!": "Це важливо: ключ — твоя ідентичність. Не загуби його!",
   "A relay is how you reach the network. The default is fine.": "Ретранслятор підключає тебе до мережі. Можна залишити типовий.",
@@ -1695,5 +1694,7 @@
   "Open full receipt page": "Відкрити повну сторінку квитанції",
   "Your vote was recorded.": "Твій голос записано.",
   "Save this receipt to check later that your vote was counted.": "Збережи цю квитанцію, щоб пізніше перевірити, що твій голос враховано.",
-  "View receipt": "Переглянути квитанцію"
+  "View receipt": "Переглянути квитанцію",
+  "Hi, I'm Bit! Let's get you ready — a few quick things.": "Привіт, я Біт! Підготуймо все — кілька швидких кроків.",
+  "Look around first": "Спершу роззирнутися"
 }

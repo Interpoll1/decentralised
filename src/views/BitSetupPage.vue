@@ -50,7 +50,7 @@
                 <span class="bs-card__avatar">{{ (c.displayName || c.name).charAt(0).toUpperCase() }}</span>
                 <span class="bs-card__body">
                   <strong>{{ c.displayName || c.name }}</strong>
-                  <small>{{ c.memberCount }} {{ c.memberCount === 1 ? 'member' : 'members' }}</small>
+                  <small>{{ $count(c.memberCount, 'member') }}</small>
                 </span>
                 <span class="bs-card__check" aria-hidden="true">{{ picked.has(c.id) ? '✓' : '' }}</span>
               </button>
@@ -137,6 +137,7 @@
           <button v-if="step > 0 && step < STEPS.length - 1" class="bs-btn" @click="step--">{{ $ui("Back") }}</button>
           <span class="bs-spacer" />
           <button v-if="canSkip" class="bs-btn bs-btn--ghost" @click="skipStep">{{ $ui("Skip") }}</button>
+          <button v-if="step === 0 && !restoring && !recoveringName" class="bs-btn bs-btn--ghost bs-browse" :disabled="busy" @click="browseFirst">{{ $ui("Look around first") }}</button>
           <button class="bs-btn bs-btn--primary" :disabled="busy || !canContinue" @click="next">{{ $ui(nextLabel) }}</button>
         </nav>
       </div>
@@ -156,13 +157,14 @@ import type { Community } from '../services/communityService';
 import config from '../config';
 import { ModerationService, MODERATION_API_DEFAULT_BASE_URL } from '../services/moderationService';
 import RestoreKeyForm from '../components/RestoreKeyForm.vue';
+import { useBitStore } from '../stores/bitStore';
 import RecoverNameForm from '../components/RecoverNameForm.vue';
 
 const ONBOARDING_KEY = 'interpoll_onboarding_complete';
 const MODERATION_KEY = 'interpoll_moderation_onboarding_complete';
 
 const STEPS: { id: string; mood: BitMood; line: string }[] = [
-  { id: 'welcome', mood: 'wave',  line: "Hi, I'm Bit! Let's get you ready — three quick things." },
+  { id: 'welcome', mood: 'wave',  line: "Hi, I'm Bit! Let's get you ready — a few quick things." },
   { id: 'spaces',  mood: 'happy', line: 'Spaces are communities. Pick a few that sound fun.' },
   { id: 'key',     mood: 'alert', line: "This part matters: your key is your identity. Don't lose it!" },
   { id: 'relay',   mood: 'idle',  line: 'A relay is how you reach the network. The default is fine.' },
@@ -198,7 +200,7 @@ async function loadSpaces() {
     if (!res.ok) throw new Error(`Relay returned ${res.status}`);
     const json = (await res.json()) as { communities?: any[] };
     spaces.value = (json?.communities ?? [])
-      .filter((c: any) => !c.isPrivate && (c.displayName || c.name))
+      .filter((c: any) => !c.isPrivate && !c.nsfw && (c.displayName || c.name))
       .slice(0, 16)
       .map((c: any): Community => ({
         id: String(c.id), name: String(c.name || c.id), displayName: String(c.displayName || c.name || c.id),
@@ -313,6 +315,22 @@ async function next() {
   } finally { busy.value = false; }
 }
 function skipStep() { step.value++; }
+// Content first: apply the recommended defaults (public relay, built-in feed filter)
+// and land on the feed. The key already exists on this device; Settings and the
+// recovery-phrase reminder cover backing it up later.
+async function browseFirst() {
+  busy.value = true;
+  try {
+    relayChoice.value = 'default';
+    filterChoice.value = 'default';
+    applyRelay();
+    applyFilter();
+    localStorage.setItem(ONBOARDING_KEY, 'true');
+    // They asked to look around, not for a tour; it stays one tap away in Settings.
+    useBitStore().finishTour();
+    await router.replace('/home');
+  } finally { busy.value = false; }
+}
 const bitWrap = ref<HTMLElement | null>(null);
 const jumping = ref(false);
 async function finish() {
