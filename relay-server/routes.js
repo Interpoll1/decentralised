@@ -1912,7 +1912,14 @@ server.on('request', async (req, res) => {
       const fileSize = row.byte_size || (await stat(row.blob_path).then(s => s.size).catch(() => 0));
       const mimeType = row.mime_type || 'application/octet-stream';
       const isVideo  = mimeType.startsWith('video/');
-      const isImage  = mimeType.startsWith('image/');
+      // SVG can carry script, so it is never treated as an inline image.
+      const isImage  = mimeType.startsWith('image/') && !/svg/i.test(mimeType);
+      // Uploads are untrusted: even if a blob is opened directly, nothing in it may run
+      // on this origin (which also serves the API and sessions).
+      const lockdown = {
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'",
+      };
 
       // Range request support — required for video seeking and iOS playback
       const rangeHeader = req.headers['range'];
@@ -1928,6 +1935,8 @@ server.on('request', async (req, res) => {
             'Content-Length': String(chunkSize),
             'Accept-Ranges':  'bytes',
             'Cache-Control':  'private, max-age=3600',
+            ...lockdown,
+            ...(!isVideo && !isImage ? { 'Content-Disposition': `attachment; filename="${mediaId}"` } : {}),
           });
           createReadStream(row.blob_path, { start, end }).pipe(res);
           return;
@@ -1940,6 +1949,7 @@ server.on('request', async (req, res) => {
         'Content-Length': String(fileSize),
         'Accept-Ranges':  'bytes',
         'Cache-Control':  'private, max-age=3600',
+        ...lockdown,
       };
       // For non-media files, add download disposition
       if (!isVideo && !isImage) {
