@@ -1,4 +1,4 @@
-import { makePoll, mockRelay, navigate } from './support/relay.mjs';
+import { looksHuman, makePoll, mockRelay, navigate } from './support/relay.mjs';
 import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -314,6 +314,7 @@ test('post content from the network renders as text, never as HTML', async ({ co
 
 test('public polls have a discussion thread people can post in', async ({ context, page }) => {
   await mockRelay(context);
+  await looksHuman(context);
   await page.goto(pollPath);
   const thread = page.locator('.poll-discussion');
   await expect(thread).toBeVisible();
@@ -350,7 +351,8 @@ test('an embedded poll that shows results early still lets you vote', async ({ c
   await mockRelay(context, makePoll({ showResultsBeforeVoting: true }));
   await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1`);
   const embed = page.locator('.embed-poll');
-  await expect(embed.locator('.ep-row')).toHaveCount(2);
+  // Without a Gun relay the poll loads after the Gun timeouts, via the API shell.
+  await expect(embed.locator('.ep-row')).toHaveCount(2, { timeout: 15000 });
   await expect(embed.locator('.ep-total')).toHaveText('0 votes');
   await embed.getByRole('radio', { name: 'Saturday morning' }).click();
   await embed.getByRole('button', { name: 'Cast Vote' }).click();

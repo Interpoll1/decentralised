@@ -46,3 +46,14 @@ export async function navigate(page, path) {
     await router.push(destination);
   }, path);
 }
+
+// The human gate charges automated browsers up to 16x the proof-of-work, which
+// makes a comment take ~10s on average in headless Chromium. Tests about what a
+// person sees hide the two automation signals so they take the human path.
+export async function looksHuman(context) {
+  await context.addInitScript(() => {
+    const ua = navigator.userAgent.replace('HeadlessChrome', 'Chrome');
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => ua, configurable: true });
+  });
+}
