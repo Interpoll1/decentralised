@@ -6,6 +6,7 @@ import fs from 'fs/promises';
 import { execSync } from 'child_process';
 import crypto from 'crypto';
 import { buildProvenancePlugin } from './tools/build-provenance.mjs';
+import { injectCsp } from './tools/csp.mjs';
 
 function getBuildHash(): string {
   try {
@@ -130,6 +131,25 @@ function spaRouteFallbackPlugin() {
 }
 
 const isNativeBuild = process.env.CAP_BUILD === '1';
+const isTauriBuild = !!process.env.TAURI_ENV_PLATFORM;
+
+/**
+ * Content-Security-Policy for the web build (see tools/csp.mjs). Runs last so it
+ * hashes the exact inline scripts that ship. Native shells inject their own
+ * bridge scripts and are left alone.
+ */
+function cspPlugin() {
+  return {
+    name: 'content-security-policy',
+    apply: 'build' as const,
+    transformIndexHtml: {
+      order: 'post' as const,
+      handler(html: string) {
+        return isNativeBuild || isTauriBuild ? html : injectCsp(html);
+      },
+    },
+  };
+}
 
 export default defineConfig({
   base: '/',
@@ -148,6 +168,7 @@ export default defineConfig({
     }),
     spaRouteFallbackPlugin(),
     swRegisterInlinePlugin(),
+    cspPlugin(),
     bip39EnglishOnlyPlugin(),
     ...(isNativeBuild ? [] : [
       VitePWA({

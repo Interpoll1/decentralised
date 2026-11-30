@@ -19,6 +19,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:coordination
+      - run: npm run test:csp
       - run: npm run test:coordination-v2
       - run: npm ci --prefix tools/coordination-pilot
       - run: npm run test:coordination-pilot

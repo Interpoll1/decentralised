@@ -13,15 +13,8 @@
          as a preload and flipped to rel=stylesheet once it arrives; display=swap
          shows the fallback font until the real one is ready. (An @import inside
          the bundled CSS used to sit in the render-blocking path.) -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap" />
-    </noscript>
+    <!-- Plain stylesheet (no onload swap): the CSP forbids inline event handlers. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Cormorant+Garamond:ital@1&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
@@ -112,9 +105,9 @@
         <div style="opacity:.75">Connecting to peers…</div>
         <div id="boot-slow" style="display:none;max-width:320px;font-size:13px;opacity:.8">
           This is taking longer than usual.
-          <a href="" onclick="location.reload();return false" style="color:#ff7a70">Reload</a>
+          <a href="" id="boot-reload" style="color:#ff7a70">Reload</a>
         </div>
-        <script>setTimeout(function(){var e=document.getElementById('boot-slow');if(e)e.style.display='block'},15000)</script>
+        <script>setTimeout(function(){var e=document.getElementById('boot-slow');if(e)e.style.display='block'},15000);document.getElementById('boot-reload').addEventListener('click',function(e){e.preventDefault();location.reload()})</script>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

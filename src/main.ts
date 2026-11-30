@@ -248,7 +248,8 @@ function renderStaticFatal(): void {
         <div style="font-size:40px">⚠️</div>
         <h1 style="font-size:20px;margin:12px 0 8px">Something went wrong</h1>
         <p style="font-size:14px;color:#c0c0c0;line-height:1.5;margin:0 0 20px">The app couldn't start. Reloading usually fixes it.</p>
-        <button onclick="location.reload()" style="border:1px solid #e6e6e6;background:#e6e6e6;color: #111214;font-size:14px;padding:10px 18px;border-radius:10px;min-height:44px;cursor:pointer">Reload</button>
+        <button id="fatal-reload" style="border:1px solid #e6e6e6;background:#e6e6e6;color: #111214;font-size:14px;padding:10px 18px;border-radius:10px;min-height:44px;cursor:pointer">Reload</button>
       </div>
     </div>`;
+  root.querySelector('#fatal-reload')?.addEventListener('click', () => location.reload());
 }
