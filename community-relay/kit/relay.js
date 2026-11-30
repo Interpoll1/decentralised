@@ -10,6 +10,9 @@ import Gun from 'gun';
 import http from 'http';
 import express from 'express';
 import cors from 'cors';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
 
 const PORT = parseInt(process.env.PORT || '8765', 10);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -29,7 +32,11 @@ app.get(['/', '/health'], (_req, res) => {
     upstream: UPSTREAM,
   });
 });
-app.use(Gun.serve);
+// SECURITY: do not use Gun.serve. Its `/gun/<path>` branch streams any file on
+// disk with no `..` filtering (GET /gun/../../../../etc/passwd returned the file,
+// and a trailing / listed directories). Sync runs over the WebSocket that
+// Gun({ web: server }) attaches; HTTP only ever needed /gun.js.
+app.get('/gun.js', (_req, res) => res.type('text/javascript').sendFile(require.resolve('gun/gun.js')));
 
 const server = http.createServer(app);
 const gun = Gun({ web: server, file: DATA_DIR, radisk: true, peers: UPSTREAM });

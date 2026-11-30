@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --prefix tools/coordination-pilot
       - run: npm run test:coordination-pilot
       - run: npm ci --prefix community-relay/kit
+      - run: npm run test:relay-kit
       - run: npx playwright install --with-deps chromium
       - run: npm run test:poll-first-use
       - run: npm run build
