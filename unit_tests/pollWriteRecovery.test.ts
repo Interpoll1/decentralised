@@ -79,3 +79,36 @@ it('repair puts both copies again: on reconnect, and after a pause', async () =>
     vi.useRealTimers();
   }
 });
+
+it('a private poll on a silent relay skips read-back retries, and its repair never revives a used code', async () => {
+  vi.spyOn(service, 'verifyRelayPersistence').mockResolvedValue(null);
+  const once = vi.spyOn(service, 'onceNode').mockResolvedValue(null);
+  let repairOnReconnect: (() => Promise<void>) | null = null;
+  vi.spyOn(service, 'scheduleCreateRepair').mockImplementation((_r: unknown, _o: unknown, fn: any) => { repairOnReconnect = fn; });
+  const puts: Array<[string, unknown]> = [];
+  const { GunService } = await import('../src/services/gunService');
+  const realGetGun = (GunService as any).getGun;
+  (GunService as any).getGun = () => {
+    const node = (path = ''): any => ({ path, get: (k: string) => node(path + '/' + k), put: (v: unknown) => { puts.push([path, v]); } });
+    return node();
+  };
+  try {
+    const result = await PollService.createPoll({ ...data, isPrivate: true, inviteCodeCount: 3 } as any, 'poll-fixture');
+    expect((result as any).inviteCodes).toHaveLength(3);
+    // No chained read-backs while creating: they can't answer on a silent relay.
+    expect(once).not.toHaveBeenCalled();
+    const byCode = puts.filter(([p]) => p.includes('/inviteCodesByCode/'));
+    expect(byCode).toHaveLength(6); // 3 codes x (root + community)
+
+    // Reconnect: the relay already has one code marked used; leave it alone.
+    puts.length = 0;
+    const usedCode = (result as any).inviteCodes[0].trim().toUpperCase();
+    once.mockImplementation(async (n: any) => (n.path.endsWith('/inviteCodesByCode/' + usedCode) ? { used: true } : null));
+    await repairOnReconnect!();
+    const repaired = puts.filter(([p]) => p.includes('/inviteCodesByCode/'));
+    expect(repaired).toHaveLength(4);
+    expect(repaired.some(([p]) => p.endsWith('/' + usedCode))).toBe(false);
+  } finally {
+    (GunService as any).getGun = realGetGun;
+  }
+});

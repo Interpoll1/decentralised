@@ -865,10 +865,11 @@ export class PollService {
    * republish loop only notices a missing root copy, so this covers the
    * community copy that the feed reads. Puts are idempotent.
    */
-  private static scheduleCreateRepair(record: any, optionsMap: any): void {
+  private static scheduleCreateRepair(record: any, optionsMap: any, onReconnect: (() => Promise<void>) | null = null): void {
     const unsubscribe = GunService.onReconnect(() => {
       unsubscribe();
       this.warmPollCache(record, optionsMap);
+      void onReconnect?.().catch(() => { /* best effort */ });
     });
     setTimeout(() => this.warmPollCache(record, optionsMap), 15_000);
   }
@@ -1269,8 +1270,9 @@ export class PollService {
     ]);
     if (writesTimedOut) {
       logPollDebug('create', 'Relay did not acknowledge in time; poll is saved locally and will be republished', { pollId });
-      this.scheduleCreateRepair(gunPoll, optionsMap);
     }
+    // Private polls: fill-if-missing for invite codes, run on reconnect only.
+    let inviteRepair: (() => Promise<void>) | null = null;
 
     if (poll.isPrivate) {
       const rawInviteCount = Number(data.inviteCodeCount);
@@ -1286,67 +1288,96 @@ export class PollService {
           key !== '_' && Boolean(entry && typeof entry === 'object' && typeof (entry as Record<string, any>).code === 'string')
         )).length;
       };
-      const inviteCodesListDeadline = Date.now() + 30000;
-      let listConfirmed = false;
-      for (let attempt = 1; attempt <= 3 && !listConfirmed && Date.now() < inviteCodesListDeadline; attempt += 1) {
-        await Promise.all([
-          this.putPromise(this.getPollPath(pollId).get('inviteCodes'), codesMap, { ...inviteCodesWriteOptions, label: `invite codes write (attempt ${attempt})` }),
-          this.putPromise(communityPolls.get(pollId).get('inviteCodes'), codesMap, { ...inviteCodesWriteOptions, label: `community invite codes write (attempt ${attempt})` }),
-        ]);
-        const [rootList, communityList] = await Promise.all([
-          this.onceNode<any>(this.getPollPath(pollId).get('inviteCodes'), 1200),
-          this.onceNode<any>(communityPolls.get(pollId).get('inviteCodes'), 1200),
-        ]);
-        const rootCount = countStoredInviteCodes(rootList);
-        const communityCount = countStoredInviteCodes(communityList);
-        listConfirmed = rootCount >= inviteCodes.length && communityCount >= inviteCodes.length;
-        if (!listConfirmed) {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-        }
-      }
-      if (!listConfirmed) {
-        logPollDebug('create', 'Invite code list write timed out вЂ” will sync on relay reconnect', { pollId });
-      }
       const mainByCode      = this.getPollPath(pollId).get('inviteCodesByCode');
       const communityByCode = communityPolls.get(pollId).get('inviteCodesByCode');
       const byCodeWriteOptions = { timeoutMs: 4000, resolveOnTimeout: true } as const;
       const byCodeWriteDeadline = Date.now() + 45000;
       const byCodeChunkSize = 20;
       const normalizedCodes = inviteCodes.map((code) => code.trim().toUpperCase()).filter(Boolean);
-      for (let start = 0; start < normalizedCodes.length; start += byCodeChunkSize) {
-        let pendingCodes = normalizedCodes.slice(start, start + byCodeChunkSize);
-        for (let attempt = 1; pendingCodes.length > 0 && attempt <= 3 && Date.now() < byCodeWriteDeadline; attempt += 1) {
-          await Promise.all(
-            pendingCodes.flatMap((codeKey) => ([
-              this.putPromise(mainByCode.get(codeKey), { used: false }, { ...byCodeWriteOptions, label: `invite by-code write (${codeKey})` }),
-              this.putPromise(communityByCode.get(codeKey), { used: false }, { ...byCodeWriteOptions, label: `community invite by-code write (${codeKey})` }),
-            ])),
-          );
-
-          const checks = await Promise.all(
-            pendingCodes.map(async (codeKey) => {
-              const [mainEntry, communityEntry] = await Promise.all([
-                this.onceNode<any>(mainByCode.get(codeKey), 800),
-                this.onceNode<any>(communityByCode.get(codeKey), 800),
-              ]);
-              const mainOk = Boolean(mainEntry && typeof mainEntry === 'object');
-              const communityOk = Boolean(communityEntry && typeof communityEntry === 'object');
-              return { codeKey, ok: mainOk && communityOk };
-            }),
-          );
-          pendingCodes = checks.filter((item) => !item.ok).map((item) => item.codeKey);
-          if (pendingCodes.length > 0) {
-            await new Promise((resolve) => setTimeout(resolve, 200));
+      if (writesTimedOut) {
+        // The relay isn't answering: read-backs (chained Gun reads) can't
+        // succeed, so retrying them only made a private poll take ~90s.
+        // Write everything once into the local graph.
+        this.getPollPath(pollId).get('inviteCodes').put(this.sanitizeForGun(codesMap));
+        communityPolls.get(pollId).get('inviteCodes').put(this.sanitizeForGun(codesMap));
+        for (const codeKey of normalizedCodes) {
+          mainByCode.get(codeKey).put({ used: false });
+          communityByCode.get(codeKey).put({ used: false });
+        }
+        // On reconnect, fill in only entries the relay is missing. Never
+        // re-put one that exists: Gun is last-write-wins, so writing
+        // { used: false } again would revive a code a voter already used.
+        const createdAt = Date.now();
+        inviteRepair = async () => {
+          if (Date.now() - createdAt > 10 * 60_000) return;
+          for (const node of [this.getPollPath(pollId).get('inviteCodes'), communityPolls.get(pollId).get('inviteCodes')]) {
+            if (!(await this.onceNode<any>(node, 1500))) node.put(this.sanitizeForGun(codesMap));
+          }
+          for (const codeKey of normalizedCodes) {
+            for (const node of [mainByCode.get(codeKey), communityByCode.get(codeKey)]) {
+              if (!(await this.onceNode<any>(node, 1500))) node.put({ used: false });
+            }
+          }
+        };
+      } else {
+        const inviteCodesListDeadline = Date.now() + 30000;
+        let listConfirmed = false;
+        for (let attempt = 1; attempt <= 3 && !listConfirmed && Date.now() < inviteCodesListDeadline; attempt += 1) {
+          await Promise.all([
+            this.putPromise(this.getPollPath(pollId).get('inviteCodes'), codesMap, { ...inviteCodesWriteOptions, label: `invite codes write (attempt ${attempt})` }),
+            this.putPromise(communityPolls.get(pollId).get('inviteCodes'), codesMap, { ...inviteCodesWriteOptions, label: `community invite codes write (attempt ${attempt})` }),
+          ]);
+          const [rootList, communityList] = await Promise.all([
+            this.onceNode<any>(this.getPollPath(pollId).get('inviteCodes'), 1200),
+            this.onceNode<any>(communityPolls.get(pollId).get('inviteCodes'), 1200),
+          ]);
+          const rootCount = countStoredInviteCodes(rootList);
+          const communityCount = countStoredInviteCodes(communityList);
+          listConfirmed = rootCount >= inviteCodes.length && communityCount >= inviteCodes.length;
+          if (!listConfirmed) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
           }
         }
-        if (pendingCodes.length > 0) {
-          logPollDebug('create', 'Invite by-code entries timed out', { pollId, pendingCodes: pendingCodes.length }); // non-fatal: will sync
+        if (!listConfirmed) {
+          logPollDebug('create', 'Invite code list write timed out вЂ” will sync on relay reconnect', { pollId });
+        }
+        for (let start = 0; start < normalizedCodes.length; start += byCodeChunkSize) {
+          let pendingCodes = normalizedCodes.slice(start, start + byCodeChunkSize);
+          for (let attempt = 1; pendingCodes.length > 0 && attempt <= 3 && Date.now() < byCodeWriteDeadline; attempt += 1) {
+            await Promise.all(
+              pendingCodes.flatMap((codeKey) => ([
+                this.putPromise(mainByCode.get(codeKey), { used: false }, { ...byCodeWriteOptions, label: `invite by-code write (${codeKey})` }),
+                this.putPromise(communityByCode.get(codeKey), { used: false }, { ...byCodeWriteOptions, label: `community invite by-code write (${codeKey})` }),
+              ])),
+            );
+
+            const checks = await Promise.all(
+              pendingCodes.map(async (codeKey) => {
+                const [mainEntry, communityEntry] = await Promise.all([
+                  this.onceNode<any>(mainByCode.get(codeKey), 800),
+                  this.onceNode<any>(communityByCode.get(codeKey), 800),
+                ]);
+                const mainOk = Boolean(mainEntry && typeof mainEntry === 'object');
+                const communityOk = Boolean(communityEntry && typeof communityEntry === 'object');
+                return { codeKey, ok: mainOk && communityOk };
+              }),
+            );
+            pendingCodes = checks.filter((item) => !item.ok).map((item) => item.codeKey);
+            if (pendingCodes.length > 0) {
+              await new Promise((resolve) => setTimeout(resolve, 200));
+            }
+          }
+          if (pendingCodes.length > 0) {
+            logPollDebug('create', 'Invite by-code entries timed out', { pollId, pendingCodes: pendingCodes.length }); // non-fatal: will sync
+          }
         }
       }
       (poll as any).inviteCodes = inviteCodes;
       logPollDebug('create', 'Private invite codes generated', { pollId, inviteCount });
     }
 
+
+    if (writesTimedOut) this.scheduleCreateRepair(gunPoll, optionsMap, inviteRepair);
 
     const relayConfirmed = await this.verifyRelayPersistence(pollId);
     // Without the relay's own answer, a connected socket that never ACKed is not a confirmation.
