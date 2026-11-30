@@ -265,3 +265,19 @@ test('after voting, a public poll invites sharing and renders a share image', as
   ]);
   expect(download.suggestedFilename()).toMatch(/^echo-poll-.*\.png$/);
 });
+
+test('poll templates fill options and ask before replacing typed ones', async ({ context, page }) => {
+  await mockRelay(context);
+  await page.goto('/create-poll');
+  const inputs = page.locator('.option-row input');
+  await page.locator('[data-template="yes-no-maybe"]').click();
+  await expect(inputs).toHaveCount(3);
+  await expect(inputs.nth(2)).toHaveValue('Maybe');
+  await page.locator('[data-template="yes-no"]').click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(inputs).toHaveCount(3);
+  await page.locator('[data-template="surprise"]').click();
+  await page.getByRole('button', { name: 'Replace' }).click();
+  await expect(page.getByPlaceholder('What would you like to ask?')).not.toHaveValue('');
+  expect(await inputs.count()).toBeGreaterThanOrEqual(2);
+});

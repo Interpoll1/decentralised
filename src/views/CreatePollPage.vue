@@ -84,11 +84,16 @@
             <ion-icon :icon="listOutline"></ion-icon> {{ $ui("Poll Options") }} <span class="count-chip">{{ options.length }}/10</span>
           </div>
 
+          <div class="template-row" role="group" :aria-label="$ui('Quick start')">
+            <button v-for="t in POLL_TEMPLATES" :key="t.id" type="button" class="template-chip" :data-template="t.id" @click="applyTemplate(t.id)">{{ $ui(t.label) }}</button>
+            <button type="button" class="template-chip template-chip--surprise" data-template="surprise" @click="applySurprise">🎲 {{ $ui("Surprise me") }}</button>
+          </div>
+
           <div class="options-list">
             <div v-for="(option, index) in options" :key="option.id" class="option-row">
               <span class="option-num">{{ index + 1 }}</span>
               <div class="field-wrap flex1">
-                <input class="field-native" :class="{ 'field-dup': duplicateOptionIds.has(option.id) }" v-model="options[index].text" :placeholder="`Option ${index + 1}`" :maxlength="100" :aria-invalid="duplicateOptionIds.has(option.id)" />
+                <input class="field-native" :class="{ 'field-dup': duplicateOptionIds.has(option.id) }" v-model="options[index].text" :placeholder="formatUi('Option {p0}', { p0: index + 1 })" :maxlength="100" :aria-invalid="duplicateOptionIds.has(option.id)" />
               </div>
               <button v-if="options.length > 2" class="icon-btn danger" @click="removeOption(index)" :title="$ui('Remove')">
                 <ion-icon :icon="closeCircleOutline"></ion-icon>
@@ -328,10 +333,19 @@ ion-content { --background: transparent; }
   .hero-title { font-size: 22px; }
   .create-page { padding: 16px 12px 60px; }
 }
+.template-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+.template-row::-webkit-scrollbar { display: none; }
+.template-chip {
+  flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--app-border-strong); background: transparent; color: var(--app-text); font: inherit; font-size: 13px; font-weight: 600;
+}
+.template-chip:hover { border-color: var(--app-accent); }
+.template-chip--surprise { border-color: rgba(var(--app-accent-rgb), 0.5); color: var(--app-accent); }
 </style>
 
 <script setup lang="ts">
-import { ui, formatUi } from "../i18n";
+import { ui, formatUi, currentLanguage } from "../i18n";
+import { POLL_TEMPLATES, weekdayNames, pickSurprise } from "../utils/pollTemplates";
 import { ref, computed, watch, onMounted } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -396,8 +410,36 @@ const communityStore = useCommunityStore();
 const pollStore = usePollStore();
 type PollOptionDraft = { id: string; text: string };
 
-function createOptionDraft(): PollOptionDraft {
-  return { id: `opt-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, text: '' };
+function createOptionDraft(text = ''): PollOptionDraft {
+  return { id: `opt-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, text };
+}
+
+// ── Quick-start templates ──
+async function confirmReplaceOptions(includeQuestion = false): Promise<boolean> {
+  const typed = options.value.some(o => o.text.trim()) || (includeQuestion && !!question.value.trim());
+  if (!typed) return true;
+  const alert = await alertController.create({
+    header: ui('Replace your options?'),
+    message: ui('This template will replace the options you have typed.'),
+    buttons: [{ text: ui('Cancel'), role: 'cancel' }, { text: ui('Replace'), role: 'confirm' }],
+  });
+  await alert.present();
+  const { role } = await alert.onDidDismiss();
+  return role === 'confirm';
+}
+async function applyTemplate(id: string) {
+  const template = POLL_TEMPLATES.find(t => t.id === id);
+  if (!template || !(await confirmReplaceOptions())) return;
+  const texts = id === 'days' ? weekdayNames(currentLanguage.value) : template.options().map(t => ui(t));
+  options.value = texts.slice(0, 10).map(t => createOptionDraft(t));
+}
+let lastSurprise: string | null = null;
+async function applySurprise() {
+  if (!(await confirmReplaceOptions(true))) return;
+  const pick = pickSurprise(lastSurprise);
+  lastSurprise = pick.question;
+  question.value = ui(pick.question);
+  options.value = pick.options.map(t => createOptionDraft(ui(t)));
 }
 
 const selectedCommunity = ref<Community | null>(null);
