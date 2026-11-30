@@ -453,6 +453,24 @@ test('the results recap can be dismissed and stays dismissed', async ({ context,
   await expect(page.getByRole('region', { name: 'Results are in' })).toHaveCount(0);
 });
 
+test('an embedded multiple-choice poll takes more than one pick', async ({ context, page }) => {
+  await mockRelay(context, makePoll({ allowMultipleChoices: true }));
+  await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1`);
+  const embed = page.locator('.embed-poll');
+  await expect(embed.getByText('You can select multiple options')).toBeVisible({ timeout: 15000 });
+  const cast = embed.getByRole('button', { name: 'Cast Vote' });
+  await expect(cast).toBeDisabled();
+  await embed.getByRole('checkbox', { name: 'Friday evening' }).click();
+  await embed.getByRole('checkbox', { name: 'Saturday morning' }).click();
+  await cast.click();
+  await expect(embed.locator('.ep-row.mine')).toHaveCount(2, { timeout: 20000 });
+  const stored = await page.evaluate(async () => {
+    const { StorageService } = await import('/src/services/storageService.ts');
+    return (await StorageService.getVotesByPoll('poll-first-use-local')).at(-1)?.optionIds;
+  });
+  expect(stored).toEqual(['Friday evening', 'Saturday morning']);
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

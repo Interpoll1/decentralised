@@ -24,7 +24,18 @@
     </ion-card-header>
 
     <ion-card-content v-if="!hasAlreadyVoted">
-      <ion-radio-group v-model="selectedOption">
+      <template v-if="multiChoice">
+        <p class="multi-hint">{{ $ui("You can select multiple options") }}</p>
+        <ion-item v-for="(option, index) in poll.options" :key="getOptionKey(option, index)">
+          <ion-checkbox
+            :checked="selectedOptions.includes(getOptionValue(option))"
+            label-placement="end"
+            justify="start"
+            @ionChange="toggleOption(getOptionValue(option), $event.detail.checked)"
+          >{{ getOptionLabel(option, index) }}</ion-checkbox>
+        </ion-item>
+      </template>
+      <ion-radio-group v-else v-model="selectedOption">
         <ion-item v-for="(option, index) in poll.options" :key="getOptionKey(option, index)">
           <ion-radio :value="getOptionValue(option)">{{ getOptionLabel(option, index) }}</ion-radio>
         </ion-item>
@@ -38,7 +49,7 @@
 
       <ion-button
         expand="block"
-        :disabled="!selectedOption || isSubmitting"
+        :disabled="!chosen.length || isSubmitting"
         @click="submitVote"
         class="mt-4"
       >
@@ -63,6 +74,7 @@ import {
   IonCardContent,
   IonRadioGroup,
   IonRadio,
+  IonCheckbox,
   IonItem,
   IonButton,
   IonIcon,
@@ -94,6 +106,15 @@ const chainStore = useChainStore();
 const pollStore = usePollStore();
 const router = useRouter();
 const selectedOption = ref('');
+// Multi-choice polls: the poll page already offered checkboxes; embeds and /vote
+// used to force a single pick here.
+const multiChoice = computed(() => !!(props.poll as { allowMultipleChoices?: boolean }).allowMultipleChoices);
+const selectedOptions = ref<string[]>([]);
+const chosen = computed(() => (multiChoice.value ? selectedOptions.value : (selectedOption.value ? [selectedOption.value] : [])));
+function toggleOption(value: string, checked: boolean) {
+  const rest = selectedOptions.value.filter(v => v !== value);
+  selectedOptions.value = checked ? [...rest, value] : rest;
+}
 const isSubmitting = ref(false);
 const hasAlreadyVoted = ref(false);
 
@@ -127,13 +148,15 @@ watch(
   () => props.poll.id,
   async (pollId) => {
     selectedOption.value = '';
+    selectedOptions.value = [];
     isSubmitting.value = false;
     hasAlreadyVoted.value = await VoteTrackerService.hasVoted(pollId);
   },
 );
 
 const submitVote = async () => {
-  if (!selectedOption.value || isSubmitting.value) return;
+  const picks = [...chosen.value];
+  if (!picks.length || isSubmitting.value) return;
   if (isPollExpired(props.poll)) {
     const toast = await toastController.create({ message: ui("This poll has ended."), duration: 2500, color: 'medium' });
     await toast.present();
@@ -204,8 +227,8 @@ const submitVote = async () => {
 
     const vote: Vote = {
       pollId: props.poll.id,
-      choice: selectedOption.value,
-      optionIds: [selectedOption.value],
+      choice: picks.join(', '),
+      optionIds: picks,
       ...evidence,
       timestamp: Date.now(),
       deviceId
@@ -233,7 +256,6 @@ const submitVote = async () => {
     const reservationTokenForSync = authorization.reservationToken;
     const inviteCodeForSync = inviteCode;
     const inviteReservationIdForSync = inviteReservationId;
-    const selectedOptionValue = selectedOption.value;
     const pollOptionsForSync = [...(props.poll.options as any[])];
 
     void (async () => {
@@ -271,12 +293,11 @@ const submitVote = async () => {
       }
 
       try {
-        const matchedOption = pollOptionsForSync.find((o: any) => {
-          if (typeof o === 'string') return false;
-          return o.text === selectedOptionValue || o.id === selectedOptionValue;
-        });
-        if (matchedOption?.id) {
-          await pollStore.voteOnPoll(pollIdForSync, [matchedOption.id], props.poll);
+        const matchedIds = pollOptionsForSync
+          .filter((o: any) => typeof o !== 'string' && o.id && (picks.includes(o.text) || picks.includes(o.id)))
+          .map((o: any) => o.id as string);
+        if (matchedIds.length) {
+          await pollStore.voteOnPoll(pollIdForSync, matchedIds, props.poll);
         }
       } catch (gunErr) {
         console.warn('Gun poll count update failed:', gunErr);
@@ -367,6 +388,7 @@ function getOptionKey(option: RawOption, index: number): string {
 </script>
 
 <style scoped>
+.multi-hint { margin: 0 0 6px; font-size: 13px; color: var(--app-text-muted); }
 .voted-warning {
   padding: 16px;
   background: rgba(var(--ion-color-warning-rgb), 0.06);
