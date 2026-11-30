@@ -911,6 +911,10 @@ function formatChatTime(timestamp: number): string {
 .ct-empty__title { margin: 6px 0 0; font-size: 17px; font-weight: 700; color: var(--app-text); }
 .ct-empty__sub { margin: 0; max-width: 300px; font-size: 13.5px; line-height: 1.5; color: var(--app-text-muted); }
 .ct-empty__cta { margin-top: 10px; padding: 11px 26px; }
+/* The link button only looked right where its row stretched it; here it shrank to
+   text height. Both empty-state actions share one 44px touch target. */
+.ct-empty__ctas .open-btn, .ct-empty__ctas .ct-linkbtn { min-height: 44px; margin-top: 10px; }
+.ct-empty__ctas .ct-linkbtn { padding: 0 22px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ct-skel__avatar, .ct-skel__lines span, .mini-spinner { animation: none; }
