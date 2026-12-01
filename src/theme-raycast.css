@@ -23,6 +23,18 @@ body.dark {
   --app-accent-bright: #ffffff;
   --app-accent-rgb: 230, 230, 230;
   --app-brand: #ff6363;
+  --ion-color-success-contrast: #04110c;
+  --ion-color-success-contrast-rgb: 4, 17, 12;
+  --ion-color-success-shade: #2db989;
+  --ion-color-success-tint: #48d7a3;
+  --ion-color-warning-contrast: #1a1301;
+  --ion-color-warning-contrast-rgb: 26, 19, 1;
+  --ion-color-warning-shade: #ddb326;
+  --ion-color-warning-tint: #fcc943;
+  --ion-color-danger-contrast: #160404;
+  --ion-color-danger-contrast-rgb: 22, 4, 4;
+  --ion-color-danger-shade: #da6363;
+  --ion-color-danger-tint: #f98686;
   --app-ink: #e6e6e6;
   --app-ink-rgb: 230, 230, 230;
   --app-success: #59d499;

@@ -109,24 +109,25 @@
 
   --ion-color-success: var(--app-success);
   --ion-color-success-rgb: var(--app-success-rgb);
-  --ion-color-success-contrast: #04110c;
-  --ion-color-success-contrast-rgb: 4, 17, 12;
-  --ion-color-success-shade: #2db989;
-  --ion-color-success-tint: #48d7a3;
+  /* Light values; dark mode restores the near-black text in theme-raycast. */
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #127136;
+  --ion-color-success-tint: #2c8d50;
 
   --ion-color-warning: var(--app-warning);
   --ion-color-warning-rgb: var(--app-warning-rgb);
-  --ion-color-warning-contrast: #1a1301;
-  --ion-color-warning-contrast-rgb: 26, 19, 1;
-  --ion-color-warning-shade: #ddb326;
-  --ion-color-warning-tint: #fcc943;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc6422;
 
   --ion-color-danger: var(--app-danger);
   --ion-color-danger-rgb: var(--app-danger-rgb);
-  --ion-color-danger-contrast: #160404;
-  --ion-color-danger-contrast-rgb: 22, 4, 4;
-  --ion-color-danger-shade: #da6363;
-  --ion-color-danger-tint: #f98686;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c03333;
 
   --ion-color-medium: var(--app-text-muted);
   --ion-color-medium-rgb: 138, 143, 152;
