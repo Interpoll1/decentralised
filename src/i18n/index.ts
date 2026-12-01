@@ -121,6 +121,9 @@ export function relativeTime(timestamp: number): string {
   return localeDate(timestamp);
 }
 export function remainingTime(expiresAt: number, expired: boolean): string {
+  if (expired) return ui('Ended');
+  // 0 or missing means no deadline (see isPollExpired), not "ended in 1970".
+  if (!(Number(expiresAt) > 0)) return ui('No deadline');
   const remaining = expiresAt - Date.now();
   if (expired || remaining <= 0) return ui('Ended');
   const minutes = Math.floor(remaining / 60000);

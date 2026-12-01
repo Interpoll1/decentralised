@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import en from '../src/i18n/locales/en.json';
 import uk from '../src/i18n/locales/uk.json';
-import { i18n, ui, formatUi, countUi, localeDate, detectLanguage, initializeLanguage, setLanguage, currentLanguage, languagePreference, LANGUAGE_KEY, loadUkrainian, languageReady } from '../src/i18n';
+import { i18n, ui, formatUi, countUi, remainingTime, localeDate, detectLanguage, initializeLanguage, setLanguage, currentLanguage, languagePreference, LANGUAGE_KEY, loadUkrainian, languageReady } from '../src/i18n';
 
 // The Ukrainian catalog is loaded on demand in the app; load it once up front here.
 beforeAll(() => loadUkrainian());
@@ -83,4 +83,12 @@ it('ships no catalog for English and reports readiness for the active language',
   await languageReady();
   expect(ui('Settings')).toBe('Налаштування');
   expect(ui('Copy that is not in any catalog')).toBe('Copy that is not in any catalog');
+});
+
+it('remainingTime: no deadline is not "Ended", a passed one is', () => {
+  setLanguage('en');
+  expect(remainingTime(0, false)).toBe('No deadline');
+  expect(remainingTime(Date.now() - 1000, false)).toBe('Ended');
+  expect(remainingTime(Date.now() + 3 * 3_600_000 + 60_000, false)).toMatch(/^3h \d+m? left$|^3 ?h/);
+  expect(remainingTime(Date.now() + 86_400_000 * 2, true)).toBe('Ended');
 });

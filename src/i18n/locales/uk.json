@@ -1965,5 +1965,6 @@
   "This space was changed by someone other than its creator, so Echo won't show it.": "Цю спільноту змінив хтось інший, а не її творець, тож Echo її не показує.",
   "This one's settled. What's the next question?": "Тут усе вирішено. Яке наступне питання?",
   "Ask a follow-up": "Поставити наступне питання",
-  "Follow-up: {p0}": "Продовження: {p0}"
+  "Follow-up: {p0}": "Продовження: {p0}",
+  "No deadline": "Без терміну"
 }

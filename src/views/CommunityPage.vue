@@ -449,6 +449,7 @@ ion-content {
 </style>
 
 <script setup lang="ts">
+import { isPollExpired } from '../utils/pollExpiry';
 import { ui, formatUi, countUi } from "../i18n";
 import { ref, computed, watchEffect, watch, onUnmounted, defineAsyncComponent } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
@@ -749,7 +750,7 @@ const displayedContent = computed(() => {
       communityId: poll.communityId,
       title: poll.question || '',
       content: `${poll.description || ''} ${optionText}`.trim(),
-      engagementScore: Math.max(0, poll.totalVotes) + (poll.isExpired ? 0 : 2),
+      engagementScore: Math.max(0, poll.totalVotes) + (isPollExpired(poll) ? 0 : 2),
     };
   });
 

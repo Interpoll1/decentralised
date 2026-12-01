@@ -30,7 +30,7 @@
           <span class="identity-badge" :class="authorIdentityClass">{{ $ui(authorIdentityLabel) }}</span>
           <span class="separator">·</span>
           <span class="timestamp">{{ formatTime(poll.createdAt) }}</span>
-          <span v-if="poll.isExpired" class="expired-badge">{{ $ui("Ended") }}</span>
+          <span v-if="ended" class="expired-badge">{{ $ui("Ended") }}</span>
           <span v-if="flagged && filterAction === 'flag'" class="flag-badge">
             <ion-icon :icon="warningOutline"></ion-icon>
           </span>
@@ -125,7 +125,7 @@
           </div>
 
           <!-- Time remaining -->
-          <div class="stat-item">
+          <div class="stat-item" :class="{ 'stat-item--closing': closingSoon }">
             <ion-icon :icon="timeOutline"></ion-icon>
             <span>{{ getTimeRemaining() }}</span>
           </div>
@@ -191,6 +191,7 @@ import type { PollOption } from '../types/poll';
 import { useVerifiedPollResults } from '../composables/useVerifiedPollResults';
 import { useVotedPolls } from '../composables/useVotedPolls';
 import { resultsVisible as canSeeResults } from '../utils/resultsVisibility';
+import { isPollExpired } from '../utils/pollExpiry';
 import { shareLink } from '../composables/useShare';
 import type { FilterAction } from '../services/moderationService';
 import { generatePseudonym } from '../utils/pseudonym';
@@ -295,7 +296,12 @@ function getOptionPercent(option: { votes: number }): number {
   return results.percent(option as PollOption);
 }
 
-function getTimeRemaining(): string { return remainingTime(props.poll.expiresAt, props.poll.isExpired); }
+// The stored isExpired flag is written once and never flipped; go by the deadline.
+const ended = computed(() => isPollExpired(props.poll));
+/** Last call: under six hours left on an open poll this device hasn't voted in. */
+const closingSoon = computed(() => !ended.value && !votedPolls.value.has(props.poll.id)
+  && Number(props.poll.expiresAt) > 0 && props.poll.expiresAt - Date.now() < 6 * 3_600_000);
+function getTimeRemaining(): string { return remainingTime(props.poll.expiresAt, ended.value); }
 function formatViewCount(n: number): string {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
   if (n >= 1_000)     return (n / 1_000).toFixed(1) + 'K';
@@ -432,6 +438,7 @@ function formatViewCount(n: number): string {
   margin: -6px 0 8px;
   letter-spacing: 0.01em;
 }
+.stat-item--closing { color: var(--ion-color-warning, #f59e0b); font-weight: 700; }
 .stat-item--timelock {
   color: #fbbf24; border-color: rgba(251,191,36,0.22); background: rgba(251,191,36,0.07);
 }
