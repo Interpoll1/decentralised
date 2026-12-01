@@ -596,10 +596,15 @@ function sendRtcSignal(toUserId: string, payload: Record<string, any>) {
 function waitForRtcSignal(fromUserId: string, kind: string, sess: string, timeoutMs: number): Promise<any> {
   return new Promise((resolve, reject) => {
     const key   = `${fromUserId}:${kind}:${sess}`;
-    const timer = setTimeout(() => { _rtcWaiters.delete(key); reject(new Error(`rtc-signal timeout: ${kind}`)); }, timeoutMs);
+    let gunChain: any = null;
+    const timer = setTimeout(() => {
+      _rtcWaiters.delete(key);
+      try { gunChain?.off?.(); } catch {}
+      reject(new Error(`rtc-signal timeout: ${kind}`));
+    }, timeoutMs);
     _rtcWaiters.set(key, (payload) => { clearTimeout(timer); _rtcWaiters.delete(key); resolve(payload); });
     const roomKey  = [myUserId, fromUserId].sort().join(':');
-    const gunChain = GunService.getGun().get('chat-p2p').get(roomKey).map().on((raw: any) => {
+    gunChain = GunService.getGun().get('chat-p2p').get(roomKey).map().on((raw: any) => {
       if (!raw) return;
       try {
         const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -615,6 +620,11 @@ function waitForRtcSignal(fromUserId: string, kind: string, sess: string, timeou
 
 let _iceQueue: any[] = [];
 let _iceHandler: ((c: any) => void) | null = null;
+// Gun subscriptions this view opens; each must be closed, or every call
+// attempt and every visit to the chat stacks another live listener.
+let _iceChain: any = null;
+let _wantChain: any = null;
+function offChain(chain: any) { try { chain?.off?.(); } catch { /* already gone */ } }
 
 function startIceQueue(fromUserId: string, sess: string) {
   _iceQueue = []; _iceHandler = null;
@@ -626,7 +636,8 @@ function startIceQueue(fromUserId: string, sess: string) {
   };
   _rtcWaiters.set(wildKey, handler);
   const roomKey = [myUserId, fromUserId].sort().join(':');
-  GunService.getGun().get('chat-p2p').get(roomKey).map().on((raw: any, key: string) => {
+  offChain(_iceChain);
+  _iceChain = GunService.getGun().get('chat-p2p').get(roomKey).map().on((raw: any, key: string) => {
     if (!raw || !key?.includes('ice')) return;
     try {
       const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -640,6 +651,7 @@ function startIceQueue(fromUserId: string, sess: string) {
 function stopIceQueue(fromUserId: string) {
   _rtcWaiters.delete(`${fromUserId}:ice:*`);
   _iceQueue = []; _iceHandler = null;
+  offChain(_iceChain); _iceChain = null;
 }
 
 function onNextIce(handler: (candidate: any) => void) {
@@ -926,7 +938,8 @@ function listenForIncomingP2P() {
 
   // Layer 2: Gun fallback
   const roomKey = [myUserId, recipientId.value].sort().join(':');
-  GunService.getGun().get('chat-p2p').get(roomKey).get('want-p2p').on(async (raw: any) => {
+  offChain(_wantChain);
+  _wantChain = GunService.getGun().get('chat-p2p').get(roomKey).get('want-p2p').on(async (raw: any) => {
     if (!raw) return;
     try {
       const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -1343,6 +1356,8 @@ onIonViewWillEnter(() => {
 onUnmounted(() => {
   if (myUserId && recipientId.value) stashHistory(`${myUserId}:${recipientId.value}`, messages.value);
   initGeneration++; disconnectChat(); closePeer();
+  offChain(_iceChain); _iceChain = null;
+  offChain(_wantChain); _wantChain = null;
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
