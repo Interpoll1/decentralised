@@ -20,6 +20,8 @@ export const STICKERS: StickerDef[] = [
   { id: 'town-crier', emoji: '📣', name: 'Town crier', hint: 'Share a poll with someone.' },
   { id: 'night-owl', emoji: '🦉', name: 'Night owl', hint: 'Vote between midnight and 4am.' },
   { id: 'taste-maker', emoji: '🎨', name: 'Taste maker', hint: 'Pick a new flavor in Settings.' },
+  { id: 'called-it', emoji: '🔮', name: 'Called it', hint: 'Pick the winner of a poll before it ends.' },
+  { id: 'good-sport', emoji: '🫡', name: 'Good sport', hint: 'Get outvoted and come back to see how it ended.', secret: true },
   { id: 'early', emoji: '🌱', name: 'Here before it was cool', hint: 'Join Echo during its first year.' },
   { id: 'snow-day', emoji: '❄️', name: 'Snow day', hint: 'Visit while it snows.', secret: true },
   { id: 'frog-whisperer', emoji: '🐸', name: 'Frog whisperer', hint: 'Say the magic word.', secret: true },

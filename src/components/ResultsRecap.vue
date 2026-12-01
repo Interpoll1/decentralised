@@ -23,6 +23,7 @@ import { PollService } from '../services/pollService';
 import { pollSharePath } from '../utils/shareUrls';
 import { dueRecaps, markRecapSeen, recapOutcome, type RecapOutcome, type WatchedPoll } from '../utils/resultsRecap';
 import { delightEvent, prefersReducedMotion } from '../composables/useDelight';
+import { awardSticker } from '../services/stickerService';
 import { formatUi, ui } from '../i18n';
 
 interface Row extends WatchedPoll { outcome: RecapOutcome | { kind: 'loading' } }
@@ -61,6 +62,8 @@ async function refresh() {
   await Promise.all(due.map(async entry => {
     const { question, outcome } = await loadOutcome(entry);
     rows.value = rows.value.map(r => (r.id === entry.id ? { ...r, question: question || r.question, outcome } : r));
+    if (outcome.kind === 'won') awardSticker('called-it');
+    else if (outcome.kind === 'lost') awardSticker('good-sport');
     if (outcome.kind === 'won' && !cheered && !prefersReducedMotion()) {
       cheered = true;
       delightEvent.value = { kind: 'hop', line: ui('You called it!'), at: Date.now() };

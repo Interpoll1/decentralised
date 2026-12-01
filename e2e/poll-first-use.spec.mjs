@@ -420,6 +420,7 @@ test('once a poll you voted in ends, Home tells you how it turned out', async ({
   const recap = page.getByRole('region', { name: 'Results are in' });
   await expect(recap).toContainText('Which day should we meet?', { timeout: 15000 });
   await expect(recap).toContainText('Called it. Friday evening won with 75%.');
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('interpoll_stickers_v1') || '{}')))).toContain('called-it');
   await recap.getByRole('button', { name: /Which day should we meet/ }).click();
   await expect(page).toHaveURL(/\/community\/community-first-use-local\/poll\/poll-first-use-local$/);
   await navigate(page, '/home');

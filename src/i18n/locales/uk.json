@@ -1932,5 +1932,9 @@
   "Couldn't find this profile. It may not have reached your device yet.": "Не вдалося знайти цей профіль. Можливо, він ще не синхронізувався з вашим пристроєм.",
   "Others see a different pseudonym on each post (default). Your posts are still signed with your key, so anyone reading the network can tell they come from the same person.": "Інші бачать новий псевдонім під кожним дописом (типово). Але дописи підписано вашим ключем, тож будь-хто, хто читає мережу, може зрозуміти, що їх написала одна людина.",
   "Codes keep casual visitors out, but they're stored on the network where a technical person could find them, so don't rely on them for high-stakes votes.": "Коди не пустять випадкових відвідувачів, але вони зберігаються в мережі, де технічно обізнана людина може їх знайти, тож не покладайтеся на них для важливих голосувань.",
-  "Delete key": "Видалити ключ"
+  "Delete key": "Видалити ключ",
+  "Called it": "Вгадано",
+  "Pick the winner of a poll before it ends.": "Оберіть варіант-переможця ще до завершення опитування.",
+  "Good sport": "Чесна гра",
+  "Get outvoted and come back to see how it ended.": "Програйте голосування й поверніться подивитися, чим усе скінчилося."
 }
