@@ -3,7 +3,7 @@ import { schnorr } from '@noble/curves/secp256k1.js';
 import { bytesToHex } from '@noble/hashes/utils';
 import { CryptoService } from '../src/services/cryptoService';
 import { canonicalJSON } from '../shared-validation/canonical.js';
-import { isForgedComment, isForgedPoll, isForgedPost } from '../src/utils/authorship';
+import { isForgedComment, isForgedCommunity, isForgedPoll, isForgedPost } from '../src/utils/authorship';
 
 const keypair = () => {
   const secret = schnorr.utils.randomSecretKey();
@@ -66,5 +66,28 @@ describe('isForgedComment', () => {
   it('accepts a signed comment and catches an edited one', () => {
     expect(isForgedComment(signedComment())).toBe(false);
     expect(isForgedComment({ ...signedComment(), content: 'Disagreed.' })).toBe(true);
+  });
+});
+
+describe('isForgedCommunity', () => {
+  const signedCommunity = (k = alice, over: Record<string, unknown> = {}) => {
+    const c: any = { id: 'c-frogs', name: 'frogs', displayName: 'Frogs', description: 'All about frogs', creatorId: k.pub, createdAt: 1_800_000_000_000, ...over };
+    c.creatorPubkey = k.pub;
+    c.creatorSignature = CryptoService.sign(CryptoService.hash(JSON.stringify({ name: c.name, displayName: c.displayName, description: c.description, creatorId: c.creatorId, timestamp: c.createdAt })), k.priv);
+    return c;
+  };
+  it('accepts a signed space and catches a rewritten description', () => {
+    expect(isForgedCommunity(signedCommunity())).toBe(false);
+    expect(isForgedCommunity({ ...signedCommunity(), description: 'Log in at evil.example to continue' })).toBe(true);
+  });
+  it("catches a space re-signed with someone else's key", () => {
+    expect(isForgedCommunity(signedCommunity(mallory, { creatorId: alice.pub }))).toBe(true);
+  });
+  it('accepts legacy spaces whose creatorId was the literal "current-user-id"', () => {
+    expect(isForgedCommunity(signedCommunity(alice, { creatorId: 'current-user-id' }))).toBe(false);
+  });
+  it('skips encrypted spaces, whose public node shows a placeholder', () => {
+    const c = signedCommunity();
+    expect(isForgedCommunity({ ...c, isEncrypted: true, name: '🔒 Private Community', description: 'This community is encrypted.' })).toBe(false);
   });
 });

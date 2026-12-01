@@ -1,4 +1,5 @@
 // src/stores/communityStore.ts
+import { isForgedCommunity } from '../utils/authorship';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import config from '@/config';
@@ -147,6 +148,8 @@ export const useCommunityStore = defineStore('community', () => {
   const currentCommunity  = ref<Community | null>(null);
   const isLoading         = ref(false);
   const joinedCommunities = ref<Set<string>>(new Set());
+  /** Ids seen only in a copy rewritten by someone other than the creator. */
+  const forgedCommunities = ref<ReadonlySet<string>>(new Set());
 
   let subscriptionStarted = false;
   let postsWarmupPromise: Promise<void> | null = null;
@@ -198,6 +201,11 @@ export const useCommunityStore = defineStore('community', () => {
 
   async function upsertCommunity(community: Community) {
     const resolved = await resolveAccessibleCommunity(community);
+    // Rewritten by someone other than the creator: keep any good copy we have.
+    if (isForgedCommunity(resolved)) {
+      forgedCommunities.value = new Set([...forgedCommunities.value, resolved.id]);
+      return;
+    }
     seen.add(resolved.id);
     const index = communities.value.findIndex(c => c.id === resolved.id);
     if (index >= 0) {
@@ -582,6 +590,11 @@ export const useCommunityStore = defineStore('community', () => {
 
       if (currentCommunity.value) {
         currentCommunity.value = await resolveAccessibleCommunity(currentCommunity.value);
+        if (isForgedCommunity(currentCommunity.value)) {
+          forgedCommunities.value = new Set([...forgedCommunities.value, communityId]);
+          currentCommunity.value = null;
+          return;
+        }
         await upsertCommunity(currentCommunity.value);
       }
     } catch (error) {
@@ -683,6 +696,7 @@ export const useCommunityStore = defineStore('community', () => {
     selectCommunity,
     joinCommunity,
     leaveCommunity,
+    forgedCommunities,
     markJoined,
     syncJoinedPrivateCommunitiesFromKeys,
     isJoined,

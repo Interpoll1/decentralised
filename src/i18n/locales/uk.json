@@ -1961,5 +1961,6 @@
   "Loaded content will appear here progressively while the rest syncs.": "Завантажене з’являтиметься тут поступово, поки решта синхронізується.",
   "This post was changed by someone other than its author, so Echo hid it.": "Цей допис змінив хтось інший, а не його автор, тож Echo його приховав.",
   "This poll was changed by someone other than its author, so Echo hid it.": "Це опитування змінив хтось інший, а не його автор, тож Echo його приховав.",
-  "This comment was changed by someone other than its author, so Echo hid it.": "Цей коментар змінив хтось інший, а не його автор, тож Echo його приховав."
+  "This comment was changed by someone other than its author, so Echo hid it.": "Цей коментар змінив хтось інший, а не його автор, тож Echo його приховав.",
+  "This space was changed by someone other than its creator, so Echo won't show it.": "Цю спільноту змінив хтось інший, а не її творець, тож Echo її не показує."
 }

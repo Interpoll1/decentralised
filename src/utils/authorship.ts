@@ -19,6 +19,7 @@
 import { PostService } from '../services/postService';
 import { verifyCommentSignature } from '../services/commentService';
 import { verifyPollSignature } from './pollSignature';
+import { CommunityService } from '../services/communityService';
 
 const HEX_KEY = /^[0-9a-f]{64}$/i;
 const cache = new Map<string, boolean>();
@@ -59,4 +60,17 @@ export function isForgedComment(comment: Signed & { content?: string; postId?: s
   if (keyNotAuthors(comment)) return true;
   return memo(`comment\u0000${comment.id}\u0000${comment.contentSignature}\u0000${comment.authorPubkey}\u0000${JSON.stringify(comment)}`,
     () => verifyCommentSignature(comment as any) === 'unverified');
+}
+
+/**
+ * Communities sign name, displayName, description, creatorId and createdAt.
+ * Encrypted (private) communities are skipped: their signature covers the real
+ * metadata, while the public node shows a placeholder (measured on production:
+ * the one community that failed verification was exactly such a case).
+ */
+export function isForgedCommunity(c: { id?: string; name?: string; displayName?: string; description?: string; creatorId?: string; creatorPubkey?: string; creatorSignature?: string; createdAt?: number; isEncrypted?: boolean } | null | undefined): boolean {
+  if (!c?.creatorSignature || c.isEncrypted) return false;
+  if (c.creatorPubkey && HEX_KEY.test(c.creatorId || '') && c.creatorPubkey.toLowerCase() !== (c.creatorId || '').toLowerCase()) return true;
+  return memo(`community\u0000${c.id}\u0000${c.creatorSignature}\u0000${c.creatorPubkey}\u0000${c.creatorId}\u0000${c.createdAt}\u0000${c.name}\u0000${c.displayName}\u0000${c.description}`,
+    () => CommunityService.verifyCommunitySignature(c as any) === 'unverified');
 }

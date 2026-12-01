@@ -17,6 +17,10 @@
     <ion-content>
       <BurstOverlay />
       <DesktopPageShell>
+      <!-- Only a copy rewritten by someone other than the creator reached us. -->
+      <p v-if="!community && communityStore.forgedCommunities.has(communityId)" class="community-forged" role="note">
+        {{ $ui("This space was changed by someone other than its creator, so Echo won't show it.") }}
+      </p>
       <!-- Community Header -->
       <div v-if="community" class="community-header">
         <div class="community-top">
@@ -208,6 +212,7 @@
 </template>
 
 <style scoped>
+.community-forged { margin: 24px 16px; padding: 16px; border: 1px solid var(--app-border); border-radius: 12px; color: var(--app-text-muted); }
 /* ── Header ─────────────────────────────────────── */
 .community-header {
   padding: 16px 16px 0;
