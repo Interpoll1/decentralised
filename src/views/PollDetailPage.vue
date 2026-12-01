@@ -8,8 +8,8 @@
         </ion-buttons>
         <ion-title>{{ $ui("Poll") }}</ion-title>
         <ion-buttons slot="end" v-if="poll && isAuthor && poll.isPrivate">
-          <ion-button @click="loadInviteCodes">
-            <ion-icon :icon="shareOutline"></ion-icon>
+          <ion-button @click="loadInviteCodes" :aria-label="$ui('Invite Codes')">
+            <ion-icon slot="icon-only" :icon="shareOutline" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
         <ion-buttons slot="end" v-else-if="poll && !poll.isPrivate">

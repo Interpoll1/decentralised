@@ -7,8 +7,8 @@
         </ion-buttons>
         <ion-title>{{ $ui("Network") }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button fill="clear" @click="refreshAll" :disabled="probing">
-            <ion-icon :icon="refreshOutline"></ion-icon>
+          <ion-button fill="clear" @click="refreshAll" :disabled="probing" :aria-label="$ui('Refresh')">
+            <ion-icon slot="icon-only" :icon="refreshOutline" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

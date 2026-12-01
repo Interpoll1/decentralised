@@ -7,8 +7,8 @@
         </ion-buttons>
         <ion-title>{{ displayCommunity?.displayName || $ui("Community") }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="$router.push('/home')">
-            <ion-icon :icon="homeOutline"></ion-icon>
+          <ion-button @click="$router.push('/home')" :aria-label="$ui('Home')">
+            <ion-icon slot="icon-only" :icon="homeOutline" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

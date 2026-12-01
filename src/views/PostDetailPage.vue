@@ -7,8 +7,8 @@
         </ion-buttons>
         <ion-title>{{ $ui("Post") }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="refreshPost">
-            <ion-icon :icon="refreshOutline"></ion-icon>
+          <ion-button @click="refreshPost" :aria-label="$ui('Refresh')">
+            <ion-icon slot="icon-only" :icon="refreshOutline" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

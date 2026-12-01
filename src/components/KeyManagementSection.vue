@@ -19,7 +19,7 @@
             <span class="key-date">{{ formatDate(key.joinedAt) }}</span>
           </div>
         </div>
-        <ion-button fill="clear" color="danger" size="small" @click="confirmDelete(key)">
+        <ion-button fill="clear" color="danger" size="small" @click="confirmDelete(key)" :aria-label="$ui('Delete key')">
           <ion-icon :icon="trashOutline" slot="icon-only"></ion-icon>
         </ion-button>
       </div>
