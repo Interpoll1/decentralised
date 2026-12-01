@@ -39,6 +39,7 @@ That's also why the app is a plain website first. You don't install anything to 
 
 - **Votes you can check.** Each vote is signed on your device and chained to the one before it, so rewriting history visibly breaks the chain. After voting you get a receipt that checks itself against your chain (block hash, link and Schnorr signature), and the Chain Explorer flags any block whose contents or links were altered.
 - **Polls, posts and threaded comments.** Whole communities, not just one-off polls, and every public poll has its own discussion.
+- **Hear how it ended.** When a poll you voted in closes, Home tells you who won and whether you called it.
 - **Share anywhere.** Send a poll as a link or as a ready-made image card, embed it on any website, or share a headline from another app straight into a new poll.
 - **Private communities.** Content is encrypted in your browser with AES-256-GCM before it leaves, so relays only ever carry scrambled bytes. If you lose the key, the data is gone for good. That's deliberate.
 - **Works offline.** Vote on the train, it syncs when you're back.
@@ -121,6 +122,9 @@ Echo is meant to be harder to censor and tamper with. It isn't unbreakable, and 
 - Your data lives on as long as at least one honest peer keeps a copy and comes back online.
 - The anti-fraud layers (device fingerprinting, two-step vote authorization, single-use invites, optional Google or Microsoft sign-in) make duplicate voting expensive. They don't give you mathematically perfect one-person-one-vote.
 - Keys for private communities can't be recovered by anyone, including us. Back them up.
+- Per-post pseudonyms change the name people see, not who signed it. Every post carries your public key, so anyone reading the network can link your posts to each other.
+- Invite codes for private polls are stored on the network today, so they keep casual visitors out rather than a determined one. Don't use them for high-stakes votes yet.
+- "Hide results until people vote" is honoured everywhere in the app, but the counts themselves are public on the network.
 
 ## Run it locally
 
