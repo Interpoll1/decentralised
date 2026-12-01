@@ -25,6 +25,10 @@ body.dark {
   --app-brand: #ff6363;
   --app-success: #59d499;
   --app-success-rgb: 89, 212, 153;
+  --app-warning: #fbbf24;
+  --app-warning-rgb: 251, 191, 36;
+  --app-danger: #f87171;
+  --app-danger-rgb: 248, 113, 113;
 
   --app-radius-lg: 16px;
   --app-radius-md: 8px;
