@@ -90,6 +90,14 @@ function serializePost(d, nsPrefix) {
     authorId: d.authorId || '', authorName: d.authorName || 'Anonymous',
     authorShowRealName: d.authorShowRealName || false,
     title: d.title, content: d.content || '',
+    // The author's signature, so clients can check a post wasn't rewritten by
+    // another peer. Covers authorId, communityId, content, createdAt and title,
+    // which pass through above unchanged. (Polls are not done yet: their
+    // signature covers voteTrustPolicy, which serializePoll defaults, so it
+    // would no longer verify.)
+    ...(d.authorPubkey ? { authorPubkey: d.authorPubkey } : {}),
+    ...(d.contentSignature ? { contentSignature: d.contentSignature } : {}),
+    ...(d.canonVersion !== undefined ? { canonVersion: d.canonVersion } : {}),
     imageIPFS: d.imageIPFS || '', imageThumbnail: d.imageThumbnail || '', imageCids: d.imageCids || '',
     createdAt: d.createdAt || 0,
     upvotes: d.upvotes || 0, downvotes: d.downvotes || 0, score: d.score || 0,
