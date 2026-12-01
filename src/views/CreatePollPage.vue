@@ -348,6 +348,7 @@ ion-content { --background: transparent; }
 </style>
 
 <script setup lang="ts">
+import { rememberVote } from '../utils/resultsRecap';
 import { ui, formatUi, currentLanguage } from "../i18n";
 import { POLL_TEMPLATES, weekdayNames, pickSurprise } from "../utils/pollTemplates";
 import { sharedPollDraft } from "../utils/sharedDraft";
@@ -641,6 +642,8 @@ async function createPoll() {
       durationMs: Math.round(performance.now() - submitStartedAt),
     });
     awardSticker('asker');
+    // Hear how your own poll ended, even if you don't vote in it.
+    rememberVote(poll, []);
 
     // If private, copy a ready-to-share invite link and show codes
     if (isPrivate.value && (poll as any).inviteCodes?.length) {

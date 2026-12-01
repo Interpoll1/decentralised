@@ -1974,5 +1974,6 @@
   "{p0} new posts & polls — tap to show": "Нових дописів і опитувань: {p0} — торкніться, щоб показати",
   "New: {p0} — tap to show": "Нове: {p0} — торкніться, щоб показати",
   "No live posts match this tag right now. Be the first to post one.": "Зараз немає дописів із цим тегом. Станьте першими.",
-  "No live posts match this category right now. Be the first to post one.": "Зараз немає дописів у цій категорії. Станьте першими."
+  "No live posts match this category right now. Be the first to post one.": "Зараз немає дописів у цій категорії. Станьте першими.",
+  "Your poll ended: {p0} won with {p1}%.": "Ваше опитування завершилося: переміг варіант «{p0}» з {p1}%."
 }

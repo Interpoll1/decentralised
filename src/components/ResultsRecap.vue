@@ -37,6 +37,7 @@ let cheered = false;
 function lineFor(o: Row['outcome']): string {
   switch (o.kind) {
     case 'loading': return ui('Checking how it turned out…');
+    case 'result': return formatUi('Your poll ended: {p0} won with {p1}%.', { p0: o.winner, p1: o.pct });
     case 'won': return formatUi('Called it. {p0} won with {p1}%.', { p0: o.winner, p1: o.pct });
     case 'lost': return formatUi('{p0} won with {p1}%. You were outvoted, but you showed up.', { p0: o.winner, p1: o.pct });
     case 'tie': return o.youTied

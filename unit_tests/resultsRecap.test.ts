@@ -72,6 +72,10 @@ describe('recapOutcome', () => {
   it('reports ties', () => {
     expect(recapOutcome(opts(2, 2), ['a'])).toEqual({ kind: 'tie', winners: ['Alpha', 'Beta'], youTied: true });
   });
+  it("reports your own poll's result without claiming you picked a side", () => {
+    expect(recapOutcome(opts(3, 1), [])).toEqual({ kind: 'result', winner: 'Alpha', pct: 75 });
+    expect(recapOutcome(opts(2, 2), [])).toEqual({ kind: 'tie', winners: ['Alpha', 'Beta'], youTied: false });
+  });
   it('admits when it does not know', () => {
     expect(recapOutcome(opts(0, 0), ['a'])).toEqual({ kind: 'unknown' });
   });

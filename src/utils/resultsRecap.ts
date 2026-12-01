@@ -73,6 +73,8 @@ export function markRecapSeen(ids: string[]): void {
 
 export type RecapOutcome =
   | { kind: 'unknown' }
+  /** Your own poll that you didn't vote in: just how it ended. */
+  | { kind: 'result'; winner: string; pct: number }
   | { kind: 'won'; winner: string; pct: number }
   | { kind: 'lost'; winner: string; pct: number }
   | { kind: 'tie'; winners: string[]; youTied: boolean };
@@ -91,5 +93,6 @@ export function recapOutcome(
     return { kind: 'tie', winners: leaders.map(o => o.text), youTied: leaders.some(mine) };
   }
   const pct = Math.round((top / total) * 100);
+  if (!picked.length) return { kind: 'result', winner: leaders[0].text, pct };
   return { kind: leaders.some(mine) ? 'won' : 'lost', winner: leaders[0].text, pct };
 }
