@@ -24,6 +24,7 @@ import { pollSharePath } from '../utils/shareUrls';
 import { dueRecaps, markRecapSeen, recapOutcome, type RecapOutcome, type WatchedPoll } from '../utils/resultsRecap';
 import { delightEvent, prefersReducedMotion } from '../composables/useDelight';
 import { awardSticker } from '../services/stickerService';
+import { isForgedPoll } from '../utils/authorship';
 import { formatUi, ui } from '../i18n';
 
 interface Row extends WatchedPoll { outcome: RecapOutcome | { kind: 'loading' } }
@@ -51,7 +52,9 @@ async function loadOutcome(entry: WatchedPoll): Promise<{ question?: string; out
     PollService.loadPollWithApiFallback(entry.id, entry.communityId).catch(() => null),
     new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
   ]);
-  return { question: poll?.question, outcome: poll ? recapOutcome(poll.options, entry.picked) : { kind: 'unknown' } };
+  // A forged copy says nothing trustworthy: keep the question you voted on.
+  if (!poll || isForgedPoll(poll)) return { outcome: { kind: 'unknown' } };
+  return { question: poll.question, outcome: recapOutcome(poll.options, entry.picked) };
 }
 
 // Rows show straight away from the watchlist; each outcome fills in when its poll loads.
