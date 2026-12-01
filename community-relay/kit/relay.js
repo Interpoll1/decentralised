@@ -36,9 +36,10 @@ app.get(['/', '/health'], (_req, res) => {
 // Sync depends on Gun.serve (removing it stopped the relay answering reads),
 // so keep it behind a guard that only lets /gun and /gun.js through.
 app.use((req, res, next) => {
-  let p = req.url.split('?')[0];
-  try { p = decodeURIComponent(p); } catch { return res.status(400).end(); }
-  if (p.includes('..') || /^\/gun\//.test(p)) return res.status(404).end();
+  // Check the WHOLE url (query included): Gun.serve matches 'gun/' anywhere in it.
+  let u = req.url;
+  try { u = decodeURIComponent(u); } catch { return res.status(400).end(); }
+  if (u.includes('..') || u.includes('gun/') || u.includes('\\')) return res.status(404).end();
   next();
 });
 app.use(Gun.serve);
