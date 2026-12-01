@@ -16,6 +16,11 @@
         <p>{{ $ui("Loading results...") }}</p>
       </div>
 
+      <div v-else-if="poll && forged" class="empty-state" role="note">
+        <p>{{ $ui("This poll was changed by someone other than its author, so Echo hid it.") }}</p>
+        <ion-button @click="$router.push('/home')">{{ $ui("Go Home") }}</ion-button>
+      </div>
+
       <ion-card v-else-if="poll">
         <ion-card-header>
           <ion-card-title>{{ poll.question }}</ion-card-title>
@@ -109,6 +114,7 @@ import { StorageService } from '../services/storageService';
 import { floorMyVote } from '../utils/myVoteFloor';
 import { VoteTrackerService } from '../services/voteTrackerService';
 import { resultsVisible } from '../utils/resultsVisibility';
+import { isForgedPoll } from '../utils/authorship';
 const route = useRoute();
 const router = useRouter();
 const pollStore = usePollStore();
@@ -119,6 +125,7 @@ const myChoices = ref<string[]>([]);
 const hasVoted = ref(!!justVotedReceipt);
 // Same rule as the poll page and feed cards for "hide results until people vote".
 const canSee = computed(() => !!poll.value && resultsVisible(poll.value, hasVoted.value));
+const forged = computed(() => isForgedPoll(pollStore.currentPoll));
 // The in-app poll page (comments, sharing); /poll/:id resolves when there's no community.
 const pollPagePath = computed(() => {
   const id = encodeURIComponent(route.params.pollId as string);

@@ -565,6 +565,10 @@ test("a poll re-signed with someone else's key under the author's name is not sh
   await page.reload();
   await expect(page.getByText('This poll was changed by someone other than its author, so Echo hid it.')).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('Alice says: vote for Mallory')).toHaveCount(0);
+  // Nor will it render inside someone else's site.
+  await page.goto(`${pollPath.replace('/poll/', '/vote/')}?embed=1`);
+  await expect(page.getByText('This poll was changed by someone other than its author, so Echo hid it.')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Alice says: vote for Mallory')).toHaveCount(0);
 });
 
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {

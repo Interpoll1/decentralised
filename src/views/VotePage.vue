@@ -2,6 +2,7 @@
   <ion-page>
     <ion-content v-if="embed" class="embed-content">
       <div v-if="isLoading" class="flex flex-col items-center justify-center py-12"><ion-spinner></ion-spinner></div>
+      <p v-else-if="displayPoll && forged" class="embed-missing">{{ $ui("This poll was changed by someone other than its author, so Echo hid it.") }}</p>
       <EmbedPoll v-else-if="displayPoll && !displayPoll.isPrivate" :poll="displayPoll" />
       <p v-else class="embed-missing">{{ $ui("Poll not found") }}</p>
     </ion-content>
@@ -30,6 +31,9 @@
       </div>
 
       <!-- Vote Form -->
+      <div v-else-if="forged" class="flex flex-col items-center justify-center py-12 text-center">
+        <p>{{ $ui("This poll was changed by someone other than its author, so Echo hid it.") }}</p>
+      </div>
       <div v-else-if="displayPoll">
         <div v-if="displayPoll.isPrivate" class="mb-4 space-y-2">
           <ion-item>
@@ -82,6 +86,7 @@ import VoteForm from '../components/VoteForm.vue';
 import EmbedPoll from '../components/EmbedPoll.vue';
 import { isEmbedMode } from '../utils/embed';
 import { isPollExpired } from '../utils/pollExpiry';
+import { isForgedPoll } from '../utils/authorship';
 import { useChainStore } from '../stores/chainStore';
 import { receiptPath } from '../utils/privateRoute';
 
@@ -92,6 +97,8 @@ const chainStore = useChainStore();
 const isLoading = ref(true);
 const embed = isEmbedMode();
 const pollEnded = computed(() => isPollExpired(displayPoll.value));
+// Rewritten by someone other than the author (see utils/authorship): never render, never embed.
+const forged = computed(() => isForgedPoll(displayPoll.value));
 const inviteCode = ref<string>('');
 const displayPoll = computed(() => {
   const pollId = route.params.pollId as string | undefined;
