@@ -38,7 +38,7 @@ That's also why the app is a plain website first. You don't install anything to 
 ## What it does
 
 - **Votes you can check.** Each vote is signed on your device and chained to the one before it, so rewriting history visibly breaks the chain. After voting you get a receipt that checks itself against your chain (block hash, link and Schnorr signature), and the Chain Explorer flags any block whose contents or links were altered.
-- **Polls, posts and threaded comments.** Whole communities, not just one-off polls, and every public poll has its own discussion.
+- **Polls, posts and threaded comments.** Whole communities, not just one-off polls, and every public poll has its own discussion. Everything is signed by its author, and the app hides a post, poll or comment that someone else rewrote.
 - **Hear how it ended.** When a poll you voted in closes, Home tells you who won and whether you called it.
 - **Share anywhere.** Send a poll as a link or as a ready-made image card, embed it on any website, or share a headline from another app straight into a new poll.
 - **Private communities.** Content is encrypted in your browser with AES-256-GCM before it leaves, so relays only ever carry scrambled bytes. If you lose the key, the data is gone for good. That's deliberate.
