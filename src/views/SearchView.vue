@@ -60,7 +60,7 @@
           <span class="space-match__avatar">{{ (c.displayName || c.name || '?').charAt(0).toUpperCase() }}</span>
           <span class="space-match__info">
             <b>{{ c.displayName || c.name }}</b>
-            <small>{{ c.memberCount || 0 }} {{ c.memberCount === 1 ? 'member' : 'members' }}<template v-if="c.description"> · {{ truncate(c.description, 70) }}</template></small>
+            <small>{{ $count(c.memberCount || 0, 'member') }}<template v-if="c.description"> · {{ truncate(c.description, 70) }}</template></small>
           </span>
         </button>
       </div>

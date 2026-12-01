@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mb-2">
       <ion-toggle v-model="meshEnabled">{{ $ui("Peer-to-peer mesh") }}</ion-toggle>
       <ion-badge :color="peerCount > 0 ? 'success' : 'medium'">
-        {{ peerCount }} {{ $ui("peer") }}{{ peerCount === 1 ? '' : 's' }}
+        {{ $count(peerCount, 'peer') }}
       </ion-badge>
     </div>
     <p class="text-xs opacity-60 mb-3"> {{ $ui("Connects you directly to other users so polls, posts and votes keep syncing even when the WebSocket and GunDB relays are unreachable. Connections form automatically while a relay is up; use manual exchange below for a total blackout.") }} </p>

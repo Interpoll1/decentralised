@@ -696,7 +696,7 @@
                       {{ copied === 'tab' ? '✓' : '⎘' }}
                     </button>
                   </div>
-                  <p class="relay-option-desc" style="margin-top:6px;font-size:11.5px"> {{ $ui("Running · serving") }} {{ browserRelay.peersServed }} {{ $ui("peer") }}{{ browserRelay.peersServed === 1 ? '' : 's' }}{{ $ui(". Others can add this URL as a GunDB relay.") }} </p>
+                  <p class="relay-option-desc" style="margin-top:6px;font-size:11.5px"> {{ $ui("Running · serving") }} {{ $count(browserRelay.peersServed, 'peer') }}{{ $ui(". Others can add this URL as a GunDB relay.") }} </p>
                   <button class="pill-btn" @click="stopBrowserRelay">{{ $ui("Stop Browser Relay") }}</button>
                 </template>
                 <template v-else>

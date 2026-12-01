@@ -38,7 +38,7 @@
     <section class="ri-card">
       <header class="ri-head">
         <h3>{{ $ui("Shared files") }}</h3>
-        <span class="ri-count">{{ files.length }} {{ files.length === 1 ? 'file' : 'files' }}</span>
+        <span class="ri-count">{{ $count(files.length, 'file') }}</span>
       </header>
       <ul v-if="files.length" class="ri-files">
         <li v-for="f in files.slice(0, 4)" :key="f.id">

@@ -14,7 +14,7 @@
             </span>
           </button>
           <div v-if="embedded && ready" class="sync" :title="`${syncPeers} online · ${syncHealthy ? 'connected to the relay' : 'relay unreachable'}`">
-            <span class="sync-label">{{ $ui("Synced across") }} {{ syncPeers }} {{ syncPeers === 1 ? 'peer' : 'peers' }}</span>
+            <span class="sync-label">{{ $ui("Synced across") }} {{ $count(syncPeers, 'peer') }}</span>
             <span class="sync-path">
               <template v-for="(n, i) in syncNodes" :key="n.id">
                 <i v-if="i > 0" class="sync-line"></i>
@@ -309,7 +309,7 @@
         <div class="info-top">
           <ChatAvatar :name="roomTitle" :seed="roomId" group size="xl" />
           <h2 class="info-name">{{ roomTitle }}</h2>
-          <p class="info-meta">{{ $ui("Group,") }} {{ accountCount }} {{ accountCount === 1 ? 'member' : 'members' }}</p>
+          <p class="info-meta">{{ $ui("Group,") }} {{ $count(accountCount, 'member') }}</p>
           <p v-if="chatRoomStore.currentRoom?.description" class="info-desc">{{ chatRoomStore.currentRoom.description }}</p>
         </div>
         <div class="info-actions">

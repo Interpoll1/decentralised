@@ -1946,5 +1946,17 @@
   "Clipboard is blocked — use Download instead.": "Буфер обміну заблоковано — скористайтеся завантаженням.",
   "Recovery started — see the status above once it is visible on the network.": "Відновлення розпочато — статус з’явиться вище, щойно мережа його побачить.",
   "Could not start the recovery.": "Не вдалося розпочати відновлення.",
-  "Working… {p0}": "Обчислюємо… {p0}"
+  "Working… {p0}": "Обчислюємо… {p0}",
+  "Gun mesh — {p0} connected": "Мережа Gun — підключено: {p0}",
+  "Imported {p0}.": "Імпортовано: {p0}.",
+  "No valid keys found in the file.": "У файлі немає дійсних ключів.",
+  "Heads up: someone started recovering \"{p0}\" onto another key. It moves in {p1} unless you cancel. Is that you?": "Увага: хтось почав переносити «{p0}» на інший ключ. Перенесення відбудеться через {p1}, якщо ви не скасуєте. Це ви?",
+  "Loaded: {p0}": "Завантажено: {p0}",
+  "posts still syncing": "дописи ще синхронізуються",
+  "posts continuing in background": "дописи довантажуються у фоні",
+  "polls still syncing": "опитування ще синхронізуються",
+  "polls continuing in background": "опитування довантажуються у фоні",
+  "Posts are still syncing. Loaded content will appear here as soon as it arrives.": "Дописи ще синхронізуються. Завантажене з’явиться тут, щойно надійде.",
+  "Polls are still syncing. Loaded content will appear here as soon as it arrives.": "Опитування ще синхронізуються. Завантажене з’явиться тут, щойно надійде.",
+  "Loaded content will appear here progressively while the rest syncs.": "Завантажене з’являтиметься тут поступово, поки решта синхронізується."
 }

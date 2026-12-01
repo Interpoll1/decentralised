@@ -37,7 +37,7 @@
               <span class="gmb-poll-label">{{ opt }}</span>
               <span class="gmb-poll-count" :title="item.poll.votes[i].map(v => v.name).join(', ')">{{ item.poll.votes[i].length }}</span>
             </button>
-            <div class="gmb-poll-total">{{ item.poll.voters }} {{ item.poll.voters === 1 ? 'vote' : 'votes' }}</div>
+            <div class="gmb-poll-total">{{ $count(item.poll.voters, 'vote') }}</div>
           </div>
           <p v-if="item.text" class="gmb-text" v-html="html"></p>
         </template>

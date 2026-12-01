@@ -24,7 +24,7 @@
           </span>
           <span class="ars-info">
             <span class="ars-name">{{ c.displayName || c.name }}</span>
-            <span class="ars-meta">{{ formatNumber(c.memberCount) }} {{ c.memberCount === 1 ? 'member' : 'members' }}</span>
+            <span class="ars-meta">{{ $count(c.memberCount || 0, 'member') }}</span>
             <span v-if="c.description" class="ars-desc">{{ c.description }}</span>
           </span>
           <svg class="ars-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -107,13 +107,6 @@ function avatarTone(c: any): string {
   const TONES = ['tone-violet','tone-blue','tone-teal','tone-amber','tone-rose'];
   const code = (c.id || '').split('').reduce((a: number, ch: string) => a + ch.charCodeAt(0), 0);
   return TONES[code % TONES.length];
-}
-
-function formatNumber(n: number | undefined | null): string {
-  const v = n ?? 0;
-  if (v >= 1_000_000) return (v / 1_000_000).toFixed(1) + 'M';
-  if (v >= 1_000)     return (v / 1_000).toFixed(1) + 'K';
-  return v.toString();
 }
 
 const postStore = usePostStore();

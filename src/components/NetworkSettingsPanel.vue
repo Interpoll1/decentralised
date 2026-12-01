@@ -7,7 +7,7 @@
       <span class="dot" :class="gunConnected ? 'online' : 'offline'" />
       <span class="status-text">
         {{ gunConnected
-          ? `Gun mesh — ${gunPeerCount} peer${gunPeerCount !== 1 ? 's' : ''} connected`
+          ? formatUi('Gun mesh — {p0} connected', { p0: $count(gunPeerCount, 'peer') })
           : $ui("Gun mesh — disconnected") }}
       </span>
       <span v-if="rtcPeers.length" class="badge-rtc">{{ rtcPeers.length }} P2P</span>
@@ -220,6 +220,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatUi } from '../i18n';
 import { ref, onMounted, onUnmounted } from 'vue';
 import { GunService, getPeerHealthReport, type PeerHealth } from '@/services/gunService';
 import { WebRTCService } from '@/services/webrtcService';

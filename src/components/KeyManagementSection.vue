@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { ui } from "../i18n";
+import { ui, formatUi, countUi } from "../i18n";
 import { ref, computed, onMounted } from 'vue';
 import { IonIcon, IonButton, IonAlert, toastController } from '@ionic/vue';
 import {
@@ -155,8 +155,8 @@ async function handleImport(event: Event) {
     await loadKeys();
     await showToast(
       count > 0
-        ? `Imported ${count} key${count !== 1 ? 's' : ''} successfully.`
-        : 'No valid keys found in the file.',
+        ? formatUi('Imported {p0}.', { p0: countUi(count, 'key') })
+        : ui('No valid keys found in the file.'),
       count > 0 ? 'success' : 'warning',
     );
   } catch (err) {

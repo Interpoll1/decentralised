@@ -149,6 +149,8 @@ const countForms = {
   device: ['пристрій', 'пристрої', 'пристроїв', 'пристрою'],
   'more option': ['варіант', 'варіанти', 'варіантів', 'варіанта'],
   day: ['день', 'дні', 'днів', 'дня'],
+  file: ['файл', 'файли', 'файлів', 'файлу'],
+  poll: ['опитування', 'опитування', 'опитувань', 'опитування'],
 } as const;
 export function countUi(count: number, noun: keyof typeof countForms): string {
   const language = currentLanguage.value;

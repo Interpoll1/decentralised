@@ -1,6 +1,7 @@
 // src/stores/bitStore.ts
 // Bit the frog: first-boot tour state + "claim your username" reminders.
 // Device-local UI state only (localStorage) — never replicated.
+import { countUi, formatUi } from '../i18n';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { UserService } from '../services/userService';
@@ -177,7 +178,8 @@ export const useBitStore = defineStore('bit', () => {
     const n = nameInfo.value;
     if (kind === 'pending') {
       const d = n?.pendingDays ?? 0;
-      reminderLine.value = `Heads up: someone started recovering "${n?.username}" onto another key. It moves in ${d} ${d === 1 ? 'day' : 'days'} unless you cancel. Is that you?`;
+      // Formatted here: BitCoach's $ui() can't match a sentence with values baked in.
+      reminderLine.value = formatUi('Heads up: someone started recovering "{p0}" onto another key. It moves in {p1} unless you cancel. Is that you?', { p0: n?.username ?? '', p1: countUi(d, 'day') });
       pendingShownAt = Date.now();
     } else if (kind === 'backup') {
       reminderLine.value = BACKUP_REMINDER_LINE;

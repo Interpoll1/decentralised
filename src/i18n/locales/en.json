@@ -1946,5 +1946,17 @@
   "Clipboard is blocked — use Download instead.": "Clipboard is blocked — use Download instead.",
   "Recovery started — see the status above once it is visible on the network.": "Recovery started — see the status above once it is visible on the network.",
   "Could not start the recovery.": "Could not start the recovery.",
-  "Working… {p0}": "Working… {p0}"
+  "Working… {p0}": "Working… {p0}",
+  "Gun mesh — {p0} connected": "Gun mesh — {p0} connected",
+  "Imported {p0}.": "Imported {p0}.",
+  "No valid keys found in the file.": "No valid keys found in the file.",
+  "Heads up: someone started recovering \"{p0}\" onto another key. It moves in {p1} unless you cancel. Is that you?": "Heads up: someone started recovering \"{p0}\" onto another key. It moves in {p1} unless you cancel. Is that you?",
+  "Loaded: {p0}": "Loaded: {p0}",
+  "posts still syncing": "posts still syncing",
+  "posts continuing in background": "posts continuing in background",
+  "polls still syncing": "polls still syncing",
+  "polls continuing in background": "polls continuing in background",
+  "Posts are still syncing. Loaded content will appear here as soon as it arrives.": "Posts are still syncing. Loaded content will appear here as soon as it arrives.",
+  "Polls are still syncing. Loaded content will appear here as soon as it arrives.": "Polls are still syncing. Loaded content will appear here as soon as it arrives.",
+  "Loaded content will appear here progressively while the rest syncs.": "Loaded content will appear here progressively while the rest syncs."
 }

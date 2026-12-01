@@ -14,7 +14,7 @@
     </section>
 
     <section class="gp-section">
-      <h3 class="gp-h">{{ accounts.length }} {{ accounts.length === 1 ? 'member' : 'members' }}</h3>
+      <h3 class="gp-h">{{ $count(accounts.length, 'member') }}</h3>
       <div v-for="m in accounts" :key="m.accountId" class="gp-row">
         <ChatAvatar :name="store.displayName(m.accountId)" :seed="m.accountId" size="lg" :online="store.onlineAccounts.has(m.accountId)" />
         <div class="gp-info">

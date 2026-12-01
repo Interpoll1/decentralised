@@ -444,7 +444,7 @@ ion-content {
 </style>
 
 <script setup lang="ts">
-import { ui, formatUi } from "../i18n";
+import { ui, formatUi, countUi } from "../i18n";
 import { ref, computed, watchEffect, watch, onUnmounted, defineAsyncComponent } from 'vue';
 import DesktopPageShell from '../components/DesktopPageShell.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -563,23 +563,23 @@ const syncStatusText = computed(() => {
   const segments: string[] = [];
 
   if (decryptedPosts.value.length > 0) {
-    segments.push(`${decryptedPosts.value.length} post${decryptedPosts.value.length === 1 ? '' : 's'} loaded`);
+    segments.push(formatUi('Loaded: {p0}', { p0: countUi(decryptedPosts.value.length, 'post') }));
   }
 
   if (decryptedPolls.value.length > 0) {
-    segments.push(`${decryptedPolls.value.length} poll${decryptedPolls.value.length === 1 ? '' : 's'} loaded`);
+    segments.push(formatUi('Loaded: {p0}', { p0: countUi(decryptedPolls.value.length, 'poll') }));
   }
 
   if (postLoadStatus.value === 'loading') {
-    segments.push('posts still syncing');
+    segments.push(ui('posts still syncing'));
   } else if (postLoadStatus.value === 'timed-out') {
-    segments.push('posts continuing in background');
+    segments.push(ui('posts continuing in background'));
   }
 
   if (pollLoadStatus.value === 'loading') {
-    segments.push('polls still syncing');
+    segments.push(ui('polls still syncing'));
   } else if (pollLoadStatus.value === 'timed-out') {
-    segments.push('polls continuing in background');
+    segments.push(ui('polls continuing in background'));
   }
 
   return segments.join(' · ');
@@ -587,12 +587,12 @@ const syncStatusText = computed(() => {
 
 const partialLoadText = computed(() => {
   if (contentFilter.value === 'posts') {
-    return 'Posts are still syncing. Loaded content will appear here as soon as it arrives.';
+    return ui('Posts are still syncing. Loaded content will appear here as soon as it arrives.');
   }
   if (contentFilter.value === 'polls') {
-    return 'Polls are still syncing. Loaded content will appear here as soon as it arrives.';
+    return ui('Polls are still syncing. Loaded content will appear here as soon as it arrives.');
   }
-  return 'Loaded content will appear here progressively while the rest syncs.';
+  return ui('Loaded content will appear here progressively while the rest syncs.');
 });
 
 function clearBackgroundSyncIdleTimer() {

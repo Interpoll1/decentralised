@@ -7,7 +7,7 @@
     <textarea id="rn-phrase" v-model="phrase" class="rn-input" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder="$ui('word1 word2 word3 …')" />
     <p class="rn-count" :class="{ ok: wordCount === 24 }">{{ wordCount }} {{ $ui("/ 24 words") }}</p>
     <p v-if="error" class="rn-error">{{ error }}</p>
-    <p v-if="done" class="rn-ok"> {{ $ui("Recovery started.") }} {{ done.days }} {{ done.days === 1 ? 'day' : 'days' }} {{ $ui("until") }} <b>{{ username.trim().toLowerCase() }}</b> {{ $ui("moves to this device. The current holder can cancel it until then.") }} </p>
+    <p v-if="done" class="rn-ok"> {{ $ui("Recovery started.") }} {{ $count(done.days, 'day') }} {{ $ui("until") }} <b>{{ username.trim().toLowerCase() }}</b> {{ $ui("moves to this device. The current holder can cancel it until then.") }} </p>
     <button class="rn-btn" type="submit" :disabled="busy || !username.trim() || wordCount !== 24 || !!done">
       {{ busy ? $ui("Starting…") : $ui("Start recovery") }}
     </button>
