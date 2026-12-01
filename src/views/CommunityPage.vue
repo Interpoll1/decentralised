@@ -780,32 +780,40 @@ function hasDownvoted(postId: string): boolean {
   return postStore.myVote(postId) === 'down';
 }
 
+/** Stored id lists are read during render; a corrupted value must not break the page. */
+function readIdList(key: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch { return []; }
+}
+
 function hasUpvotedPoll(pollId: string): boolean {
   voteVersion.value;
-  const votedPolls = JSON.parse(localStorage.getItem('upvoted-polls') || '[]');
+  const votedPolls = readIdList('upvoted-polls');
   return votedPolls.includes(pollId);
 }
 
 function hasDownvotedPoll(pollId: string): boolean {
   voteVersion.value;
-  const votedPolls = JSON.parse(localStorage.getItem('downvoted-polls') || '[]');
+  const votedPolls = readIdList('downvoted-polls');
   return votedPolls.includes(pollId);
 }
 
 async function handleUpvotePoll(poll: Poll) {
   try {
     if (hasUpvotedPoll(poll.id)) {
-      const votedPolls = JSON.parse(localStorage.getItem('upvoted-polls') || '[]');
+      const votedPolls = readIdList('upvoted-polls');
       localStorage.setItem('upvoted-polls', JSON.stringify(votedPolls.filter((id: string) => id !== poll.id)));
       voteVersion.value++;
       await pollStore.voteOnPollContent(poll.id, 'up');
     } else {
-      const downvotedPolls = JSON.parse(localStorage.getItem('downvoted-polls') || '[]');
+      const downvotedPolls = readIdList('downvoted-polls');
       if (downvotedPolls.includes(poll.id)) {
         localStorage.setItem('downvoted-polls', JSON.stringify(downvotedPolls.filter((id: string) => id !== poll.id)));
         await pollStore.voteOnPollContent(poll.id, 'down');
       }
-      const votedPolls = JSON.parse(localStorage.getItem('upvoted-polls') || '[]');
+      const votedPolls = readIdList('upvoted-polls');
       votedPolls.push(poll.id);
       localStorage.setItem('upvoted-polls', JSON.stringify(votedPolls));
       voteVersion.value++;
@@ -821,17 +829,17 @@ async function handleUpvotePoll(poll: Poll) {
 async function handleDownvotePoll(poll: Poll) {
   try {
     if (hasDownvotedPoll(poll.id)) {
-      const votedPolls = JSON.parse(localStorage.getItem('downvoted-polls') || '[]');
+      const votedPolls = readIdList('downvoted-polls');
       localStorage.setItem('downvoted-polls', JSON.stringify(votedPolls.filter((id: string) => id !== poll.id)));
       voteVersion.value++;
       await pollStore.voteOnPollContent(poll.id, 'down');
     } else {
-      const upvotedPolls = JSON.parse(localStorage.getItem('upvoted-polls') || '[]');
+      const upvotedPolls = readIdList('upvoted-polls');
       if (upvotedPolls.includes(poll.id)) {
         localStorage.setItem('upvoted-polls', JSON.stringify(upvotedPolls.filter((id: string) => id !== poll.id)));
         await pollStore.voteOnPollContent(poll.id, 'up');
       }
-      const votedPolls = JSON.parse(localStorage.getItem('downvoted-polls') || '[]');
+      const votedPolls = readIdList('downvoted-polls');
       votedPolls.push(poll.id);
       localStorage.setItem('downvoted-polls', JSON.stringify(votedPolls));
       voteVersion.value++;
