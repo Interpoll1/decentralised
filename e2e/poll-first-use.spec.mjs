@@ -571,6 +571,17 @@ test("a poll re-signed with someone else's key under the author's name is not sh
   await expect(page.getByText('Alice says: vote for Mallory')).toHaveCount(0);
 });
 
+test('an ended poll offers a follow-up question in the same space', async ({ context, page }) => {
+  await mockRelay(context, makePoll({ expiresAt: Date.now() - 60_000 }));
+  await page.goto(pollPath);
+  const card = page.locator('.share-ask--ended');
+  await expect(card).toContainText("This one's settled.", { timeout: 15000 });
+  await card.getByRole('button', { name: 'Ask a follow-up' }).click();
+  await expect(page).toHaveURL(/\/community\/community-first-use-local\/create-poll/);
+  await expect(page.getByPlaceholder('What would you like to ask?')).toHaveValue('Follow-up: Which day should we meet?');
+  await expect(page.locator('textarea').first()).toHaveValue(/\/community\/community-first-use-local\/poll\/poll-first-use-local/);
+});
+
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {
   await mockRelay(context, makePoll({ options: [
     { id: 'friday', text: 'Friday evening', votes: 7, voters: [] },

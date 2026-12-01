@@ -324,6 +324,16 @@
           </div>
 
           <!-- The growth loop: right after voting is when people want to ask others. -->
+          <!-- An ended poll is a conversation starter, not a dead end. -->
+          <div v-if="pollEnded && !poll.isPrivate" class="share-ask share-ask--ended">
+            <p class="share-ask__title">{{ $ui("This one's settled. What's the next question?") }}</p>
+            <div class="share-ask__actions">
+              <button class="share-ask__btn share-ask__btn--primary" @click="askFollowUp">
+                <ion-icon :icon="addCircleOutline"></ion-icon> {{ $ui("Ask a follow-up") }}
+              </button>
+            </div>
+          </div>
+
           <div v-if="hasVoted && !poll.isPrivate" class="share-ask">
             <p v-if="myTake" class="share-ask__take">{{ formatUi(myTake.key, { p0: myTake.pct }) }}</p>
             <p class="share-ask__title">{{ $ui("Curious what your friends think?") }}</p>
@@ -378,7 +388,8 @@ import {
   codeSlashOutline,
   copyOutline,
   warningOutline,
-  shieldCheckmarkOutline
+  shieldCheckmarkOutline,
+  addCircleOutline
 } from 'ionicons/icons';
 import { usePollStore } from '../stores/pollStore';
 import { useChainStore } from '../stores/chainStore';
@@ -578,6 +589,19 @@ async function sharePollImage() {
     renderingCard.value = false;
   }
 }
+/** Prefill Create Poll (via the share-target draft) with a link back to this poll. */
+function askFollowUp() {
+  if (!poll.value) return;
+  const c = poll.value.communityId;
+  router.push({
+    path: c ? `/community/${encodeURIComponent(c)}/create-poll` : '/create-poll',
+    query: {
+      title: formatUi('Follow-up: {p0}', { p0: poll.value.question }),
+      text: `${shareOrigin()}${pollSharePath(poll.value)}`,
+    },
+  });
+}
+
 function getTimeRemaining(): string { return poll.value ? remainingTime(poll.value.expiresAt, pollEnded.value) : ui('Ended'); }
 // Re-evaluated on a slow tick so a poll closes on screen when its deadline passes.
 const expiryTick = ref(Date.now());
@@ -1359,6 +1383,7 @@ ion-content {
 .receipt-link { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--ion-color-primary); cursor: pointer; font-size: 13px; }
 .share-ask { margin-top: 18px; padding: 16px; border-radius: 14px; border: 1px solid rgba(var(--app-accent-rgb), 0.35); background: rgba(var(--app-accent-rgb), 0.06); }
 .share-ask--live { margin: 0 0 18px; }
+.share-ask--ended { margin-bottom: 4px; }
 .share-ask__take { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--app-accent); }
 .share-ask__title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--app-text); }
 .share-ask__sub { margin: 0 0 12px; font-size: 13.5px; color: var(--app-text-muted); line-height: 1.4; }
