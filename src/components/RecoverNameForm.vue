@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { ui } from '../i18n';
 import { NameRecoveryService } from '../services/nameRecoveryService';
 
 const emit = defineEmits<{ (e: 'started', info: { username: string; days: number }): void }>();
@@ -37,7 +38,7 @@ async function submit() {
     phrase.value = '';
     emit('started', { username: st.username, days });
   } catch (e: any) {
-    error.value = e?.message || 'Could not start the recovery.';
+    error.value = e?.message || ui('Could not start the recovery.');
   } finally { busy.value = false; }
 }
 </script>

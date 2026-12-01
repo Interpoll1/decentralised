@@ -12,13 +12,12 @@
         <!-- someone is trying to take the name -->
         <div v-if="st.pendingAgainstMe" class="nr-alert">
           <strong>{{ $ui("A recovery was requested for") }} {{ st.username }}.</strong>
-          <span>{{ $ui("It moves to another key in") }} {{ st.pendingAgainstMe.days }} {{ st.pendingAgainstMe.days === 1 ? 'day' : 'days' }} {{ $ui("unless you cancel. If this isn't you, cancel now.") }}</span>
+          <span>{{ $ui("It moves to another key in") }} {{ $count(st.pendingAgainstMe.days, 'day') }} {{ $ui("unless you cancel. If this isn't you, cancel now.") }}</span>
           <button class="nr-btn nr-btn--danger" :disabled="busy" @click="cancelPending">{{ $ui("Cancel recovery") }}</button>
         </div>
 
         <!-- we requested it -->
-        <div v-else-if="st.pendingForMe" class="nr-info"> {{ $ui("Recovery in progress:") }} <b>{{ st.username }}</b> {{ $ui("moves to this device in") }} {{ st.pendingForMe.days }}
-          {{ st.pendingForMe.days === 1 ? 'day' : 'days' }}.
+        <div v-else-if="st.pendingForMe" class="nr-info"> {{ $ui("Recovery in progress:") }} <b>{{ st.username }}</b> {{ $ui("moves to this device in") }} {{ $count(st.pendingForMe.days, 'day') }}.
         </div>
 
         <div v-if="st.conflict" class="nr-info nr-info--warn"> {{ $ui("Another key published a competing claim for") }} <b>{{ st.username }}</b>{{ $ui(". This device ignored it and kept the holder it already knew.") }} </div>
@@ -61,7 +60,7 @@
           <!-- verified name -->
           <div v-if="isVerified" class="nr-row">
             <div><strong>{{ $ui("Verified certificate") }}</strong><span>{{ $ui("Renew or restore your verified badge on this key. Takes about 15 seconds.") }}</span></div>
-            <button class="nr-btn" :disabled="busy" @click="reissue">{{ reissuing ? `Working… ${nonce}` : $ui("Re-verify") }}</button>
+            <button class="nr-btn" :disabled="busy" @click="reissue">{{ reissuing ? formatUi('Working… {p0}', { p0: nonce }) : $ui("Re-verify") }}</button>
           </div>
 
           <!-- key rotation -->
@@ -92,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatUi, ui } from '../i18n';
 import { computed, onMounted, ref } from 'vue';
 import RecoverNameForm from './RecoverNameForm.vue';
 import { NameRecoveryService, type NameStatus } from '../services/nameRecoveryService';
@@ -133,7 +133,7 @@ async function refresh() {
 
 async function run(fn: () => Promise<void>) {
   busy.value = true; error.value = ''; message.value = '';
-  try { await fn(); } catch (e: any) { error.value = e?.message || 'Something went wrong.'; }
+  try { await fn(); } catch (e: any) { error.value = e?.message || ui('Something went wrong.'); }
   finally { busy.value = false; }
 }
 
@@ -145,17 +145,17 @@ const setupRecovery = () => run(async () => {
 });
 const cancelPending = () => run(async () => {
   const ok = await NameRecoveryService.cancelPending(username.value);
-  message.value = ok ? 'Recovery cancelled.' : 'Could not cancel — try again.';
+  message.value = ok ? ui('Recovery cancelled.') : ui('Could not cancel — try again.');
   await refresh();
 });
 const secureLegacy = () => run(async () => {
   const ok = await NameRecoveryService.secureLegacyName(username.value);
-  message.value = ok ? 'Name secured.' : 'Could not sign the claim — check your connection.';
+  message.value = ok ? ui('Name secured.') : ui('Could not sign the claim — check your connection.');
   await refresh();
 });
 const reissue = () => run(async () => {
   reissuing.value = true; nonce.value = 0;
-  try { await NameRecoveryService.reissueVerified(username.value, n => { nonce.value = n; }); message.value = 'Verified certificate renewed.'; }
+  try { await NameRecoveryService.reissueVerified(username.value, n => { nonce.value = n; }); message.value = ui('Verified certificate renewed.'); }
   finally { reissuing.value = false; }
 });
 const rotateKey = () => run(async () => {
@@ -170,7 +170,7 @@ const activateKey = () => run(async () => {
 
 async function copyPhrase() {
   try { await navigator.clipboard.writeText(newPhrase.value.join(' ')); copied.value = true; setTimeout(() => (copied.value = false), 2000); }
-  catch { error.value = 'Clipboard is blocked — use Download instead.'; }
+  catch { error.value = ui('Clipboard is blocked — use Download instead.'); }
 }
 function downloadPhrase() {
   const blob = new Blob([`Echo NAME recovery phrase for "${username.value}"\n\n${newPhrase.value.join(' ')}\n\nKeep this offline. It can move your username to a new key.\n`], { type: 'text/plain' });
@@ -178,7 +178,7 @@ function downloadPhrase() {
   a.href = URL.createObjectURL(blob); a.download = `interpoll-name-recovery-${username.value}.txt`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function onStarted() { message.value = 'Recovery started — see the status above once it is visible on the network.'; void refresh(); }
+function onStarted() { message.value = ui('Recovery started — see the status above once it is visible on the network.'); void refresh(); }
 
 onMounted(async () => {
   await refresh();

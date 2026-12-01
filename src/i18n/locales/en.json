@@ -1936,5 +1936,15 @@
   "Called it": "Called it",
   "Pick the winner of a poll before it ends.": "Pick the winner of a poll before it ends.",
   "Good sport": "Good sport",
-  "Get outvoted and come back to see how it ended.": "Get outvoted and come back to see how it ended."
+  "Get outvoted and come back to see how it ended.": "Get outvoted and come back to see how it ended.",
+  "Something went wrong.": "Something went wrong.",
+  "Recovery cancelled.": "Recovery cancelled.",
+  "Could not cancel — try again.": "Could not cancel — try again.",
+  "Name secured.": "Name secured.",
+  "Could not sign the claim — check your connection.": "Could not sign the claim — check your connection.",
+  "Verified certificate renewed.": "Verified certificate renewed.",
+  "Clipboard is blocked — use Download instead.": "Clipboard is blocked — use Download instead.",
+  "Recovery started — see the status above once it is visible on the network.": "Recovery started — see the status above once it is visible on the network.",
+  "Could not start the recovery.": "Could not start the recovery.",
+  "Working… {p0}": "Working… {p0}"
 }

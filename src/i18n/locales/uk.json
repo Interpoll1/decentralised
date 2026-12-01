@@ -1936,5 +1936,15 @@
   "Called it": "Вгадано",
   "Pick the winner of a poll before it ends.": "Оберіть варіант-переможця ще до завершення опитування.",
   "Good sport": "Чесна гра",
-  "Get outvoted and come back to see how it ended.": "Програйте голосування й поверніться подивитися, чим усе скінчилося."
+  "Get outvoted and come back to see how it ended.": "Програйте голосування й поверніться подивитися, чим усе скінчилося.",
+  "Something went wrong.": "Щось пішло не так.",
+  "Recovery cancelled.": "Відновлення скасовано.",
+  "Could not cancel — try again.": "Не вдалося скасувати — спробуйте ще раз.",
+  "Name secured.": "Ім’я захищено.",
+  "Could not sign the claim — check your connection.": "Не вдалося підписати заявку — перевірте з’єднання.",
+  "Verified certificate renewed.": "Сертифікат підтвердження оновлено.",
+  "Clipboard is blocked — use Download instead.": "Буфер обміну заблоковано — скористайтеся завантаженням.",
+  "Recovery started — see the status above once it is visible on the network.": "Відновлення розпочато — статус з’явиться вище, щойно мережа його побачить.",
+  "Could not start the recovery.": "Не вдалося розпочати відновлення.",
+  "Working… {p0}": "Обчислюємо… {p0}"
 }

@@ -70,6 +70,7 @@ it('handles stale preferences and blocked storage while keeping the selector usa
 it('uses Ukrainian count forms and locale dates rather than appending an English s', () => {
   setLanguage('uk');
   for (const [count, result] of [[0,'0 голосів'],[1,'1 голос'],[2,'2 голоси'],[5,'5 голосів'],[11,'11 голосів'],[21,'21 голос'],[22,'22 голоси'],[1.5,'1,5 голосу']] as const) expect(countUi(count,'vote')).toBe(result);
+  for (const [count, result] of [[1,'1 день'],[3,'3 дні'],[7,'7 днів'],[21,'21 день']] as const) expect(countUi(count,'day')).toBe(result);
   expect(localeDate(new Date('2026-11-17T12:00:00Z'), { month:'long', timeZone:'UTC' })).toBe('листопад');
   setLanguage('en'); expect(countUi(1,'member')).toBe('1 member'); expect(countUi(2,'member')).toBe('2 members');
 });

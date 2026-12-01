@@ -148,6 +148,7 @@ const countForms = {
   relay: ['ретранслятор', 'ретранслятори', 'ретрансляторів', 'ретранслятора'],
   device: ['пристрій', 'пристрої', 'пристроїв', 'пристрою'],
   'more option': ['варіант', 'варіанти', 'варіантів', 'варіанта'],
+  day: ['день', 'дні', 'днів', 'дня'],
 } as const;
 export function countUi(count: number, noun: keyof typeof countForms): string {
   const language = currentLanguage.value;
