@@ -13,6 +13,7 @@
  *   - LRU cache avoids redundant Flexsearch runs for the same query within 60s
  */
 
+import { isForgedPoll, isForgedPost } from '../utils/authorship';
 import FlexSearch from 'flexsearch';
 const FlexDocument = FlexSearch.Document ?? (FlexSearch as any).default?.Document ?? (FlexSearch as any).Document;
 import config from '../config';
@@ -203,6 +204,14 @@ export class SearchService {
     },
   ): Promise<void> {
     await this.init();
+
+    // Never make a forged record findable (see utils/authorship).
+    const forged = type === 'post' ? isForgedPost(data as any) : isForgedPoll({ ...(data as any), id });
+    if (forged) {
+      try { this.index!.remove(id); } catch { /* not indexed */ }
+      if (this._docStore.delete(id)) { this.cache.clear(); this._schedulePersist(); }
+      return;
+    }
 
     const doc: IndexedDoc = {
       id,
