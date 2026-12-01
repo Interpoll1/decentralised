@@ -656,12 +656,16 @@ const httpRateLimit = createRateLimitMiddleware(Number(process.env.RATE_LIMIT_HT
 app.use((req, res, next) => { if (httpRateLimit(req, res)) next(); });
 
 app.use(express.json({ limit: '512kb' }));
-// SECURITY: do not use Gun.serve. Its `/gun/<path>` branch streams any file on
-// disk with no `..` filtering (GET /gun/../../../../etc/passwd returned the file,
-// and a trailing / listed directories). Sync runs over the WebSocket that
-// Gun({ web: server }) attaches; HTTP only ever needed /gun.js.
-const requireGun = createRequire(import.meta.url);
-app.get('/gun.js', (_req, res) => res.type('text/javascript').sendFile(requireGun.resolve('gun/gun.js')));
+// SECURITY: Gun.serve streams files for /gun/<path> with no `..` filtering.
+// Sync depends on Gun.serve (removing it stopped the relay answering reads),
+// so keep it behind a guard that only lets /gun and /gun.js through.
+app.use((req, res, next) => {
+  let p = req.url.split('?')[0];
+  try { p = decodeURIComponent(p); } catch { return res.status(400).end(); }
+  if (p.includes('..') || /^\/gun\//.test(p)) return res.status(404).end();
+  next();
+});
+app.use(Gun.serve);
 
 const server = http.createServer(app);
 

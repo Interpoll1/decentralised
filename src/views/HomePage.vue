@@ -1231,9 +1231,12 @@ onMounted(async () => {
 
   // End the syncing state once content arrives, or after a grace period.
   const syncTimer = setTimeout(() => { isLoadingPosts.value = false; }, 12000);
+  // Not `immediate`: its callback would run before stopSyncWatch is assigned
+  // (TDZ throw), aborting onMounted and the feed warmup below.
+  if (combinedFeed.value.length > 0) { isLoadingPosts.value = false; clearTimeout(syncTimer); }
   const stopSyncWatch = watch(() => combinedFeed.value.length, (n) => {
     if (n > 0) { isLoadingPosts.value = false; clearTimeout(syncTimer); stopSyncWatch(); }
-  }, { immediate: true });
+  });
 
   // Don't stack the moderation modal on top of the quick tour — wait until
   // the tour is finished or skipped.
