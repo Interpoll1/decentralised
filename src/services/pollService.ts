@@ -1,3 +1,4 @@
+import { isPollExpired } from '../utils/pollExpiry';
 import { enqueueReaction } from './reactionOutboxService';
 import { createPublicAction } from './publicEngagementService';
 import { GunService, GUN_NAMESPACE } from './gunService';
@@ -346,7 +347,7 @@ export class PollService {
       allowMultipleChoices: !!pollData.allowMultipleChoices,
       showResultsBeforeVoting: !!pollData.showResultsBeforeVoting,
       requireLogin: !!pollData.requireLogin, isPrivate: !!pollData.isPrivate,
-      totalVotes, isExpired: Date.now() > (pollData.expiresAt || 0),
+      totalVotes, isExpired: isPollExpired({ expiresAt: pollData.expiresAt }),
       upvotes: pollData.upvotes || 0,
       downvotes: pollData.downvotes || 0,
       score: (pollData.upvotes || 0) - (pollData.downvotes || 0),
@@ -441,7 +442,7 @@ export class PollService {
     return {
       ...poll,
       totalVotes,
-      isExpired: Date.now() > (poll.expiresAt || 0),
+      isExpired: isPollExpired({ expiresAt: poll.expiresAt }),
     };
   }
 
@@ -1686,7 +1687,7 @@ export class PollService {
       ...poll,
       options: updatedOptions,
       totalVotes,
-      isExpired: Date.now() > (poll.expiresAt || 0),
+      isExpired: isPollExpired({ expiresAt: poll.expiresAt }),
     });
   }
 
