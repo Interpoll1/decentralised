@@ -577,7 +577,9 @@ const sampleNetwork = () => {
 // Give the first connection a fair 8s before judging, then keep sampling.
 let networkTimer: ReturnType<typeof setInterval> | null = null;
 const networkGrace = setTimeout(() => { sampleNetwork(); networkTimer = setInterval(sampleNetwork, 5000); }, 8000);
-onUnmounted(() => { clearTimeout(networkGrace); if (networkTimer) clearInterval(networkTimer); });
+// Cleared on unmount: each remount used to stack another strip rotation.
+let stripTimer: ReturnType<typeof setInterval> | null = null;
+onUnmounted(() => { clearTimeout(networkGrace); if (networkTimer) clearInterval(networkTimer); if (stripTimer) clearInterval(stripTimer); });
 const greetingNow = new Date();
 const greeting = greetingFor(greetingNow);
 const greetingMood = (greetingNow.getHours() >= 23 || greetingNow.getHours() < 5) ? 'sleepy' : 'happy';
@@ -1263,7 +1265,8 @@ onMounted(async () => {
   } catch { /* non-fatal — strip stays empty */ }
 
   // Mobile strip: rotate between tags and categories every 8s
-  setInterval(() => { mobileShowTags.value = !mobileShowTags.value; }, 8000);
+  if (stripTimer) clearInterval(stripTimer);
+  stripTimer = setInterval(() => { mobileShowTags.value = !mobileShowTags.value; }, 8000);
 
   await warmupFromDB();
   ensureInitialFeedVisible('warmup-finished');
