@@ -60,7 +60,8 @@ function serializePoll(d, options, nsPrefix, now, chainLength = 0) {
     showResultsBeforeVoting: !!d.showResultsBeforeVoting,
     requireLogin: !!d.requireLogin, isPrivate: false,
     totalVotes: locked ? null : options.reduce((s, o) => s + o.votes, 0),
-    isExpired: now > (d.expiresAt || 0),
+    // 0/missing means no deadline (matches the app's isPollExpired), not "ended in 1970".
+    isExpired: Number(d.expiresAt) > 0 && now > Number(d.expiresAt),
     isEncrypted: d.isEncrypted || false,
     category: d.category || null,
     tags: Array.isArray(d.tags) ? d.tags : (typeof d.tags === 'string' ? d.tags.split(',').map(t => t.trim()).filter(Boolean) : []),
