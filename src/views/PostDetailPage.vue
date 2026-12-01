@@ -31,6 +31,13 @@
         <ion-button @click="$router.push('/home')">{{ $ui("Go Home") }}</ion-button>
       </div>
 
+      <!-- Rewritten by someone other than the author (see utils/authorship). -->
+      <div v-else-if="forged" class="empty-state" role="note">
+        <ion-icon :icon="alertCircleOutline" size="large"></ion-icon>
+        <p>{{ $ui("This post was changed by someone other than its author, so Echo hid it.") }}</p>
+        <ion-button @click="$router.push('/home')">{{ $ui("Go Home") }}</ion-button>
+      </div>
+
       <!-- Post Content -->
       <div v-else>
         <!-- Post Section -->
@@ -275,6 +282,7 @@
 </template>
 
 <script setup lang="ts">
+import { isForgedPost } from '../utils/authorship';
 import { linkifyText } from '../utils/linkify';
 import { IPFS_GATEWAYS } from '../services/videoService';
 import { postSharePath } from '../utils/shareUrls';
@@ -340,6 +348,7 @@ const userStore = useUserStore();
 // `currentPost` on every vote reconciliation and graph update, and a one-time
 // copy left this page showing counts frozen at load time.
 const post = computed<Post | null>(() => postStore.currentPost);
+const forged = computed(() => isForgedPost(post.value));
 const postCids = computed(() => (post.value?.imageCids || '').split(',').filter(Boolean));
 const isLoading = ref(true);
 const newCommentText = ref('');

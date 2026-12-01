@@ -35,6 +35,13 @@
         <ion-button @click="$router.push('/home')">{{ $ui("Go Home") }}</ion-button>
       </div>
 
+      <!-- Rewritten by someone other than the author (see utils/authorship). -->
+      <div v-else-if="forged" class="empty-state" role="note">
+        <ion-icon :icon="alertCircleOutline" size="large"></ion-icon>
+        <p>{{ $ui("This poll was changed by someone other than its author, so Echo hid it.") }}</p>
+        <ion-button @click="$router.push('/home')">{{ $ui("Go Home") }}</ion-button>
+      </div>
+
       <!-- Poll Content -->
       <div v-else>
         <!-- Poll Header -->
@@ -349,6 +356,7 @@
   </ion-page>
 </template>
 <script setup lang="ts">
+import { isForgedPoll } from '../utils/authorship';
 import { resultsVisible } from '../utils/resultsVisibility';
 import { rememberVote } from '../utils/resultsRecap';
 import { relativeTime, ui, formatUi, remainingTime, countUi } from "../i18n";
@@ -413,6 +421,7 @@ const userStore = useUserStore();
 // Set by CreatePollPage when it opens a poll it just published.
 const justCreated = (window.history.state as { justCreated?: unknown } | null)?.justCreated === true;
 const poll = ref<Poll | null>(null);
+const forged = computed(() => isForgedPoll(poll.value));
 const isLoading = ref(true);
 const isSubmitting = ref(false);
 const selectedOption = ref<string>('');

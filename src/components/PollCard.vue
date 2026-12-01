@@ -1,5 +1,8 @@
 <template>
   <article ref="cardEl" class="poll-card" :data-poll-id="poll.id" :data-category="poll.category || ''" :data-tags="Array.isArray(poll.tags) ? poll.tags.join(',') : (poll.tags || '')">
+    <!-- Rewritten by someone other than the author: show that, not the forged content. -->
+    <div v-if="forged" class="forged-note" role="note">{{ $ui("This poll was changed by someone other than its author, so Echo hid it.") }}</div>
+    <template v-else>
     <div v-if="flagged && filterAction === 'blur' && !revealed" class="flagged-overlay" @click.stop="revealed = true">
       <ion-icon :icon="warningOutline"></ion-icon>
       <span>{{ $ui("Poll hidden by word filter — tap to reveal") }}</span>
@@ -172,10 +175,12 @@
       </div>
 
     </div>
+      </template>
   </article>
 </template>
 
 <script setup lang="ts">
+import { isForgedPoll } from '../utils/authorship';
 import { pollSharePath } from '../utils/shareUrls';
 import { relativeTime, remainingTime } from "../i18n";
 import { ref, computed, watch } from 'vue';
@@ -209,6 +214,8 @@ const props = defineProps<{
   relayLabel?: string;
   userTags?: string[];
 }>();
+// Signed by its author? A peer can rewrite any node; see utils/authorship.
+const forged = computed(() => isForgedPoll(props.poll));
 
 defineEmits(['click', 'vote', 'moderation-submit', 'upvote', 'downvote', 'tag-click']);
 
@@ -299,6 +306,7 @@ function formatViewCount(n: number): string {
 </script>
 
 <style scoped>
+.forged-note { padding: 14px 16px; font-size: 13px; line-height: 1.5; color: var(--app-text-muted); }
 /* ── Inherits all existing styles — additions only ── */
 .poll-card {
   margin: 0 0 2px;

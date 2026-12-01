@@ -1,4 +1,7 @@
 import { looksHuman, makePoll, mockRelay, navigate } from './support/relay.mjs';
+import { schnorr } from '@noble/curves/secp256k1.js';
+import { sha256 } from '@noble/hashes/sha256';
+import { bytesToHex, hexToBytes } from '@noble/hashes/utils';
 import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -537,6 +540,31 @@ test('your own public profile opens from this device without waiting on the rela
   await expect(header).toContainText('Karma', { timeout: 3000 });
   await expect(page.getByText('No posts yet')).toHaveCount(0);
   await expect(page.getByText("Couldn't find this profile")).toHaveCount(0);
+});
+
+test("a poll re-signed with someone else's key under the author's name is not shown", async ({ context, page }) => {
+  // Same scheme as CryptoService: sign(data) = schnorr(sha256hex(data)), data = sha256hex(JSON).
+  const hash = text => bytesToHex(sha256(new TextEncoder().encode(text)));
+  const key = () => { const sk = schnorr.utils.randomSecretKey(); return { sk, pk: bytesToHex(schnorr.getPublicKey(sk)) }; };
+  const alice = key(); const mallory = key();
+  const signAs = (k, poll) => bytesToHex(schnorr.sign(hexToBytes(hash(hash(JSON.stringify({
+    question: poll.question, communityId: poll.communityId, timestamp: poll.createdAt, voteTrustPolicy: null })))), k.sk));
+  const base = makePoll({ authorId: alice.pk, question: 'Which day should we meet?' });
+  // Sanity: Alice signing her own poll is shown.
+  const genuine = { ...base, authorPubkey: alice.pk, contentSignature: signAs(alice, base) };
+  await mockRelay(context, genuine);
+  await page.goto(pollPath);
+  await expect(page.getByRole('heading', { name: 'Which day should we meet?' })).toBeVisible({ timeout: 15000 });
+
+  // Mallory rewrites it and signs with her own key, keeping Alice's id and name.
+  const forgedBase = { ...base, question: 'Alice says: vote for Mallory' };
+  const forged = { ...forgedBase, authorPubkey: mallory.pk, contentSignature: signAs(mallory, forgedBase) };
+  await context.unrouteAll({ behavior: 'ignoreErrors' });
+  await mockRelay(context, forged);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText('This poll was changed by someone other than its author, so Echo hid it.')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Alice says: vote for Mallory')).toHaveCount(0);
 });
 
 test('after voting, Echo reacts to where the vote landed', async ({ context, page }) => {

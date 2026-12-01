@@ -1958,5 +1958,8 @@
   "polls continuing in background": "опитування довантажуються у фоні",
   "Posts are still syncing. Loaded content will appear here as soon as it arrives.": "Дописи ще синхронізуються. Завантажене з’явиться тут, щойно надійде.",
   "Polls are still syncing. Loaded content will appear here as soon as it arrives.": "Опитування ще синхронізуються. Завантажене з’явиться тут, щойно надійде.",
-  "Loaded content will appear here progressively while the rest syncs.": "Завантажене з’являтиметься тут поступово, поки решта синхронізується."
+  "Loaded content will appear here progressively while the rest syncs.": "Завантажене з’являтиметься тут поступово, поки решта синхронізується.",
+  "This post was changed by someone other than its author, so Echo hid it.": "Цей допис змінив хтось інший, а не його автор, тож Echo його приховав.",
+  "This poll was changed by someone other than its author, so Echo hid it.": "Це опитування змінив хтось інший, а не його автор, тож Echo його приховав.",
+  "This comment was changed by someone other than its author, so Echo hid it.": "Цей коментар змінив хтось інший, а не його автор, тож Echo його приховав."
 }

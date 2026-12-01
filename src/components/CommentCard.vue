@@ -35,7 +35,8 @@
 
         <!-- Body -->
         <div class="comment-body">
-          <p>{{ comment.content }}</p>
+          <p v-if="forged" class="cc-forged" role="note">{{ $ui("This comment was changed by someone other than its author, so Echo hid it.") }}</p>
+          <p v-else>{{ comment.content }}</p>
         </div>
       </div>
 
@@ -93,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import { isForgedComment } from '../utils/authorship';
 import { formatUi, ui } from "../i18n";
 import { ref, computed, watch, onMounted } from 'vue';
 import HoneypotField from './HoneypotField.vue';
@@ -121,6 +123,8 @@ const props = withDefaults(defineProps<{
   flagged?: boolean;
   filterAction?: FilterAction;
 }>(), { depth: 0 });
+// Signed by its author? A peer can rewrite any node; see utils/authorship.
+const forged = computed(() => isForgedComment(props.comment as any));
 const emit = defineEmits(['upvote', 'downvote']);
 
 const commentStore  = useCommentStore();
@@ -251,6 +255,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.cc-forged { font-style: italic; color: var(--app-text-muted); }
 /* ── Wrapper with thread line ── */
 .cc-wrap {
   position: relative;

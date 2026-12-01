@@ -1958,5 +1958,8 @@
   "polls continuing in background": "polls continuing in background",
   "Posts are still syncing. Loaded content will appear here as soon as it arrives.": "Posts are still syncing. Loaded content will appear here as soon as it arrives.",
   "Polls are still syncing. Loaded content will appear here as soon as it arrives.": "Polls are still syncing. Loaded content will appear here as soon as it arrives.",
-  "Loaded content will appear here progressively while the rest syncs.": "Loaded content will appear here progressively while the rest syncs."
+  "Loaded content will appear here progressively while the rest syncs.": "Loaded content will appear here progressively while the rest syncs.",
+  "This post was changed by someone other than its author, so Echo hid it.": "This post was changed by someone other than its author, so Echo hid it.",
+  "This poll was changed by someone other than its author, so Echo hid it.": "This poll was changed by someone other than its author, so Echo hid it.",
+  "This comment was changed by someone other than its author, so Echo hid it.": "This comment was changed by someone other than its author, so Echo hid it."
 }

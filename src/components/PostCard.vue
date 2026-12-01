@@ -1,5 +1,8 @@
 <template>
   <article ref="cardEl" class="post-card" :class="{ 'post-card--flagged': flagged && filterAction === 'blur' && !revealed }" :data-post-id="post.id" :data-category="post.category || ''" :data-tags="Array.isArray(post.tags) ? post.tags.join(',') : (post.tags || '')">
+    <!-- Rewritten by someone other than the author: show that, not the forged content. -->
+    <div v-if="forged" class="forged-note" role="note">{{ $ui("This post was changed by someone other than its author, so Echo hid it.") }}</div>
+    <template v-else>
 
     <!-- Flagged overlay -->
     <div v-if="flagged && filterAction === 'blur' && !revealed" class="post-flagged-overlay" @click.stop="revealed = true">
@@ -195,10 +198,12 @@
       </div>
 
     </div>
+      </template>
   </article>
 </template>
 
 <script setup lang="ts">
+import { isForgedPost } from '../utils/authorship';
 import { postSharePath } from '../utils/shareUrls';
 import { relativeTime } from "../i18n";
 import { ref, computed, watch } from 'vue';
@@ -232,6 +237,8 @@ const props = defineProps<{
   relayLabel?: string;
   userTags?: string[];
 }>();
+// Signed by its author? A peer can rewrite any node; see utils/authorship.
+const forged = computed(() => isForgedPost(props.post));
 
 defineEmits(['click', 'upvote', 'downvote', 'comments', 'moderation-submit', 'tag-click']);
 
@@ -325,6 +332,7 @@ function formatViewCount(n: number): string {
 </script>
 
 <style scoped>
+.forged-note { padding: 14px 16px; font-size: 13px; line-height: 1.5; color: var(--app-text-muted); }
 /* ── Card shell ─────────────────────────────────── */
 .post-card {
   padding: 18px 20px 14px;
