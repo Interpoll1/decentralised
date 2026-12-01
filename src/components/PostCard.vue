@@ -450,8 +450,8 @@ function formatViewCount(n: number): string {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(230, 230, 230, 0.06);
-  border: 0.5px solid rgba(230, 230, 230, 0.16);
+  background: rgba(var(--app-ink-rgb), 0.06);
+  border: 0.5px solid rgba(var(--app-ink-rgb), 0.16);
   border-radius: 8px;
   cursor: default;
 }
@@ -510,7 +510,7 @@ function formatViewCount(n: number): string {
 .post-action-btn--down.active .thumb-down-icon { color: var(--app-danger); }
 .post-action-btn--down.active       { color: var(--app-danger); }
 .post-action-btn--nostr             { color: var(--app-accent); }
-.post-action-btn--nostr:hover       { color: var(--app-accent); background: rgba(230, 230, 230,0.08); }
+.post-action-btn--nostr:hover       { color: var(--app-accent); background: rgba(var(--app-ink-rgb),0.08); }
 
 .post-mod-btn { --color: var(--ion-color-warning); font-size: 12px; }
 

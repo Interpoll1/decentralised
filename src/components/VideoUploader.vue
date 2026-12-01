@@ -225,7 +225,7 @@ onBeforeUnmount(() => setPreview(null));
 .video-uploader__dropzone:hover,
 .video-uploader__dropzone--dragover {
   border-color: var(--ion-color-primary, #e6e6e6);
-  background: rgba(230, 230, 230, 0.06);
+  background: rgba(var(--app-ink-rgb), 0.06);
 }
 
 .video-uploader__icon {

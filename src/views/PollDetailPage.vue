@@ -1371,9 +1371,9 @@ watch(
 
 ion-content {
   --background:
-    radial-gradient(ellipse at 15% 0%,   rgba(230, 230, 230, 0.30) 0%%, transparent 50%%),
-    radial-gradient(ellipse at 85% 10%%,  rgba(230, 230, 230, 0.20) 0%%, transparent 45%%),
-    radial-gradient(ellipse at 50%% 100%%, rgba(230, 230, 230, 0.20) 0%%, transparent 55%%),
+    radial-gradient(ellipse at 15% 0%,   rgba(var(--app-ink-rgb), 0.30) 0%%, transparent 50%%),
+    radial-gradient(ellipse at 85% 10%%,  rgba(var(--app-ink-rgb), 0.20) 0%%, transparent 45%%),
+    radial-gradient(ellipse at 50%% 100%%, rgba(var(--app-ink-rgb), 0.20) 0%%, transparent 55%%),
     #141414;
 }
 

@@ -693,7 +693,7 @@ function formatChatTime(timestamp: number): string {
   border-radius: 12px; border: 1px solid var(--app-border-strong); background: transparent;
   color: var(--app-text-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
 }
-.ct-linkbtn svg { width: 15px; height: 15px; color: #34d399; flex-shrink: 0; }
+.ct-linkbtn svg { width: 15px; height: 15px; color: var(--app-success); flex-shrink: 0; }
 .ct-linkbtn:hover { background: var(--app-pill-surface); }
 .ct-slide-enter-active, .ct-slide-leave-active { transition: opacity 180ms, transform 180ms; }
 .ct-slide-enter-from, .ct-slide-leave-to { opacity: 0; transform: translateY(-6px); }
@@ -710,15 +710,15 @@ function formatChatTime(timestamp: number): string {
   transition: border-color 180ms, box-shadow 180ms;
 }
 .link-input-wrap.focused {
-  border-color: rgba(230, 230, 230,0.45);
-  box-shadow: 0 0 0 3px rgba(230, 230, 230,0.1);
+  border-color: rgba(var(--app-ink-rgb),0.45);
+  box-shadow: 0 0 0 3px rgba(var(--app-ink-rgb),0.1);
 }
 .link-input-wrap.error { border-color: rgba(239,68,68,0.5); }
 
 .link-prefix-icon {
   width: 15px; height: 15px;
   flex-shrink: 0;
-  color: #e6e6e6;
+  color: var(--app-ink);
   opacity: 0.7;
 }
 
@@ -746,7 +746,7 @@ function formatChatTime(timestamp: number): string {
 .link-error {
   margin: -4px 0 0;
   font-size: 12px;
-  color: #f87171;
+  color: var(--app-danger);
 }
 
 /* ── Open button ───────────────────────────── */
@@ -800,10 +800,10 @@ function formatChatTime(timestamp: number): string {
 }
 .avatar__ghost { width: 60%; height: 60%; opacity: 0.92; }
 .tone-violet { background: var(--app-accent); }
-.tone-blue   { background: linear-gradient(135deg,#3b82f6,#e6e6e6); }
+.tone-blue   { background: linear-gradient(135deg,#3b82f6,var(--app-ink)); }
 .tone-teal   { background: linear-gradient(135deg,#14b8a6,#3b82f6); }
 .tone-amber  { background: linear-gradient(135deg,#f59e0b,#ef4444); }
-.tone-rose   { background: linear-gradient(135deg,#ec4899,#e6e6e6); }
+.tone-rose   { background: linear-gradient(135deg,#ec4899,var(--app-ink)); }
 
 
 /* ── The list: one continuous surface ───────────────────────────────── */
@@ -905,7 +905,7 @@ function formatChatTime(timestamp: number): string {
 .ct-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 40px 24px; }
 .ct-empty__icon {
   width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(230, 230, 230, 0.12); border: 1px solid rgba(230, 230, 230, 0.25); color: #e6e6e6;
+  background: rgba(var(--app-ink-rgb), 0.12); border: 1px solid rgba(var(--app-ink-rgb), 0.25); color: var(--app-ink);
 }
 .ct-empty__icon svg { width: 28px; height: 28px; }
 .ct-empty__title { margin: 6px 0 0; font-size: 17px; font-weight: 700; color: var(--app-text); }

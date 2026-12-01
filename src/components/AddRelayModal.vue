@@ -514,7 +514,7 @@ async function connect() {
   color: var(--app-accent-bright, #e6e6e6);
 }
 .arm-preset-tag--connected { background: rgba(52,211,153,0.12); color: var(--app-success, #34d399); }
-.arm-preset-tag--disc      { background: rgba(251,191,36,0.1); color: #fbbf24; }
+.arm-preset-tag--disc      { background: rgba(251,191,36,0.1); color: var(--app-warning); }
 
 /* ── Success ──── */
 .arm-success {

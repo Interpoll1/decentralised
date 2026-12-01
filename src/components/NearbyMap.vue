@@ -303,7 +303,7 @@ watch(() => [props.me?.lat, props.me?.lon, props.radiusKm, props.myPrec], () => 
 .nm-arc { fill: none; stroke: rgba(96,165,250,.55); stroke-width: 1.2; stroke-dasharray: 4 6; animation: nm-flow 1.6s linear infinite; }
 @keyframes nm-flow { to { stroke-dashoffset: -20; } }
 .nm-pin::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid currentColor; opacity: 0; animation: nm-pulse 2.4s ease-out infinite; color: var(--app-accent); }
-.nm-pin--meetup::after { color: #fbbf24; } .nm-pin--space::after { color: #a78bfa; }
+.nm-pin--meetup::after { color: var(--app-warning); } .nm-pin--space::after { color: #a78bfa; }
 @keyframes nm-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
 .nm-wrap--full { position: fixed; inset: 0; z-index: 3000; padding: 12px; background: #070a09; }
 .nm-wrap--full .nm { height: auto; flex: 1; min-height: 0; border-radius: 12px; }

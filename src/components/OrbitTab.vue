@@ -3,7 +3,7 @@
   <div class="orbit" :class="{ 'orbit--ambient': ambient }">
     <!-- Header -->
     <div v-if="!ambient" class="ob-head">
-      <div class="ob-seg" role="tablist" :aria-label="$ui('Orbit view')">
+      <div class="ob-seg" :class="{ 'ob-seg--on-map': view === 'nearby' }" role="tablist" :aria-label="$ui('Orbit view')">
         <button class="ob-seg__btn" :class="{ on: view === 'nearby' }" role="tab" :aria-selected="view === 'nearby'" @click="$emit('update:view', 'nearby')">{{ $ui("Map") }}</button>
         <button class="ob-seg__btn" :class="{ on: view === 'spaces' }" role="tab" :aria-selected="view === 'spaces'" @click="$emit('update:view', 'spaces')">{{ $ui("Spaces") }}</button>
       </div>
@@ -340,6 +340,10 @@ onUnmounted(() => {
 .ob-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); }
 .ob-seg__btn { border: 0; background: transparent; color: rgba(255,255,255,.6); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 16px; border-radius: 999px; cursor: pointer; }
 .ob-seg__btn.on { background: rgba(255,255,255,.14); color: #fff; }
+/* The switch also sits on the light Spaces page (the map behind it is dark in both themes). */
+html:not(.dark) .ob-seg:not(.ob-seg--on-map) { background: rgba(var(--app-ink-rgb), .06); }
+html:not(.dark) .ob-seg:not(.ob-seg--on-map) .ob-seg__btn { color: var(--app-text-muted); }
+html:not(.dark) .ob-seg:not(.ob-seg--on-map) .ob-seg__btn.on { background: var(--app-accent); color: var(--app-on-accent); }
 .ob-ghost { border: 1px solid rgba(255,255,255,.12); background: transparent; color: rgba(255,255,255,.75); font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
 .ob-ghost.on { background: rgba(74,222,128,.14); color: #86efac; border-color: rgba(74,222,128,.35); }
 

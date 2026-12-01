@@ -424,13 +424,13 @@ onUnmounted(() => {
 .online-tag { background: #dcfce7; color: #166534; }
 .fail-tag   { background: #fee2e2; color: #991b1b; }
 .gray-tag   { background: #f3f4f6; color: #6b7280; }
-.btn-remove { background: none; border: none; cursor: pointer; color: #ef4444; font-size: 0.9rem; padding: 0 4px; flex-shrink: 0; }
+.btn-remove { background: none; border: none; cursor: pointer; color: var(--app-danger); font-size: 0.9rem; padding: 0 4px; flex-shrink: 0; }
 .no-peers { font-size: 0.8rem; color: var(--ion-color-medium, #888); margin: 0.5rem 0; }
 
 /* Add peer row */
 .add-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .peer-input { flex: 1; padding: 0.38rem 0.6rem; border: 1px solid var(--ion-border-color, #ccc); border-radius: 6px; font-size: 0.82rem; }
-.err-msg { color: #ef4444; font-size: 0.78rem; margin-top: 0.25rem; }
+.err-msg { color: var(--app-danger); font-size: 0.78rem; margin-top: 0.25rem; }
 
 /* Buttons */
 .btn-primary { padding: 0.38rem 0.9rem; background: var(--ion-color-primary, #3b82f6); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
@@ -439,7 +439,7 @@ onUnmounted(() => {
 .btn-small { padding: 0.2rem 0.6rem; background: none; border: 1px solid var(--ion-color-primary, #3b82f6); color: var(--ion-color-primary, #3b82f6); border-radius: 5px; cursor: pointer; font-size: 0.76rem; }
 
 /* Info / warn boxes */
-.info-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; font-size: 0.82rem; color: #e6e6e6; }
+.info-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--app-ink); }
 .warn-box  { background: #fefce8; border: 1px solid #fde047; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; font-size: 0.82rem; color: #713f12; }
 
 /* Stat grid */
@@ -447,9 +447,9 @@ onUnmounted(() => {
 .stat-card { border: 1px solid var(--ion-border-color, #ddd); border-radius: 8px; padding: 0.75rem; text-align: center; }
 .stat-val { font-size: 1.4rem; font-weight: 700; }
 .stat-label { font-size: 0.76rem; color: var(--ion-color-medium, #888); margin-top: 0.2rem; }
-.green { color: #22c55e; }
-.amber { color: #f59e0b; }
-.warn  { color: #f59e0b; }
+.green { color: var(--app-success); }
+.amber { color: var(--app-warning); }
+.warn  { color: var(--app-warning); }
 
 /* RTC chips */
 .chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }

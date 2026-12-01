@@ -107,7 +107,7 @@ const tierMeta = computed(() => META[props.tier] || META.anonymous);
 .ttb--pow {
   background: rgba(251, 191, 36, 0.1);
   border-color: rgba(251, 191, 36, 0.22);
-  color: #fbbf24;
+  color: var(--app-warning);
 }
 .ttb--relay {
   background: rgba(var(--app-accent-rgb, 255 63 49), 0.12);

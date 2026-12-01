@@ -520,12 +520,12 @@ onMounted(async () => {
   display: flex; align-items: center; justify-content: center;
   font-size: 12px; font-weight: 800; flex-shrink: 0;
 }
-.tone-tech      { background: rgba(230, 230, 230, 0.2); color: var(--app-accent); }
+.tone-tech      { background: rgba(var(--app-ink-rgb), 0.2); color: var(--app-accent); }
 .tone-politics  { background: rgba(251, 113, 133, 0.2); color: var(--app-accent); }
 .tone-science   { background: rgba(56,  189, 248, 0.2); color: var(--app-accent); }
 .tone-gaming    { background: rgba(74,  222, 128, 0.2); color: var(--app-accent); }
 .tone-sports    { background: rgba(45,  212, 191, 0.2); color: var(--app-accent); }
-.tone-music     { background: rgba(230, 230, 230, 0.2); color: var(--app-accent); }
+.tone-music     { background: rgba(var(--app-ink-rgb), 0.2); color: var(--app-accent); }
 .tone-general   { background: rgba(var(--app-accent-rgb), 0.15); color: var(--app-accent-bright); }
 
 .ob-community-count { font-size: 11px; color: var(--app-text-subtle); }

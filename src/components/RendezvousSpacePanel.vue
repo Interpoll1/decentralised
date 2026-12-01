@@ -396,7 +396,7 @@ async function shareViaNativeShare() {
   background: rgba(251,191,36,0.07);
   border: 0.5px solid rgba(251,191,36,0.18);
   font-size: 12px; color: var(--app-text-muted); line-height: 1.5;
-  color: #fbbf24;
+  color: var(--app-warning);
 }
 
 /* ── Transitions ────────────────────────────────── */

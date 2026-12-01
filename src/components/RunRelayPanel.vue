@@ -427,7 +427,7 @@ onUnmounted(() => {
 /* Buttons */
 .btn-start { width: 100%; padding: 0.6rem; background: var(--ion-color-primary, #3b82f6); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 500; }
 .btn-start:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-stop { width: 100%; padding: 0.5rem; background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 8px; cursor: pointer; font-size: 0.85rem; margin-top: 0.75rem; }
+.btn-stop { width: 100%; padding: 0.5rem; background: none; border: 1px solid #ef4444; color: var(--app-danger); border-radius: 8px; cursor: pointer; font-size: 0.85rem; margin-top: 0.75rem; }
 .btn-primary-sm { padding: 0.35rem 0.75rem; background: var(--ion-color-primary, #3b82f6); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
 .btn-primary-sm:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -445,6 +445,6 @@ onUnmounted(() => {
 .hint { font-size: 0.78rem; color: var(--ion-color-medium, #888); margin: 0.25rem 0; }
 .warn-box { background: #fefce8; border: 1px solid #fde047; border-radius: 6px; padding: 0.45rem 0.65rem; font-size: 0.8rem; color: #713f12; margin-top: 0.5rem; }
 .warn-inline { color: #92400e; font-size: 0.8rem; }
-.err-msg { color: #ef4444; font-size: 0.78rem; margin-top: 0.25rem; }
+.err-msg { color: var(--app-danger); font-size: 0.78rem; margin-top: 0.25rem; }
 .success-msg { color: #16a34a; font-size: 0.78rem; margin-top: 0.25rem; }
 </style>

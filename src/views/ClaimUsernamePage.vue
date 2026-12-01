@@ -489,8 +489,8 @@ async function proceed() {
   font-size: 0.9rem;
 }
 
-.verified-icon { color: #10b981; }
-.unverified-icon { color: #f59e0b; }
+.verified-icon { color: var(--app-success); }
+.unverified-icon { color: var(--app-warning); }
 
 .issuer-desc {
   font-size: 0.78rem;
@@ -523,12 +523,12 @@ async function proceed() {
   font-size: 64px;
   margin-bottom: 8px;
 }
-.done-verified { color: #10b981; }
-.done-unverified { color: #f59e0b; }
+.done-verified { color: var(--app-success); }
+.done-unverified { color: var(--app-warning); }
 
 .unverified-label {
   font-size: 0.75em;
-  color: #f59e0b;
+  color: var(--app-warning);
   font-weight: 500;
 }
 

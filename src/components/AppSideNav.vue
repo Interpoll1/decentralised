@@ -286,7 +286,7 @@ function selectCat(id: string) {
   color: var(--app-text);
 }
 .asn-item.active {
-  background: var(--app-accent-subtle, rgba(230, 230, 230,0.15));
+  background: var(--app-accent-subtle, rgba(var(--app-ink-rgb),0.15));
   color: var(--app-accent-bright);
 }
 .asn-icon {
@@ -341,7 +341,7 @@ function selectCat(id: string) {
   width: 100%; text-align: left;
 }
 .asn-category:hover { background: var(--app-surface-hover, rgba(255,255,255,0.05)); color: var(--app-text); }
-.asn-category.active { color: var(--app-accent-bright); background: var(--app-accent-subtle, rgba(230, 230, 230,0.12)); }
+.asn-category.active { color: var(--app-accent-bright); background: var(--app-accent-subtle, rgba(var(--app-ink-rgb),0.12)); }
 .asn-category ion-icon { font-size: 15px; flex-shrink: 0; }
 .asn-cats-more { opacity: 0.7; }
 </style>

@@ -383,7 +383,7 @@ function formatViewCount(n: number): string {
 .poll-question {
   margin: 0 0 8px;
   font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em;
-  background: linear-gradient(135deg, var(--app-text) 60%, rgba(230, 230, 230,0.85));
+  background: linear-gradient(135deg, var(--app-text) 60%, rgba(var(--app-ink-rgb),0.85));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .poll-description { margin: 0 0 12px; font-size: 13.5px; line-height: 1.6; color: var(--app-text-muted); }
@@ -417,12 +417,12 @@ function formatViewCount(n: number): string {
 }
 .stat-icon-btn ion-icon { font-size: 15px; color: var(--app-text-subtle); }
 .stat-icon-btn.heart,
-.stat-icon-btn.heart ion-icon { color: #e6e6e6; }
+.stat-icon-btn.heart ion-icon { color: var(--app-ink); }
 .stat-icon-btn.heart.active,
-.stat-icon-btn.heart.active ion-icon { color: #e6e6e6; }
+.stat-icon-btn.heart.active ion-icon { color: var(--app-ink); }
 .thumb-down-icon { width: 15px; height: 15px; transform: rotate(-20deg) scaleX(-1); flex-shrink: 0; color: var(--app-text-subtle); }
-.stat-icon-btn.downvote.active { color: #ef4444; border-color: rgba(239,68,68,0.3); }
-.stat-icon-btn.downvote.active .thumb-down-icon { color: #ef4444; }
+.stat-icon-btn.downvote.active { color: var(--app-danger); border-color: rgba(239,68,68,0.3); }
+.stat-icon-btn.downvote.active .thumb-down-icon { color: var(--app-danger); }
 
 .stat-item {
   display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
@@ -440,13 +440,13 @@ function formatViewCount(n: number): string {
 }
 .stat-item--closing { color: var(--ion-color-warning, #f59e0b); font-weight: 700; }
 .stat-item--timelock {
-  color: #fbbf24; border-color: rgba(251,191,36,0.22); background: rgba(251,191,36,0.07);
+  color: var(--app-warning); border-color: rgba(251,191,36,0.22); background: rgba(251,191,36,0.07);
 }
-.stat-item--timelock svg { color: #fbbf24; }
+.stat-item--timelock svg { color: var(--app-warning); }
 
-.verified-tally { color: #34d399; border-color: rgba(52,211,153,0.25); background: rgba(52,211,153,0.08); }
-.verified-tally ion-icon { color: #34d399; }
-.verified-tally.inflated { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.1); }
+.verified-tally { color: var(--app-success); border-color: rgba(52,211,153,0.25); background: rgba(52,211,153,0.08); }
+.verified-tally ion-icon { color: var(--app-success); }
+.verified-tally.inflated { color: var(--app-warning); border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.1); }
 
 .action-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -455,8 +455,8 @@ function formatViewCount(n: number): string {
   transition: color 160ms, background 160ms;
 }
 .action-btn:hover { color: var(--app-accent-bright); background: rgba(var(--app-accent-rgb),0.08); }
-.action-btn--nostr { color: #e6e6e6; }
-.action-btn--nostr:hover { color: #e6e6e6; background: rgba(230, 230, 230,0.1); }
+.action-btn--nostr { color: var(--app-ink); }
+.action-btn--nostr:hover { color: var(--app-ink); background: rgba(var(--app-ink-rgb),0.1); }
 .reddit-share-icon { width: 18px; height: 18px; }
 
 .vote-btn {
@@ -494,7 +494,7 @@ function formatViewCount(n: number): string {
 }
 .post-tag-chip:hover { color: var(--app-text); background: rgba(255,255,255,0.07); }
 .post-tag-chip--highlight {
-  color: #fbbf24; border-color: rgba(251,191,36,0.28); background: rgba(251,191,36,0.08);
+  color: var(--app-warning); border-color: rgba(251,191,36,0.28); background: rgba(251,191,36,0.08);
 }
 .post-tag-chip--highlight:hover { background: rgba(251,191,36,0.14); }
 

@@ -21,6 +21,10 @@
   --app-accent-rgb: 21, 128, 61;
   /* Light palette: these are used as text, so they need 4.5:1 on #f6f6f6.
      The bright versions measured 1.5–2.8:1; dark mode keeps them (theme-raycast). */
+  /* "Ink": the near-white highlight the dark theme uses for text, borders and
+     tints. Components used to hard-code #e6e6e6, invisible on light. */
+  --app-ink: #1f2937;
+  --app-ink-rgb: 31, 41, 55;
   --app-success: #15803d;
   --app-success-rgb: 21, 128, 61;
   --app-warning: #b45309;

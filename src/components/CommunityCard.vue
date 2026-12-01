@@ -138,7 +138,7 @@ const truncatedDescription = computed(() => {
 .avatar-svg { width: 44px; height: 44px; display: block; }
 
 /* Per-tone tints — colour the avatar's glass */
-.tone-violet { background: rgba(230, 230, 230,0.18);  color: #e6e6e6; }
+.tone-violet { background: rgba(var(--app-ink-rgb),0.18);  color: var(--app-ink); }
 .tone-blue   { background: rgba(59,130,246,0.18);  color: #93c5fd; }
 .tone-teal   { background: rgba(20,184,166,0.16);  color: #5eead4; }
 .tone-amber  { background: rgba(245,158,11,0.16);  color: #fcd34d; }
@@ -172,9 +172,9 @@ const truncatedDescription = computed(() => {
   flex-shrink: 0;
 }
 .badge--cat {
-  background: rgba(230, 230, 230,0.1);
-  color: rgba(230, 230, 230,0.9);
-  border: 1px solid rgba(230, 230, 230,0.18);
+  background: rgba(var(--app-ink-rgb),0.1);
+  color: rgba(var(--app-ink-rgb),0.9);
+  border: 1px solid rgba(var(--app-ink-rgb),0.18);
 }
 .badge--private {
   background: rgba(245,158,11,0.08);
@@ -231,7 +231,7 @@ const truncatedDescription = computed(() => {
 }
 .join-chip--joined {
   background: rgba(52,211,153,0.1);
-  color: #34d399;
+  color: var(--app-success);
   border: 1px solid rgba(52,211,153,0.2);
 }
 .join-chip--open {

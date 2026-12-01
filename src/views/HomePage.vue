@@ -1623,7 +1623,7 @@ if (typeof window !== 'undefined') {
   font-weight: 700;
   background: rgba(251, 191, 36, 0.1);
   border: 1px solid rgba(251, 191, 36, 0.25);
-  color: #fbbf24;
+  color: var(--app-warning);
 }
 .active-tag-clear {
   background: none;
@@ -1749,7 +1749,7 @@ if (typeof window !== 'undefined') {
 .tag-chip:hover { color: var(--app-text); background: rgba(255,255,255,0.07); }
 .tag-chip.active,
 .tag-chip--history {
-  color: #fbbf24;
+  color: var(--app-warning);
   border-color: rgba(251,191,36,0.28);
   background: rgba(251,191,36,0.08);
 }

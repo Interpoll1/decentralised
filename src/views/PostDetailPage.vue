@@ -895,12 +895,12 @@ onUnmounted(() => {
 .vote-count { line-height: 1; }
 
 /* ── Heart (upvote) ── */
-.vote-button.heart { color: rgba(230, 230, 230,0.7); }
-.vote-button.heart:hover { color: #e6e6e6; background: rgba(230, 230, 230,0.08); }
+.vote-button.heart { color: rgba(var(--app-ink-rgb),0.7); }
+.vote-button.heart:hover { color: var(--app-ink); background: rgba(var(--app-ink-rgb),0.08); }
 .vote-button.heart.active {
-  background: rgba(230, 230, 230,0.15);
-  border-color: rgba(230, 230, 230,0.35);
-  color: #e6e6e6;
+  background: rgba(var(--app-ink-rgb),0.15);
+  border-color: rgba(var(--app-ink-rgb),0.35);
+  color: var(--app-ink);
 }
 
 /* ── Dislike (downvote) ── */
@@ -909,7 +909,7 @@ onUnmounted(() => {
 .vote-button.dislike.active {
   background: rgba(239,68,68,0.13);
   border-color: rgba(239,68,68,0.3);
-  color: #ef4444;
+  color: var(--app-danger);
 }
 
 /* ── Instagram-style pop on upvote ── */
@@ -949,7 +949,7 @@ onUnmounted(() => {
   opacity: 0;
 }
 .pop-heart::after {
-  background: rgba(230, 230, 230,0.4);
+  background: rgba(var(--app-ink-rgb),0.4);
   animation: ripple 0.5s ease-out;
 }
 .pop-down::after {
@@ -1127,13 +1127,13 @@ html.dark .section-separator {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(230, 230, 230,0.12);
-  border: 1px solid rgba(230, 230, 230,0.22);
+  background: rgba(var(--app-ink-rgb),0.12);
+  border: 1px solid rgba(var(--app-ink-rgb),0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  color: #e6e6e6;
+  color: var(--app-ink);
   animation: vl-pulse 1.6s ease-in-out infinite;
 }
 @keyframes vl-pulse {
@@ -1143,9 +1143,9 @@ html.dark .section-separator {
 
 ion-content {
   --background:
-    radial-gradient(ellipse at 15% 0%,   rgba(230, 230, 230, 0.30) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 10%,  rgba(230, 230, 230, 0.20) 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 100%, rgba(230, 230, 230, 0.20) 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 0%,   rgba(var(--app-ink-rgb), 0.30) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 10%,  rgba(var(--app-ink-rgb), 0.20) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(var(--app-ink-rgb), 0.20) 0%, transparent 55%),
     #141414;
 }
 /* Header/back area matches the page background instead of a separate shade. */
@@ -1168,12 +1168,12 @@ ion-header ion-toolbar { --background: #141414; --border-width: 0; }
   display: flex; align-items: center; justify-content: center;
   font-size: 10px; font-weight: 800; flex-shrink: 0;
 }
-.av-violet { background: rgba(230, 230, 230,0.25); color: #e6e6e6; }
+.av-violet { background: rgba(var(--app-ink-rgb),0.25); color: var(--app-ink); }
 .av-blue   { background: rgba(59,130,246,0.22);  color: #93c5fd; }
 .av-teal   { background: rgba(20,184,166,0.22);  color: #5eead4; }
 .av-amber  { background: rgba(245,158,11,0.22);  color: #fcd34d; }
 .av-rose   { background: rgba(236,72,153,0.22);  color: #f9a8d4; }
-.av-indigo { background: rgba(230, 230, 230,0.22); color: #e2e2e2; }
+.av-indigo { background: rgba(var(--app-ink-rgb),0.22); color: #e2e2e2; }
 
 .commenter-name  { font-weight: 700; color: var(--app-text); }
 .commenter-count {
@@ -1205,7 +1205,7 @@ ion-header ion-toolbar { --background: #141414; --border-width: 0; }
 .section-tab:hover { color: rgba(255,255,255,0.7); }
 .section-tab.active {
   color: var(--app-text);
-  border-bottom-color: #e6e6e6;
+  border-bottom-color: var(--app-ink);
 }
 
 /* ── Related posts ── */
@@ -1249,7 +1249,7 @@ ion-header ion-toolbar { --background: #141414; --border-width: 0; }
 .related-tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .related-tag {
   font-size: 11px; font-weight: 600;
-  color: #e6e6e6; background: rgba(230, 230, 230,0.1);
+  color: var(--app-ink); background: rgba(var(--app-ink-rgb),0.1);
   padding: 1px 6px; border-radius: 999px;
 }
 
@@ -1268,12 +1268,12 @@ ion-header ion-toolbar { --background: #141414; --border-width: 0; }
   flex-shrink: 0;
 }
 /* reuse av- tone classes from commenter avatars */
-.av-violet { background: rgba(230, 230, 230,0.22);  color: #e6e6e6; }
+.av-violet { background: rgba(var(--app-ink-rgb),0.22);  color: var(--app-ink); }
 .av-blue   { background: rgba(59,130,246,0.22);   color: #93c5fd; }
 .av-teal   { background: rgba(20,184,166,0.22);   color: #5eead4; }
 .av-amber  { background: rgba(245,158,11,0.22);   color: #fcd34d; }
 .av-rose   { background: rgba(236,72,153,0.22);   color: #f9a8d4; }
-.av-indigo { background: rgba(230, 230, 230,0.22);  color: #e2e2e2; }
+.av-indigo { background: rgba(var(--app-ink-rgb),0.22);  color: #e2e2e2; }
 .av-green  { background: rgba(52,211,153,0.22);   color: #6ee7b7; }
 
 .post-author-info { display: flex; flex-direction: column; gap: 3px; }
@@ -1383,7 +1383,7 @@ ion-header ion-toolbar { --background: #141414; --border-width: 0; }
 .burst-heart {
   width: 160px; height: 160px;
   animation: burst-scale 0.75s cubic-bezier(0.17, 0.89, 0.32, 1.28) forwards;
-  filter: drop-shadow(0 0 32px rgba(230, 230, 230,0.8));
+  filter: drop-shadow(0 0 32px rgba(var(--app-ink-rgb),0.8));
 }
 .burst-overlay.dislike .burst-heart {
   filter: drop-shadow(0 0 32px rgba(239,68,68,0.8));

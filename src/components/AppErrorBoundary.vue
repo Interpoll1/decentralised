@@ -164,7 +164,7 @@ async function copyDetails() {
 
 .app-error__btn--primary {
   background: #e6e6e6;
-  border-color: #e6e6e6;
+  border-color: var(--app-ink);
   color: #111214;
 }
 

@@ -222,15 +222,17 @@
 </template>
 
 <style scoped>
+/* Light mode: the profile cards were always dark grey (rgba 22,22,22). */
+html:not(.dark) .profile-hero, html:not(.dark) .profile-card { background: rgba(255, 255, 255, 0.78); }
 ion-header::after { display: none !important; }
 ion-toolbar { --border-width: 0 !important; }
 
 ion-content {
   --background:
-    radial-gradient(ellipse at 15% 0%,   rgba(230, 230, 230, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse at 15% 0%,   rgba(var(--app-ink-rgb), 0.35) 0%, transparent 50%),
     radial-gradient(ellipse at 88% 8%,   rgba(236, 72, 153, 0.22) 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 100%, rgba(230, 230, 230, 0.24) 0%, transparent 55%),
-    radial-gradient(ellipse at 0%  55%,  rgba(230, 230, 230, 0.15) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 100%, rgba(var(--app-ink-rgb), 0.24) 0%, transparent 55%),
+    radial-gradient(ellipse at 0%  55%,  rgba(var(--app-ink-rgb), 0.15) 0%, transparent 40%),
     #141414;
 }
 
@@ -268,7 +270,7 @@ ion-content {
   padding: 32px 20px 24px; text-align: center;
   border-radius: 20px;
   background: rgba(22, 22, 22, 0.55);
-  border: 1px solid rgba(230, 230, 230, 0.18);
+  border: 1px solid rgba(var(--app-ink-rgb), 0.18);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   margin-top: 16px;
@@ -283,15 +285,15 @@ ion-content {
 .avatar-img {
   width: 100%; height: 100%; border-radius: 50%;
   object-fit: cover;
-  border: 3px solid rgba(230, 230, 230,0.35);
-  box-shadow: 0 0 0 4px rgba(230, 230, 230,0.1);
+  border: 3px solid rgba(var(--app-ink-rgb),0.35);
+  box-shadow: 0 0 0 4px rgba(var(--app-ink-rgb),0.1);
 }
 .avatar-placeholder {
   width: 100%; height: 100%; border-radius: 50%;
   background: var(--app-accent);
   display: flex; align-items: center; justify-content: center;
   color: rgba(255,255,255,0.6); font-size: 48px;
-  border: 3px solid rgba(230, 230, 230,0.35);
+  border: 3px solid rgba(var(--app-ink-rgb),0.35);
 }
 .avatar-edit-ring {
   position: absolute; bottom: 2px; right: 2px;
@@ -305,7 +307,7 @@ ion-content {
 .profile-name {
   font-size: 22px; font-weight: 800; letter-spacing: -0.03em;
   color: var(--app-text); margin: 0 0 4px;
-  background: linear-gradient(135deg, var(--app-text) 60%, rgba(230, 230, 230,0.85));
+  background: linear-gradient(135deg, var(--app-text) 60%, rgba(var(--app-ink-rgb),0.85));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -319,13 +321,13 @@ ion-content {
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
 }
 .identity-pill.unverified {
-  background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25);
+  background: rgba(251,191,36,0.1); color: var(--app-warning); border: 1px solid rgba(251,191,36,0.25);
 }
 .identity-pill.trusted-issuer {
-  background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.25);
+  background: rgba(52,211,153,0.1); color: var(--app-success); border: 1px solid rgba(52,211,153,0.25);
 }
 .anon-pill.named {
-  background: rgba(230, 230, 230,0.1); color: #e6e6e6; border: 1px solid rgba(230, 230, 230,0.22);
+  background: rgba(var(--app-ink-rgb),0.1); color: var(--app-ink); border: 1px solid rgba(var(--app-ink-rgb),0.22);
 }
 .anon-pill.anon {
   background: rgba(255,255,255,0.05); color: var(--app-text-muted); border: 1px solid rgba(255,255,255,0.09);
@@ -350,7 +352,7 @@ ion-content {
 .profile-card {
   border-radius: 18px;
   background: rgba(22, 22, 22, 0.55);
-  border: 1px solid rgba(230, 230, 230, 0.15);
+  border: 1px solid rgba(var(--app-ink-rgb), 0.15);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 18px 20px;
@@ -359,8 +361,8 @@ ion-content {
 
 /* Chat link card gets a slightly more vivid tint */
 .chat-link-card {
-  background: rgba(230, 230, 230, 0.1);
-  border-color: rgba(230, 230, 230, 0.25);
+  background: rgba(var(--app-ink-rgb), 0.1);
+  border-color: rgba(var(--app-ink-rgb), 0.25);
 }
 
 .card-label {
@@ -376,7 +378,8 @@ ion-content {
 .field-group { display: flex; flex-direction: column; gap: 6px; }
 .field-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--app-text-subtle); }
 .field-wrap { border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); overflow: hidden; transition: border-color 180ms, box-shadow 180ms; }
-.field-wrap:focus-within { border-color: rgba(230, 230, 230,0.5); box-shadow: 0 0 0 3px rgba(230, 230, 230,0.1); }
+.field-wrap:focus-within { border-color: rgba(var(--app-ink-rgb),0.5); box-shadow: 0 0 0 3px rgba(var(--app-ink-rgb),0.1); }
+html:not(.dark) .field-wrap { background: #fff; border-color: var(--app-border-strong, rgba(17, 24, 39, 0.18)); }
 .field-native { width: 100%; background: transparent; border: none; outline: none; padding: 12px 14px; font-size: 14px; font-family: inherit; color: var(--ion-text-color); -webkit-appearance: none; appearance: none; resize: none; }
 .field-native::placeholder { color: var(--app-text-subtle); }
 
@@ -387,7 +390,7 @@ ion-content {
 .toggle-switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
 .toggle-switch input { opacity: 0; width: 0; height: 0; }
 .toggle-track { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: background 200ms; }
-.toggle-switch input:checked + .toggle-track { background: #e6e6e6; border-color: #e6e6e6; }
+.toggle-switch input:checked + .toggle-track { background: #e6e6e6; border-color: var(--app-ink); }
 .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); transition: transform 200ms; }
 .toggle-switch input:checked + .toggle-track::after { transform: translateX(18px); }
 
@@ -397,7 +400,7 @@ ion-content {
   padding: 13px; border-radius: 14px; border: none;
   background: var(--app-accent); color: var(--app-on-accent);
   font-size: 14px; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 20px rgba(230, 230, 230,0.35);
+  box-shadow: 0 6px 20px rgba(var(--app-ink-rgb),0.35);
   transition: opacity 160ms, transform 160ms;
 }
 .save-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
@@ -411,7 +414,7 @@ ion-content {
 .info-key { font-size: 12.5px; color: var(--app-text-muted); font-weight: 600; }
 .info-val-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .info-val { font-size: 11.5px; font-family: monospace; color: var(--app-text); word-break: break-all; }
-.karma-badge { padding: 3px 10px; border-radius: 999px; background: rgba(230, 230, 230,0.12); color: #e6e6e6; border: 1px solid rgba(230, 230, 230,0.22); font-size: 12px; font-weight: 700; }
+.karma-badge { padding: 3px 10px; border-radius: 999px; background: rgba(var(--app-ink-rgb),0.12); color: var(--app-ink); border: 1px solid rgba(var(--app-ink-rgb),0.22); font-size: 12px; font-weight: 700; }
 .icon-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,0.06); color: var(--app-text-muted); display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; flex-shrink: 0; transition: background 160ms; }
 .icon-btn:hover { background: rgba(255,255,255,0.12); color: var(--app-text); }
 
@@ -424,7 +427,7 @@ ion-content {
   text-align: center;
 }
 .activity-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
-.activity-icon.violet { background: var(--app-accent); box-shadow: 0 4px 12px rgba(230, 230, 230,0.3); }
+.activity-icon.violet { background: var(--app-accent); box-shadow: 0 4px 12px rgba(var(--app-ink-rgb),0.3); }
 .activity-icon.amber  { background: linear-gradient(135deg,#f59e0b,#ef4444); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
 .activity-icon.gold   { background: linear-gradient(135deg,#eab308,#f59e0b); box-shadow: 0 4px 12px rgba(234,179,8,0.3); }
 .activity-icon.teal   { background: linear-gradient(135deg,#14b8a6,#3b82f6); box-shadow: 0 4px 12px rgba(20,184,166,0.3); }
@@ -433,11 +436,11 @@ ion-content {
 
 /* ── Chat link ────────────────────────────── */
 .chat-link-box { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); }
-.link-icon { width: 18px; height: 18px; color: #e6e6e6; flex-shrink: 0; }
+.link-icon { width: 18px; height: 18px; color: var(--app-ink); flex-shrink: 0; }
 .link-text { font-size: 13px; font-family: monospace; color: var(--app-text-muted); word-break: break-all; }
 .link-actions { display: flex; gap: 8px; }
 .pill-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: opacity 160ms, transform 160ms; }
-.pill-btn.accent { background: var(--app-accent); color: var(--app-on-accent); box-shadow: 0 4px 14px rgba(230, 230, 230,0.38); }
+.pill-btn.accent { background: var(--app-accent); color: var(--app-on-accent); box-shadow: 0 4px 14px rgba(var(--app-ink-rgb),0.38); }
 .pill-btn.outline { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--app-text-muted); }
 .pill-btn:hover { opacity: 0.88; transform: translateY(-1px); }
 

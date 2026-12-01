@@ -300,7 +300,7 @@ ion-footer.bottom-nav-footer.footer-hidden { max-height: 0; overflow: hidden; ma
 .nav-live { position: absolute; top: -2px; right: -5px; }
 .nav-live :deep(.relay-dot) { box-shadow: 0 0 0 2px var(--app-bg-elevated); }
 .nav-item--lifted { opacity: 0.25; }
-.nav-item--target { background: rgba(230, 230, 230, 0.22); color: #e6e6e6; border-radius: 12px; }
+.nav-item--target { background: rgba(var(--app-ink-rgb), 0.22); color: var(--app-ink); border-radius: 12px; }
 .nav-label {
   font-size: 10px;
   font-weight: 600;
@@ -348,9 +348,9 @@ ion-footer.bottom-nav-footer.footer-hidden { max-height: 0; overflow: hidden; ma
   min-width: 64px; padding: 10px 12px;
   border-radius: 16px;
   background: rgba(41, 41, 41, 0.96);
-  border: 1px solid rgba(230, 230, 230, 0.5);
+  border: 1px solid rgba(var(--app-ink-rgb), 0.5);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  color: #e6e6e6;
+  color: var(--app-ink);
 }
 .nav-ghost__icon { width: 24px; height: 24px; display: flex; }
 .nav-ghost__icon :deep(svg), .nav-ghost__icon :deep(.nav-svg) { width: 24px; height: 24px; display: block; }

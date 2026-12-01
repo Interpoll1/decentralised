@@ -292,7 +292,7 @@ select.field-native option { background: #242424; color: #fff; }
   cursor: pointer;
   transition: background 200ms ease;
 }
-.toggle-switch input:checked + .toggle-track { background: #e6e6e6; border-color: #e6e6e6; }
+.toggle-switch input:checked + .toggle-track { background: #e6e6e6; border-color: var(--app-ink); }
 .toggle-track::after {
   content: '';
   position: absolute;
@@ -343,7 +343,7 @@ select.field-native option { background: #242424; color: #fff; }
   height: 20px;
   border-radius: 50%;
   background: rgba(var(--app-accent-rgb,99,102,241),0.15);
-  color: #e6e6e6;
+  color: var(--app-ink);
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -369,7 +369,7 @@ select.field-native option { background: #242424; color: #fff; }
   border: none;
   background: rgba(239,68,68,0.1);
   border-radius: 50%;
-  color: #ef4444;
+  color: var(--app-danger);
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -388,7 +388,7 @@ select.field-native option { background: #242424; color: #fff; }
   border-radius: 999px;
   border: 1px dashed rgba(var(--app-accent-rgb,99,102,241),0.35);
   background: rgba(var(--app-accent-rgb,99,102,241),0.06);
-  color: #e6e6e6;
+  color: var(--app-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -414,7 +414,7 @@ select.field-native option { background: #242424; color: #fff; }
   height: 36px;
   border-radius: 10px;
   background: rgba(var(--app-accent-rgb,99,102,241),0.15);
-  color: #e6e6e6;
+  color: var(--app-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -439,7 +439,7 @@ select.field-native option { background: #242424; color: #fff; }
   font-weight: 700;
   letter-spacing: -0.01em;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(230, 230, 230,0.35);
+  box-shadow: 0 8px 24px rgba(var(--app-ink-rgb),0.35);
   transition: opacity 160ms ease, transform 160ms ease;
   display: flex;
   align-items: center;

@@ -205,7 +205,7 @@ onMounted(async () => {
 .nr-btn--primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); }
 .nr-btn--danger { background: #ff6b6b; border-color: #ff6b6b; color: var(--app-surface); }
 .nr-phrase-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--app-warning); border-radius: 7px; }
-.nr-phrase-box p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #e6e6e6; }
+.nr-phrase-box p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--app-ink); }
 .nr-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .nr-words span { padding: 7px 9px; border: 1px solid var(--app-border); border-radius: 5px; font: 13px var(--font-mono, monospace); color: var(--app-text); }
 .nr-words i { font-style: normal; color: var(--app-text-muted); margin-right: 8px; }

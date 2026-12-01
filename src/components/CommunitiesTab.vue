@@ -327,7 +327,7 @@ function firstChar(c: Community) {
 .filter-pill.active {
   background: var(--app-accent);
   color: var(--app-on-accent);
-  box-shadow: 0 1px 8px rgba(230, 230, 230,0.3);
+  box-shadow: 0 1px 8px rgba(var(--app-ink-rgb),0.3);
 }
 
 .new-btn {
@@ -346,9 +346,9 @@ function firstChar(c: Community) {
   white-space: nowrap;
 }
 .new-btn:hover {
-  background: rgba(230, 230, 230,0.1);
-  border-color: rgba(230, 230, 230,0.3);
-  color: #e6e6e6;
+  background: rgba(var(--app-ink-rgb),0.1);
+  border-color: rgba(var(--app-ink-rgb),0.3);
+  color: var(--app-ink);
 }
 
 /* ── Search ── */
@@ -363,8 +363,8 @@ function firstChar(c: Community) {
   transition: border-color 150ms, box-shadow 150ms;
 }
 .search-wrap:focus-within {
-  border-color: rgba(230, 230, 230,0.4);
-  box-shadow: 0 0 0 3px rgba(230, 230, 230,0.08);
+  border-color: rgba(var(--app-ink-rgb),0.4);
+  box-shadow: 0 0 0 3px rgba(var(--app-ink-rgb),0.08);
 }
 .search-icon { color: var(--app-text-subtle); flex-shrink: 0; }
 .search-input {
@@ -429,7 +429,7 @@ function firstChar(c: Community) {
   border: 1px solid rgba(255,255,255,0.13);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 6px rgba(0,0,0,0.15);
 }
-.feat-avatar.tone-violet { background: rgba(230, 230, 230,0.18); color: #e6e6e6; }
+.feat-avatar.tone-violet { background: rgba(var(--app-ink-rgb),0.18); color: var(--app-ink); }
 .feat-avatar.tone-blue   { background: rgba(59,130,246,0.18); color: #93c5fd; }
 .feat-avatar.tone-teal   { background: rgba(20,184,166,0.16); color: #5eead4; }
 .feat-avatar.tone-amber  { background: rgba(245,158,11,0.16); color: #fcd34d; }
@@ -476,8 +476,8 @@ function firstChar(c: Community) {
 .sentinel-spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(230, 230, 230,0.15);
-  border-top-color: #e6e6e6;
+  border: 2px solid rgba(var(--app-ink-rgb),0.15);
+  border-top-color: var(--app-ink);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -502,8 +502,8 @@ function firstChar(c: Community) {
 .spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid rgba(230, 230, 230,0.2);
-  border-top-color: #e6e6e6;
+  border: 2px solid rgba(var(--app-ink-rgb),0.2);
+  border-top-color: var(--app-ink);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -545,7 +545,7 @@ function firstChar(c: Community) {
   background: none;
   border: none;
   padding: 0;
-  color: #e6e6e6;
+  color: var(--app-ink);
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -560,7 +560,7 @@ function firstChar(c: Community) {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(230, 230, 230,0.28);
+  box-shadow: 0 4px 14px rgba(var(--app-ink-rgb),0.28);
   transition: opacity 130ms, transform 130ms;
 }
 .empty-cta:hover { opacity: 0.9; transform: translateY(-1px); }
@@ -583,12 +583,12 @@ function firstChar(c: Community) {
   gap: 8px;
   padding: 11px 14px;
   border-radius: 10px;
-  background: rgba(230, 230, 230,0.06);
-  border: 1px solid rgba(230, 230, 230,0.14);
+  background: rgba(var(--app-ink-rgb),0.06);
+  border: 1px solid rgba(var(--app-ink-rgb),0.14);
   font-size: 12.5px;
   color: var(--app-text-muted);
   line-height: 1.5;
   margin-top: 4px;
 }
-.join-nudge svg { flex-shrink: 0; color: #e6e6e6; margin-top: 1px; }
+.join-nudge svg { flex-shrink: 0; color: var(--app-ink); margin-top: 1px; }
 </style>

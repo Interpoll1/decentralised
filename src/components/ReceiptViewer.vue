@@ -662,7 +662,7 @@ onMounted(() => {
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
 }
-.rv-tier-pow    .rv-tier-icon { color: #fbbf24; }
+.rv-tier-pow    .rv-tier-icon { color: var(--app-warning); }
 .rv-tier-relay  .rv-tier-icon { color: var(--app-accent-bright, #e6e6e6); }
 .rv-tier-issuer .rv-tier-icon { color: var(--app-success, #34d399); }
 .rv-tier-anonymous .rv-tier-icon { color: var(--app-text-muted, #9ca3af); }

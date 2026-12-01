@@ -151,7 +151,7 @@ const unverifiedTitle = computed(() => {
   color: #059669;
 }
 
-.verified-icon { color: #10b981; font-size: 13px; flex-shrink: 0; }
+.verified-icon { color: var(--app-success); font-size: 13px; flex-shrink: 0; }
 
 .badge-issuer {
   font-size: 0.68rem;
@@ -169,16 +169,16 @@ const unverifiedTitle = computed(() => {
   .identity-badge.verified {
     background: rgba(16,185,129,0.15);
     border-color: rgba(16,185,129,0.4);
-    color: #34d399;
+    color: var(--app-success);
   }
   .identity-badge.unverified {
     background: rgba(245,158,11,0.15);
     border-color: rgba(245,158,11,0.35);
-    color: #fbbf24;
+    color: var(--app-warning);
   }
 }
 
-.unverified-icon { color: #f59e0b; font-size: 13px; flex-shrink: 0; }
+.unverified-icon { color: var(--app-warning); font-size: 13px; flex-shrink: 0; }
 
 .badge-label {
   font-size: 0.65rem;

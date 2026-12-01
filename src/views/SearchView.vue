@@ -352,8 +352,8 @@ ion-content { --background: transparent; }
 }
 .result-badge.post-badge {
   background: rgba(var(--app-accent-rgb,99,102,241), 0.12);
-  color: #e6e6e6;
-  border: 1px solid rgba(230, 230, 230,0.2);
+  color: var(--app-ink);
+  border: 1px solid rgba(var(--app-ink-rgb),0.2);
 }
 .result-badge.poll-badge {
   background: rgba(var(--ion-color-tertiary-rgb), 0.12);
@@ -400,7 +400,7 @@ ion-content { --background: transparent; }
 .space-match__info { display: flex; flex-direction: column; min-width: 0; }
 .space-match__info b { font-size: 14px; }
 .space-match__info small { font-size: 12px; color: var(--app-text-muted, #9aa39e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.result-community { color: #e6e6e6; font-weight: 600; }
+.result-community { color: var(--app-ink); font-weight: 600; }
 .result-community::before { content: '·'; margin-right: 6px; color: rgba(255,255,255,0.2); }
 .result-date::before      { content: '·'; margin-right: 6px; color: rgba(255,255,255,0.2); }
 
@@ -448,15 +448,15 @@ ion-content { --background: transparent; }
   justify-content: center;
 }
 .page-btn:hover:not(.ellipsis) {
-  background: rgba(230, 230, 230,0.12);
-  color: #e6e6e6;
-  border-color: rgba(230, 230, 230,0.25);
+  background: rgba(var(--app-ink-rgb),0.12);
+  color: var(--app-ink);
+  border-color: rgba(var(--app-ink-rgb),0.25);
 }
 .page-btn.active {
   background: var(--app-accent);
   border-color: transparent;
   color: var(--app-on-accent);
-  box-shadow: 0 4px 14px rgba(230, 230, 230,0.35);
+  box-shadow: 0 4px 14px rgba(var(--app-ink-rgb),0.35);
 }
 .page-btn.ellipsis {
   background: transparent;
@@ -473,9 +473,9 @@ ion-content { --background: transparent; }
 
 ion-content {
   --background:
-    radial-gradient(ellipse at 15% 0%,   rgba(230, 230, 230, 0.30) 0%%, transparent 50%%),
-    radial-gradient(ellipse at 85% 10%%,  rgba(230, 230, 230, 0.20) 0%%, transparent 45%%),
-    radial-gradient(ellipse at 50%% 100%%, rgba(230, 230, 230, 0.20) 0%%, transparent 55%%),
+    radial-gradient(ellipse at 15% 0%,   rgba(var(--app-ink-rgb), 0.30) 0%%, transparent 50%%),
+    radial-gradient(ellipse at 85% 10%%,  rgba(var(--app-ink-rgb), 0.20) 0%%, transparent 45%%),
+    radial-gradient(ellipse at 50%% 100%%, rgba(var(--app-ink-rgb), 0.20) 0%%, transparent 55%%),
     #141414;
 }
 /* ── Category pills ── */

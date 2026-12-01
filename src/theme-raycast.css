@@ -23,6 +23,8 @@ body.dark {
   --app-accent-bright: #ffffff;
   --app-accent-rgb: 230, 230, 230;
   --app-brand: #ff6363;
+  --app-ink: #e6e6e6;
+  --app-ink-rgb: 230, 230, 230;
   --app-success: #59d499;
   --app-success-rgb: 89, 212, 153;
   --app-warning: #fbbf24;
