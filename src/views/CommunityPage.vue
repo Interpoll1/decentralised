@@ -188,7 +188,7 @@
         <ion-button
           v-if="isJoined && hasAccess"
           @click="contentFilter === 'polls' ? $router.push(`/create-poll?communityId=${communityId}`) : $router.push(`/community/${communityId}/create-post`)"
-        > {{ $ui("Create the first") }} {{ contentFilter === 'polls' ? 'poll' : 'post' }}!
+        > {{ contentFilter === 'polls' ? $ui("Create the first poll!") : $ui("Create the first post!") }}
         </ion-button>
         <ion-button v-else-if="!isJoined" @click="toggleJoin"> {{ $ui("Join to create content") }} </ion-button>
       </div>

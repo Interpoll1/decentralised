@@ -264,7 +264,9 @@
 
             <div v-else-if="combinedFeed.length > 0" ref="feedListEl" class="feed-list">
               <div v-if="newContentCount > 0" class="new-content-banner" @click="flushNewContent">
-                ↑ {{ newContentCount }} {{ $ui("new") }} {{ postStore.newPostCount > 0 && pollStore.newPollCount > 0 ? $ui("posts & polls") : postStore.newPostCount > 0 ? 'posts' : 'polls' }} {{ $ui("— tap to show") }} </div>
+                ↑ {{ postStore.newPostCount > 0 && pollStore.newPollCount > 0
+                  ? formatUi('{p0} new posts & polls — tap to show', { p0: newContentCount })
+                  : formatUi('New: {p0} — tap to show', { p0: $count(newContentCount, postStore.newPostCount > 0 ? 'post' : 'poll') }) }} </div>
 
               <template v-for="item in combinedFeed" :key="`${item.type}-${item.data.id}`">
                 <PostCard
@@ -311,7 +313,7 @@
             <div v-else-if="activeTagFilter || (selectedCategory && selectedCategory !== 'all')" class="empty-state empty-state--home">
               <BitMascot :size="64" mood="sleepy" />
               <p>{{ $ui("Nothing in") }} {{ activeTagFilter ? '#' + activeTagFilter : (CATEGORY_MAP.get(selectedCategory)?.label ?? selectedCategory) }} {{ $ui("yet") }}</p>
-              <p class="subtitle">{{ $ui("No live posts match this") }} {{ activeTagFilter ? 'tag' : 'category' }} {{ $ui("right now. Be the first to post one.") }}</p>
+              <p class="subtitle">{{ activeTagFilter ? $ui("No live posts match this tag right now. Be the first to post one.") : $ui("No live posts match this category right now. Be the first to post one.") }}</p>
               <div class="empty-state__actions">
                 <button class="empty-state-btn empty-state-btn--primary" @click="activeTagFilter = null; selectCategory('all')">{{ $ui("Show everything") }}</button>
                 <button class="empty-state-btn empty-state-btn--ghost" @click="activeTab = 'create'">{{ $ui("Create a post") }}</button>
@@ -472,7 +474,7 @@
 
 <script setup lang="ts">
 import ResultsRecap from '../components/ResultsRecap.vue';
-import { ui } from "../i18n";
+import { ui, formatUi } from "../i18n";
 import BitMascot from '../components/BitMascot.vue';
 import { useBitStore } from '../stores/bitStore';
 import { ref, shallowRef, computed, onMounted, onUnmounted, watch, nextTick, defineAsyncComponent } from 'vue';

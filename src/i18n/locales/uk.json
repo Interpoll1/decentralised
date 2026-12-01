@@ -1966,5 +1966,13 @@
   "This one's settled. What's the next question?": "Тут усе вирішено. Яке наступне питання?",
   "Ask a follow-up": "Поставити наступне питання",
   "Follow-up: {p0}": "Продовження: {p0}",
-  "No deadline": "Без терміну"
+  "No deadline": "Без терміну",
+  "Rendezvous active": "Точка зустрічі активна",
+  "Rendezvous idle": "Точка зустрічі неактивна",
+  "Create the first poll!": "Створіть перше опитування!",
+  "Create the first post!": "Створіть перший допис!",
+  "{p0} new posts & polls — tap to show": "Нових дописів і опитувань: {p0} — торкніться, щоб показати",
+  "New: {p0} — tap to show": "Нове: {p0} — торкніться, щоб показати",
+  "No live posts match this tag right now. Be the first to post one.": "Зараз немає дописів із цим тегом. Станьте першими.",
+  "No live posts match this category right now. Be the first to post one.": "Зараз немає дописів у цій категорії. Станьте першими."
 }

@@ -135,7 +135,7 @@
             </div>
             <div class="strip-item">
               <span class="s-dot" :class="resilience.rendezvousActive ? 'dot-ok' : 'dot-idle'"></span>
-              <span>{{ $ui("Rendezvous") }} {{ resilience.rendezvousActive ? 'active' : 'idle' }}</span>
+              <span>{{ resilience.rendezvousActive ? $ui("Rendezvous active") : $ui("Rendezvous idle") }}</span>
             </div>
             <span class="strip-time">{{ $ui("Last reconverge:") }} {{ lastRendezvousDisplay }}</span>
           </div>

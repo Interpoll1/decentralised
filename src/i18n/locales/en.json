@@ -1966,5 +1966,13 @@
   "This one's settled. What's the next question?": "This one's settled. What's the next question?",
   "Ask a follow-up": "Ask a follow-up",
   "Follow-up: {p0}": "Follow-up: {p0}",
-  "No deadline": "No deadline"
+  "No deadline": "No deadline",
+  "Rendezvous active": "Rendezvous active",
+  "Rendezvous idle": "Rendezvous idle",
+  "Create the first poll!": "Create the first poll!",
+  "Create the first post!": "Create the first post!",
+  "{p0} new posts & polls — tap to show": "{p0} new posts & polls — tap to show",
+  "New: {p0} — tap to show": "New: {p0} — tap to show",
+  "No live posts match this tag right now. Be the first to post one.": "No live posts match this tag right now. Be the first to post one.",
+  "No live posts match this category right now. Be the first to post one.": "No live posts match this category right now. Be the first to post one."
 }

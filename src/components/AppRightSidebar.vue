@@ -49,7 +49,7 @@
           <span class="ars-rank">{{ i + 1 }}</span>
           <ion-icon v-if="row.icon" :icon="row.icon" :class="row.tone" class="ars-topic__icon"></ion-icon>
           <span class="ars-topic__label">{{ row.tag ? row.label : $ui(row.label) }}</span>
-          <span v-if="row.posts" class="ars-topic__count">{{ row.posts }} {{ row.posts === '1' ? 'post' : 'posts' }}</span>
+          <span v-if="row.posts" class="ars-topic__count">{{ $count(Number(row.posts) || 0, 'post') }}</span>
           <svg class="ars-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <p v-if="!trendingCategories.length" class="ars-empty">{{ $ui("Topics appear once posts are categorised.") }}</p>

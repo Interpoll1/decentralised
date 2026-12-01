@@ -20,7 +20,7 @@
         <div class="gp-info">
           <span class="gp-name">{{ m.isSelf ? `${store.me.name || $ui("You")} (you)` : store.displayName(m.accountId) }}</span>
           <span class="gp-sub">
-            {{ store.onlineAccounts.has(m.accountId) ? 'online' : 'offline' }}<template v-if="m.devices > 1"> · {{ $count(m.devices, 'device') }}</template>
+            {{ store.onlineAccounts.has(m.accountId) ? $ui('online') : $ui('offline') }}<template v-if="m.devices > 1"> · {{ $count(m.devices, 'device') }}</template>
           </span>
         </div>
         <span v-if="m.isOwner" class="gp-badge">{{ $ui("Created the group") }}</span>
