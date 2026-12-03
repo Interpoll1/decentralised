@@ -944,7 +944,7 @@ export class PostService {
   static verifyPostSignature(post: Post): 'verified' | 'unverified' | 'unsigned' {
     if (!post.authorPubkey || !post.contentSignature) return 'unsigned';
     try {
-      const contentPayload = post.canonVersion === CURRENT_CANON_VERSION
+      const contentPayload = Number(post.canonVersion) === CURRENT_CANON_VERSION /* may arrive as "2" after a DB/JSON round trip */
         ? canonicalPostPayload(post)
         : canonicalPostPayloadV1(post);
       const valid = CryptoService.verify(contentPayload, post.contentSignature, post.authorPubkey);

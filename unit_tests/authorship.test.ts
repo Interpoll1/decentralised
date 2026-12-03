@@ -31,6 +31,11 @@ describe('isForgedPost', () => {
     expect(forged.authorPubkey).toBe(mallory.pub);
     expect(isForgedPost(forged)).toBe(true);
   });
+  it('accepts a genuine post whose canonVersion arrives as the string "2"', () => {
+    // A DB/JSON round trip can stringify it; comparing strictly picked the v1
+    // canonicalizer, failed verification, and hid real posts.
+    expect(isForgedPost({ ...signedPost(), canonVersion: '2' })).toBe(false);
+  });
   it('leaves unsigned (legacy or API-stripped) posts alone', () => {
     const { contentSignature: _s, authorPubkey: _k, ...bare } = signedPost();
     expect(isForgedPost(bare)).toBe(false);

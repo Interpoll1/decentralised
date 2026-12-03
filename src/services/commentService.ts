@@ -150,7 +150,7 @@ async function signComment(comment: Comment): Promise<void> {
 export function verifyCommentSignature(comment: Comment): 'verified' | 'unverified' | 'unsigned' {
   if (!comment.authorPubkey || !comment.contentSignature) return 'unsigned';
   try {
-    const contentHash = comment.canonVersion === CURRENT_CANON_VERSION
+    const contentHash = Number(comment.canonVersion) === CURRENT_CANON_VERSION /* may arrive as "2" after a DB/JSON round trip */
       ? CryptoService.hash(buildSignablePayload(comment))
       : CryptoService.hash(buildSignablePayloadV1(comment));
     return CryptoService.verify(contentHash, comment.contentSignature, comment.authorPubkey)
