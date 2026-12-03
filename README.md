@@ -21,13 +21,15 @@
   <img width="900" alt="Echo home feed" src="docs/screenshots/homepage.jpg" />
 </p>
 
-# Echo
+# Echo by Endless Social
 
-Echo is a place to run polls and have the conversation around them, built so that no one company, moderator or server can quietly take it away from you.
+**Echo by Endless Social** is an open-source, local-first network for verifiable polls, public discussions and encrypted communities. It is built so that no one company, moderator or server can quietly take a community away from the people participating in it.
 
 Your polls, posts, comments and votes are saved on your own device first. From there they spread to other people's devices and to a handful of small relay servers that anyone can run. Every action is signed with a key that stays in your browser, so a relay can be slow, offline, or even hostile, but it can't put words in your mouth or change a vote.
 
-The live app is at **[endless.social](https://endless.social)**. This repository is everything behind it.
+The canonical website and live app are at **[endless.social](https://endless.social)**. This repository contains the Echo web client, relay software, desktop and Android wrappers, shared validation code and protocol documentation.
+
+> **Project identity:** Echo is the product; Endless Social is its canonical home. Interpoll was the project's former name and may still appear in older package names, infrastructure hostnames and commit history.
 
 ## Why we built it
 
@@ -189,7 +191,7 @@ The Android app uses [Capacitor](https://capacitorjs.com). `npm run cap:android`
 Windows releases are signed for free by [SignPath.io](https://signpath.io), using a certificate from the [SignPath Foundation](https://signpath.org).
 
 - **What gets signed:** only the installer built by the release workflow from a tagged commit in this repository. Local and fork builds are never signed.
-- **Who approves:** the maintainers of [Interpoll1](https://github.com/Interpoll1) review every signing request.
+- **Who approves:** the Echo maintainers review every signing request.
 - **Privacy:** the desktop app has no telemetry. It only talks to the relays you configure and keeps your data on your device.
 
 ## Where things live
@@ -207,8 +209,12 @@ docs/protocol/       The IPP specification
 
 ## Contributing
 
-Pull requests are welcome. Before you open one, run `npm test` and `npm run lint`. If you've found a security problem, please open a private security advisory on GitHub instead of a public issue, so we can fix it before it's widely known.
+Bug reports, documentation improvements and carefully scoped contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting work. Before submitting a code contribution, run `npm test` and `npm run lint`.
+
+If you find a security issue, follow [SECURITY.md](SECURITY.md) and use GitHub's private vulnerability reporting instead of opening a public issue.
 
 ## License
 
-See [LICENSE](LICENSE) for the terms this repository is released under.
+Echo's software is free and open-source under the **GNU Affero General Public License v3.0**. You may use, study, modify, redistribute and self-host it. If you operate a modified version over a network, the AGPL requires you to offer the corresponding source code to its users. See [LICENSE](LICENSE).
+
+The software license does not grant rights to present an unofficial fork or service as Echo or Endless Social. Forks are welcome, but public forks should use their own name and visual identity and clearly disclose that they are independent. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
