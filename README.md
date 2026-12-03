@@ -12,6 +12,7 @@
 
 <p align="center">
   <b><a href="https://endless.social">Open the app</a></b> ·
+  <b><a href="UPDATES.md">What's new</a></b> ·
   <a href="#run-it-locally">Run it locally</a> ·
   <a href="#desktop-and-android">Desktop &amp; Android</a> ·
   <a href="docs/protocol/IPP-00-overview.md">Read the spec</a>
