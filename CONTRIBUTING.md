@@ -9,11 +9,13 @@ Thanks for helping improve Echo by Endless Social.
 - Keep changes focused and explain the user-facing problem they solve.
 - Never include production secrets, private keys, user data or copied community content.
 
-## License notice
+## License and contributions
 
-This repository is currently source-available under the terms in [LICENSE](LICENSE), not under an OSI-approved open-source license. The license restricts redistribution and publication of derivative versions. Obtain written maintainer permission before publishing a fork or submitting a substantial code contribution.
+Echo is open-source under the [GNU Affero General Public License v3.0](LICENSE). Forks and derivative works are permitted under that license.
 
-Documentation corrections and issue reports are welcome. Opening an issue does not grant permission beyond the repository license.
+By submitting a contribution, you agree to license it under AGPL-3.0 and certify that you wrote it or otherwise have the right to submit it under those terms. Copyright remains with its respective contributors.
+
+The software license does not grant rights to use Echo or Endless Social branding for an unofficial product or service. Read [TRADEMARKS.md](TRADEMARKS.md) before publishing a branded fork.
 
 ## Development checks
 
@@ -31,7 +33,7 @@ Some platform-specific desktop and Android checks require their native toolchain
 
 ## Pull requests
 
-When a contribution has been approved:
+For a pull request:
 
 - describe the problem and the chosen solution;
 - list the checks you ran;
