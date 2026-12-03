@@ -23,7 +23,7 @@
 
 # Echo by Endless Social
 
-**Echo by Endless Social** is a source-available, local-first network for verifiable polls, public discussions and encrypted communities. It is built so that no one company, moderator or server can quietly take a community away from the people participating in it.
+**Echo by Endless Social** is an open-source, local-first network for verifiable polls, public discussions and encrypted communities. It is built so that no one company, moderator or server can quietly take a community away from the people participating in it.
 
 Your polls, posts, comments and votes are saved on your own device first. From there they spread to other people's devices and to a handful of small relay servers that anyone can run. Every action is signed with a key that stays in your browser, so a relay can be slow, offline, or even hostile, but it can't put words in your mouth or change a vote.
 
@@ -209,10 +209,12 @@ docs/protocol/       The IPP specification
 
 ## Contributing
 
-Bug reports, documentation improvements and carefully scoped contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting work. Before submitting a permitted code contribution, run `npm test` and `npm run lint`.
+Bug reports, documentation improvements and carefully scoped contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting work. Before submitting a code contribution, run `npm test` and `npm run lint`.
 
 If you find a security issue, follow [SECURITY.md](SECURITY.md) and use GitHub's private vulnerability reporting instead of opening a public issue.
 
 ## License
 
-Echo is currently **source-available**, not Open Source Initiative–approved open source. The current license permits inspection, learning, personal use and private self-hosting, while restricting redistribution, public competing instances and commercial use. Read [LICENSE](LICENSE) before copying, modifying or deploying the software.
+Echo's software is free and open-source under the **GNU Affero General Public License v3.0**. You may use, study, modify, redistribute and self-host it. If you operate a modified version over a network, the AGPL requires you to offer the corresponding source code to its users. See [LICENSE](LICENSE).
+
+The software license does not grant rights to present an unofficial fork or service as Echo or Endless Social. Forks are welcome, but public forks should use their own name and visual identity and clearly disclose that they are independent. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
