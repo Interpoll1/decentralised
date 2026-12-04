@@ -1975,5 +1975,13 @@
   "New: {p0} — tap to show": "Нове: {p0} — торкніться, щоб показати",
   "No live posts match this tag right now. Be the first to post one.": "Зараз немає дописів із цим тегом. Станьте першими.",
   "No live posts match this category right now. Be the first to post one.": "Зараз немає дописів у цій категорії. Станьте першими.",
-  "Your poll ended: {p0} won with {p1}%.": "Ваше опитування завершилося: переміг варіант «{p0}» з {p1}%."
+  "Your poll ended: {p0} won with {p1}%.": "Ваше опитування завершилося: переміг варіант «{p0}» з {p1}%.",
+  "Passkey backup": "Резервна копія через ключ доступу",
+  "Backed up": "Збережено",
+  "Not set up": "Не налаштовано",
+  "Lock this identity to a passkey (Face ID, fingerprint, Windows Hello, or a security key). If this browser's data is cleared, restore it with one tap — no phrase to type.": "Прив’яжіть цю особу до ключа доступу (Face ID, відбиток пальця, Windows Hello або ключ безпеки). Якщо дані цього браузера буде очищено, відновіть її одним дотиком — без введення фрази.",
+  "Waiting for passkey…": "Очікування ключа доступу…",
+  "Back up to another passkey": "Зберегти ще на один ключ доступу",
+  "Back up with a passkey": "Зберегти за допомогою ключа доступу",
+  "Restore with a passkey": "Відновити за допомогою ключа доступу"
 }

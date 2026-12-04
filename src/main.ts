@@ -142,6 +142,8 @@ if (mustRefuseFraming()) {
 } else Promise.all([router.isReady(), languageReady()]).then(() => {
   try {
     app.mount('#app');
+    // Ask the browser not to evict the identity store under storage pressure.
+    try { void navigator.storage?.persist?.(); } catch { /* unsupported */ }
   } catch (err) {
     // Mounting itself failed — Vue can't render the fallback, so inject a
     // minimal static recovery screen directly.

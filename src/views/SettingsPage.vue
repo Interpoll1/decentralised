@@ -107,6 +107,7 @@
                 </div>
               </div>
               <div ref="recoveryPanelEl"><RecoveryPhrasePanel /></div>
+              <PasskeyVaultPanel />
               <div v-if="showPrivateKey" class="alert-box warning">
                 <ion-icon :icon="warningOutline"></ion-icon> {{ $ui("Never share your private key. Anyone with it can sign events as you.") }} </div>
             </div>
@@ -1651,6 +1652,7 @@ import { useNavStore } from '../stores/navStore';
 import { useBitStore } from '../stores/bitStore';
 import RestoreKeyForm from '../components/RestoreKeyForm.vue';
 import RecoveryPhrasePanel from '../components/RecoveryPhrasePanel.vue';
+import PasskeyVaultPanel from '../components/PasskeyVaultPanel.vue';
 import NameRecoveryCard from '../components/NameRecoveryCard.vue';
 import {
   isPushEnabled, setPushEnabled, initPushNotifications, unregisterPushNotifications,

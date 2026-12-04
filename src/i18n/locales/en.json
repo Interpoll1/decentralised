@@ -1975,5 +1975,13 @@
   "New: {p0} — tap to show": "New: {p0} — tap to show",
   "No live posts match this tag right now. Be the first to post one.": "No live posts match this tag right now. Be the first to post one.",
   "No live posts match this category right now. Be the first to post one.": "No live posts match this category right now. Be the first to post one.",
-  "Your poll ended: {p0} won with {p1}%.": "Your poll ended: {p0} won with {p1}%."
+  "Your poll ended: {p0} won with {p1}%.": "Your poll ended: {p0} won with {p1}%.",
+  "Passkey backup": "Passkey backup",
+  "Backed up": "Backed up",
+  "Not set up": "Not set up",
+  "Lock this identity to a passkey (Face ID, fingerprint, Windows Hello, or a security key). If this browser's data is cleared, restore it with one tap — no phrase to type.": "Lock this identity to a passkey (Face ID, fingerprint, Windows Hello, or a security key). If this browser's data is cleared, restore it with one tap — no phrase to type.",
+  "Waiting for passkey…": "Waiting for passkey…",
+  "Back up to another passkey": "Back up to another passkey",
+  "Back up with a passkey": "Back up with a passkey",
+  "Restore with a passkey": "Restore with a passkey"
 }

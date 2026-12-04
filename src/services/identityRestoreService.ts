@@ -24,7 +24,12 @@ export class IdentityRestoreService {
   static async restore(phrase: string): Promise<{ publicKey: string }> {
     const err = this.validate(phrase);
     if (err) throw new Error(err);
-    const pair = await KeyService.importFromMnemonic(phrase);
+    return this.restoreFromPrivateKey(CryptoService.mnemonicToPrivateKey(phrase));
+  }
+
+  /** Same as restore(), from a raw 64-hex key (used by the passkey vault). */
+  static async restoreFromPrivateKey(privateKeyHex: string): Promise<{ publicKey: string }> {
+    const pair = await KeyService.importPrivateKey(privateKeyHex);
     await StorageService.setMetadata(PROFILE_META_KEY, null);
     return { publicKey: pair.publicKey };
   }
