@@ -84,10 +84,14 @@ const GUN_USERNAMES_ROOT = 'usernames'; // username → { userId, pubkey, certif
 const CUSTOM_ISSUERS_STORAGE_KEY = 'interpoll_custom_trust_issuers';
 const BUILTIN_ISSUERS: Omit<TrustIssuer, 'addedAt'>[] = [
   {
-    domain: 'endless.sbs',
-    contact: 'admin@endless.sbs',
+    // Domain must be bound to the endpoint host, or mergeIssuers() silently drops
+    // the entry (it used to say 'endless.sbs' here, which hid the default issuer).
+    domain: 'endless.social',
+    contact: 'admin@endless.social',
     endpoint: 'https://interpoll.endless.social/trust',
-    publicKey: '',
+    // Pinned from /trust/public-key so the default works without a fetch: the
+    // endpoint's CORS only admits a couple of origins (not www, localhost or apps).
+    publicKey: '2a31ce24f0f60fa2e74cb44753088135219eb60479bf85d013d269b5db55bb79',
   },
 ];
 
